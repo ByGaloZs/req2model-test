@@ -1,0 +1,30 @@
+schema: spec-driven
+
+# Project context
+# Restricciones que deben guiar los artefactos de OpenSpec. La descripción completa
+# del proyecto está en AGENTS.md, docs/que-vamos-a-hacer.md y docs/00-planteamiento.md.
+context: |
+  Escribe todos los artefactos en español.
+  Solo la etapa de generación usa IA (LLM a través del Copilot SDK). La validación,
+  la transformación a SysML v2 y pytest, la ejecución y el informe no usan IA.
+  El veredicto de cada prueba lo da su ejecución contra el dispositivo simulado, nunca el LLM.
+  El LLM produce una descripción estructurada en JSON; no escribe SysML ni código de pruebas.
+  Las pruebas solo usan el vocabulario cerrado de pasos MQTT definido en el planteamiento;
+  un requisito que no cabe se marca como "sin prueba".
+  El agente del Copilot SDK se ejecuta sin sus herramientas de serie y entrega su resultado
+  con la herramienta propia submit_model.
+  Las salidas del LLM se guardan en el repositorio y el pipeline debe funcionar sin credenciales.
+  La cerradura (Home Assistant) es el caso de evaluación: no se usa durante el desarrollo.
+  Fuera de alcance: TLS, ReqIF, hardware real y otros protocolos distintos de MQTT.
+  Entrega el 2026-12-10: prioriza que el flujo funcione de extremo a extremo con un solo comando.
+
+# Per-artifact rules
+rules:
+  proposal:
+    - Indica qué objetivo específico (OE1-OE4) cubre el cambio.
+    - Indica qué queda fuera de alcance.
+    - Si el cambio afecta a la arquitectura, enlaza o propone un ADR en docs/adr/.
+  design:
+    - Respeta la separación entre generación (IA) y validación, transformación y ejecución (sin IA).
+  tasks:
+    - Incluye las pruebas automatizadas del cambio y que pasen en CI.
