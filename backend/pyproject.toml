@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "req2model"
+version = "0.1.0"
+description = "Genera un modelo SysML v2 y pruebas ejecutables desde requisitos de dispositivos IoT sobre MQTT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+    "paho-mqtt==2.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not humo'"
+markers = [
+    "humo: prueba de humo contra el sistema levantado con docker compose (pytest -m humo)",
+]

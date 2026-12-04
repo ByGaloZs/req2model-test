@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1f2328; }
+header { display: flex; gap: 2rem; align-items: center; padding: 0.75rem 1.5rem; border-bottom: 1px solid #d0d7de; }
+nav { display: flex; gap: 1rem; flex: 1; }
+nav a { color: #0969da; text-decoration: none; }
+nav a.active { font-weight: 600; text-decoration: underline; }
+main { padding: 1.5rem; }
+.estado { font-size: 0.875rem; }
+.estado.ok { color: #1a7f37; }
+.estado.error { color: #cf222e; }

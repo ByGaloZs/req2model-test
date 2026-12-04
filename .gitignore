@@ -2,3 +2,9 @@ site/
 .venv/
 __pycache__/
 .env
+*.egg-info/
+.pytest_cache/
+build/
+node_modules/
+dist/
+broker/passwd
