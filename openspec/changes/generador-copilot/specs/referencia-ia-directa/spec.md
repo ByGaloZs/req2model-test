@@ -11,7 +11,11 @@ La referencia DEBE (MUST) usar el mismo SDK, el mismo modelo del LLM y los mismo
 
 #### Scenario: Modelo distinto
 - **WHEN** se lanza la referencia con un `--modelo` diferente al de las corridas de la herramienta que se van a comparar
-- **THEN** la orden avisa del desajuste y lo registra en `meta.json`
+- **THEN** la orden avisa del desajuste y lo registra en `meta.json` como `"aviso_modelo": {"modelo_referencia": ..., "modelos_herramienta": [...]}`
+
+#### Scenario: Sin el ejemplo del enchufe
+- **WHEN** se construyen los prompts de cualquiera de las dos ramas
+- **THEN** no incluyen `ejemplos/enchufe.descripcion.json`; el ejemplo de prueba de la referencia es de un dispositivo inventado
 
 ### Requirement: Generación directa sin ayudas
 La referencia DEBE (MUST) hacer una sola petición, sin herramientas disponibles, sin validación y sin bucle de corrección.
@@ -25,4 +29,4 @@ De la respuesta DEBEN (MUST) extraerse el primer bloque de código SysML a `mode
 
 #### Scenario: Respuesta sin bloque Python
 - **WHEN** la respuesta del LLM no contiene ningún bloque de código Python
-- **THEN** `pruebas/test_enchufe.py` queda vacío y `meta.json` incluye `"extraccion": {"pruebas": false}`
+- **THEN** `pruebas/test_enchufe.py` queda vacío y `meta.json` incluye `"extraccion": {"modelo": true, "pruebas": false}`
