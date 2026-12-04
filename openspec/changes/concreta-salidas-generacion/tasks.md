@@ -14,4 +14,4 @@
 
 ## Seguimiento del flujo
 
-- Archivar antes que `generador-copilot` e `informe-web`, con `main` actualizado. Al archivar, `openspec/specs/salidas-guardadas/spec.md` recoge los tres requisitos nuevos.
+- Archivar antes que `generador-copilot` e `informe-web`, con `main` actualizado. Al archivar, `openspec/specs/salidas-guardadas/spec.md` recoge los cuatro requisitos nuevos.

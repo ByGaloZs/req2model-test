@@ -12,9 +12,12 @@ from pathlib import Path
 
 CLAVES_META = {"corrida", "rama", "dispositivo", "fecha", "llm", "sdk", "entradas", "intentos", "valida"}
 OPCIONALES_META = {
-    "herramienta": {"max_intentos"},
+    "herramienta": {"max_intentos", "validador"},
     "referencia": {"extraccion", "aviso_modelo"},
 }
+# Obligatorios en una rama, además de CLAVES_META.
+OBLIGATORIOS_RAMA = {"herramienta": {"validador"}, "referencia": set()}
+TIPOS_VALIDADOR = {"completo", "solo_schema"}
 ERRORES_DE_GENERACION = {"sin_submit_model", "sin_descripcion", "json_invalido"}
 
 _NOMBRE = re.compile(r"\d{8}-\d{4}-[a-z0-9_-]+-(herramienta|referencia)-\d+")
@@ -33,7 +36,7 @@ def comprobar_estructura(carpeta: Path) -> dict:
     rama = meta.get("rama")
     assert rama in OPCIONALES_META, f"rama no válida: {rama!r}"
 
-    faltan = CLAVES_META - set(meta)
+    faltan = (CLAVES_META | OBLIGATORIOS_RAMA[rama]) - set(meta)
     assert not faltan, f"faltan en meta.json: {sorted(faltan)}"
     sobran = set(meta) - CLAVES_META - OPCIONALES_META[rama]
     assert not sobran, f"campos fuera del contrato en meta.json ({rama}): {sorted(sobran)}"
@@ -67,6 +70,7 @@ def comprobar_estructura(carpeta: Path) -> dict:
 
 def _comprobar_herramienta(carpeta: Path, meta: dict) -> None:
     assert isinstance(meta["valida"], bool)
+    assert meta["validador"] in TIPOS_VALIDADOR, f"validador no válido: {meta['validador']!r}"
     if "max_intentos" in meta:
         assert isinstance(meta["max_intentos"], int) and meta["intentos"] <= meta["max_intentos"]
     json.loads((carpeta / "descripcion.json").read_text(encoding="utf-8"))

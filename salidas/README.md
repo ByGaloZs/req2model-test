@@ -19,7 +19,7 @@ salidas/<corrida>/
 │                           llm {modelo, version}, sdk {nombre, version},
 │                           entradas {requisitos, contexto}, intentos,
 │                           valida (booleano; null en la rama referencia)
-│                           y, si aplica, los campos opcionales (abajo)
+│                           y los campos adicionales (abajo)
 ├── prompts/                cada mensaje enviado al LLM, en orden:
 │   ├── 01-sistema.md       01-sistema.md, 02-usuario.md, 03-correccion.md…
 │   └── …
@@ -41,13 +41,14 @@ salidas/<corrida>/
                             elemento_modelo (o null) y pruebas
 ```
 
-## Campos opcionales de `meta.json`
+## Campos adicionales de `meta.json`
 
-Además de los obligatorios, `meta.json` solo puede llevar estos. Cualquier otro necesita un cambio del contrato.
+Además de los obligatorios, `meta.json` solo puede llevar estos. `validador` es obligatorio en la rama herramienta; los demás, solo si aplican. Cualquier otro campo necesita un cambio del contrato.
 
 | Campo | Rama | Forma |
 |---|---|---|
 | `max_intentos` | herramienta | Número máximo de intentos con que se lanzó, por ejemplo `3` |
+| `validador` | herramienta (**obligatorio**) | `completo` (schema y reglas, `req2model.validacion.validar`) o `solo_schema` (el doble que solo aplica el JSON Schema). La evaluación no usa corridas con `solo_schema` |
 | `extraccion` | referencia | `{"modelo": bool, "pruebas": bool}`: si la respuesta tenía bloque SysML y bloque Python |
 | `aviso_modelo` | referencia | `{"modelo_referencia": "m2", "modelos_herramienta": ["m1"]}`, solo si el modelo no coincide con el de las corridas de la herramienta del mismo dispositivo |
 

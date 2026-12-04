@@ -50,7 +50,7 @@ def _meta(nombre: str, rama: str, intentos: int, valida) -> dict:
 def herramienta(tmp_path) -> Path:
     """Corrida con un turno sin submit_model y una corrección válida."""
     c = tmp_path / "20261206-1030-enchufe-herramienta-1"
-    _escribir(c / "meta.json", {**_meta(c.name, "herramienta", 2, True), "max_intentos": 3})
+    _escribir(c / "meta.json", {**_meta(c.name, "herramienta", 2, True), "max_intentos": 3, "validador": "completo"})
     for nombre in ("01-sistema.md", "02-usuario.md", "03-correccion.md"):
         _escribir(c / "prompts" / nombre, "…")
     _escribir(c / "respuestas" / "02-respuesta.md", "texto sin herramienta")
@@ -90,7 +90,7 @@ def test_acepta_las_corridas_del_contrato(herramienta, referencia):
 
 
 def test_rechaza_un_campo_fuera_del_contrato(herramienta):
-    _editar_json(herramienta / "meta.json", lambda m: m.update(validador="doble"))
+    _editar_json(herramienta / "meta.json", lambda m: m.update(notas="corrida de prueba"))
     with pytest.raises(AssertionError, match="fuera del contrato"):
         comprobar_estructura(herramienta)
 
@@ -134,4 +134,22 @@ def test_acepta_varias_llamadas_en_un_turno(herramienta):
 def test_la_referencia_solo_tiene_una_respuesta(referencia):
     _escribir(referencia / "respuestas" / "02-submit_model.json", {})
     with pytest.raises(AssertionError, match="solo tiene 02-respuesta.md"):
+        comprobar_estructura(referencia)
+
+
+def test_la_herramienta_exige_validador(herramienta):
+    _editar_json(herramienta / "meta.json", lambda m: m.pop("validador"))
+    with pytest.raises(AssertionError, match="faltan en meta.json: \\['validador'\\]"):
+        comprobar_estructura(herramienta)
+
+
+def test_rechaza_un_validador_desconocido(herramienta):
+    _editar_json(herramienta / "meta.json", lambda m: m.update(validador="reglas"))
+    with pytest.raises(AssertionError, match="validador no válido"):
+        comprobar_estructura(herramienta)
+
+
+def test_la_referencia_no_lleva_validador(referencia):
+    _editar_json(referencia / "meta.json", lambda m: m.update(validador="completo"))
+    with pytest.raises(AssertionError, match="fuera del contrato"):
         comprobar_estructura(referencia)
