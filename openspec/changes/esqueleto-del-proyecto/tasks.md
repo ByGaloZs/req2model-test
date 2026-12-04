@@ -2,7 +2,7 @@
 
 ## 1. Decisión de arquitectura
 
-- [ ] 1.1 Escribir `docs/adr/0001-estructura-del-repositorio.md` (contexto, decisión, alternativas y consecuencias: monorrepositorio, una carpeta por componente, un subpaquete por etapa con la separación IA / sin IA, proxy `/api`, credenciales del bróker generadas al arrancar) y añadirlo a `nav` en `mkdocs.yml`; verificar con `mkdocs build --strict`.
+- [x] 1.1 Escribir `docs/adr/0001-estructura-del-repositorio.md` (contexto, decisión, alternativas y consecuencias: monorrepositorio, una carpeta por componente, un subpaquete por etapa con la separación IA / sin IA, proxy `/api`, credenciales del bróker generadas al arrancar) y añadirlo a `nav` en `mkdocs.yml`; verificar con `mkdocs build --strict`.
 
 ## 2. Backend
 
