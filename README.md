@@ -14,6 +14,11 @@ Si el modelo SysML v2 y las pruebas se generan a partir de una descripción estr
 
 Desarrollar una herramienta web que, a partir de requisitos de dispositivos IoT sobre MQTT, genere con IA una descripción estructurada validada sin IA y derive de ella un modelo SysML v2 y pruebas ejecutables trazadas, para garantizar el enlace formal entre requisito, modelo y prueba que hoy se pierde al hacerlo a mano o con IA directa.
 
+## Para el equipo
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): cómo clonar el repositorio, instalar los requisitos (incluido OpenSpec), qué es OpenSpec y cómo lo usamos, y el flujo de trabajo con Git.
+- [`AGENTS.md`](AGENTS.md): reglas de arquitectura y de trabajo para los asistentes de código.
+
 ## Documentación en local
 
 ```bash
