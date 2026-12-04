@@ -2,7 +2,7 @@
 
 Cada corrida de la herramienta o de la referencia de IA directa se guarda aquí, en el repositorio. Así el pipeline funciona sin credenciales de Copilot y la evaluación se puede reproducir.
 
-La estructura la fija la spec [`salidas-guardadas`](../openspec/specs/salidas-guardadas/spec.md). Mientras el cambio `contrato-descripcion` no esté archivado, la spec está en [`openspec/changes/contrato-descripcion/specs/salidas-guardadas/spec.md`](../openspec/changes/contrato-descripcion/specs/salidas-guardadas/spec.md). Si la spec y este archivo no coinciden, manda la spec.
+La estructura la fija la spec [`salidas-guardadas`](../openspec/specs/salidas-guardadas/spec.md). Si la spec y este archivo no coinciden, manda la spec.
 
 ## Una carpeta por corrida
 
