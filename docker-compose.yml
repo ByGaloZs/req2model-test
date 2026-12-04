@@ -1,0 +1,34 @@
+# req2model-test: sistema completo con un solo comando.
+#   docker compose up --build
+# Web: http://localhost:5173 · Backend: http://localhost:8000/api/docs · Bróker MQTT: localhost:1883
+# Las versiones de las imágenes base están fijadas en cada Dockerfile.
+
+name: req2model-test
+
+services:
+  broker:
+    build: ./broker
+    environment:
+      # Credenciales de PRUEBA, solo para el entorno local y el CI (ver .env.example).
+      MQTT_USUARIO: ${MQTT_USUARIO:-req2model}
+      MQTT_CONTRASENA: ${MQTT_CONTRASENA:-req2model-prueba-local}
+    ports:
+      - "1883:1883"
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy

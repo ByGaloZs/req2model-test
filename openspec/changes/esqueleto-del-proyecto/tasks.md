@@ -24,9 +24,9 @@
 
 ## 5. Docker Compose
 
-- [ ] 5.1 Crear `docker-compose.yml` con `broker`, `backend` y `web`, imágenes con versión exacta, puertos 1883, 8000 y 5173, variables `${MQTT_USUARIO:-…}` / `${MQTT_CONTRASENA:-…}`, comprobaciones de salud y `depends_on` con `service_healthy`; crear `.env.example` con los valores de prueba y la advertencia de que son solo para local; verificar con `docker compose up --build --wait` sin `.env` y abriendo `http://localhost:5173`.
-- [ ] 5.2 Crear la carpeta `simuladores/` con un `README.md` que explique qué irá ahí y en qué cambio; verificar que aparece en el árbol del repositorio.
-- [ ] 5.3 Escribir la prueba de humo en `backend/tests/humo/` (marcada `humo`): salud del backend, la web responde y reenvía `/api/salud`, el bróker rechaza la conexión sin credenciales y con contraseña incorrecta, acepta la de prueba y no entrega una publicación fuera de la ACL; verificar con `docker compose up --build --wait` y `pytest -m humo` en local.
+- [x] 5.1 Crear `docker-compose.yml` con `broker`, `backend` y `web`, imágenes con versión exacta, puertos 1883, 8000 y 5173, variables `${MQTT_USUARIO:-…}` / `${MQTT_CONTRASENA:-…}`, comprobaciones de salud y `depends_on` con `service_healthy`; crear `.env.example` con los valores de prueba y la advertencia de que son solo para local; verificar con `docker compose up --build --wait` sin `.env` y abriendo `http://localhost:5173`.
+- [x] 5.2 Crear la carpeta `simuladores/` con un `README.md` que explique qué irá ahí y en qué cambio; verificar que aparece en el árbol del repositorio.
+- [x] 5.3 Escribir la prueba de humo en `backend/tests/humo/` (marcada `humo`): salud del backend, la web responde y reenvía `/api/salud`, el bróker rechaza la conexión sin credenciales y con contraseña incorrecta, acepta la de prueba y no entrega una publicación fuera de la ACL; verificar con `docker compose up --build --wait` y `pytest -m humo` en local.
 
 ## 6. Integración continua
 
