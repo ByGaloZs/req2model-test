@@ -30,8 +30,8 @@
 
 ## 6. Integración continua
 
-- [ ] 6.1 Crear `.github/workflows/ci.yml` (push a `main` y pull requests contra `main`) con los trabajos `backend` (pytest), `web` (`npm ci`, `npm test`, `npm run build`) y `humo` (`docker compose up --build --wait`, `pytest -m humo`, `docker compose logs` si falla, `docker compose down` siempre), sin secretos; verificar que el CI pasa en la pull request de este cambio.
-- [ ] 6.2 Comprobar que el CI detecta fallos: en una rama temporal, romper una prueba del backend y poner `allow_anonymous true` en el bróker; verificar que el CI falla en ambos casos y descartar la rama.
+- [x] 6.1 Crear `.github/workflows/ci.yml` (push a `main` y pull requests contra `main`) con los trabajos `backend` (pytest), `web` (`npm ci`, `npm test`, `npm run build`) y `humo` (`docker compose up --build --wait`, `pytest -m humo`, `docker compose logs` si falla, `docker compose down` siempre), sin secretos; verificar que el CI pasa en la pull request de este cambio.
+- [x] 6.2 Comprobar que el CI detecta fallos: en una rama temporal, romper una prueba del backend y poner `allow_anonymous true` en el bróker; verificar que el CI falla en ambos casos y descartar la rama.
 
 ## 7. Documentación del equipo
 
