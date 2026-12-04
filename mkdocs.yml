@@ -20,4 +20,5 @@ markdown_extensions:
 
 nav:
   - Inicio: index.md
+  - Qué vamos a hacer: que-vamos-a-hacer.md
   - Planteamiento: 00-planteamiento.md
