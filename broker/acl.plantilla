@@ -1,0 +1,6 @@
+# ACL base del bróker. Todo lo que no se permite aquí queda denegado.
+# entrypoint.sh sustituye ${MQTT_USUARIO}. El cambio simulador-enchufe añadirá
+# los usuarios y temas del enchufe.
+
+user ${MQTT_USUARIO}
+topic readwrite req2model/#

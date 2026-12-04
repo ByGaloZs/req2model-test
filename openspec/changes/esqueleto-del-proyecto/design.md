@@ -67,7 +67,7 @@ En el contenedor, la web se sirve con el servidor de vista previa de Vite (`vite
 
 ### 4. Credenciales del bróker generadas al arrancar
 
-Mosquitto necesita un archivo de contraseñas con hashes. En lugar de subirlo, el `entrypoint` del servicio `broker` lo genera con `mosquitto_passwd -b` a partir de `MQTT_USUARIO` y `MQTT_CONTRASENA`. `docker-compose.yml` usa `${MQTT_USUARIO:-req2model}` y `${MQTT_CONTRASENA:-…}` con valores de prueba, que también se documentan en `.env.example`. `.gitignore` ya excluye `.env`; se añade el `passwd` generado.
+Mosquitto necesita un archivo de contraseñas con hashes. En lugar de subirlo, el `entrypoint` del servicio `broker` lo genera dentro del contenedor con `mosquitto_passwd -b` a partir de `MQTT_USUARIO` y `MQTT_CONTRASENA`. Como el usuario es configurable, la ACL también se genera al arrancar desde `broker/acl.plantilla`. El servicio usa una imagen propia (`broker/Dockerfile`) sobre `eclipse-mosquitto` con la configuración copiada. `docker-compose.yml` usa `${MQTT_USUARIO:-req2model}` y `${MQTT_CONTRASENA:-…}` con valores de prueba, que también se documentan en `.env.example`. `.gitignore` ya excluye `.env`; se añade el `passwd` generado.
 
 La configuración: `allow_anonymous false`, `listener 1883`, `password_file` y `acl_file`. La ACL base da al usuario de prueba lectura y escritura en `req2model/#` y nada más, suficiente para la prueba de humo del CI. El cambio `simulador-enchufe` añadirá los usuarios y temas del enchufe.
 
@@ -75,7 +75,7 @@ La configuración: `allow_anonymous false`, `listener 1883`, `password_file` y `
 
 ### 5. Comprobaciones de salud y orden de arranque
 
-- `broker`: `mosquitto_sub` con las credenciales sobre `$SYS/broker/uptime` con `-C 1 -W 3`.
+- `broker`: `mosquitto_pub` autenticado en `req2model/salud` (un tema que la ACL base permite; leer `$SYS/broker/uptime` exigiría abrir `$SYS` en la ACL).
 - `backend`: `GET /api/salud` con Python (la imagen slim no trae `curl`).
 - `web`: `GET /` con `wget` (imagen Alpine).
 - `depends_on` con `condition: service_healthy`: `backend` espera a `broker` y `web` espera a `backend`.

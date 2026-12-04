@@ -13,8 +13,8 @@
 
 ## 3. Bróker MQTT
 
-- [ ] 3.1 Crear `broker/mosquitto.conf` (`listener 1883`, `allow_anonymous false`, `password_file`, `acl_file`) y `broker/acl` con el usuario de prueba limitado a `req2model/#`; verificar revisando que no hay reglas `topic` fuera de usuario ni permisos anónimos.
-- [ ] 3.2 Crear el `entrypoint` del bróker que genera el archivo de contraseñas con `mosquitto_passwd -b` desde `MQTT_USUARIO` y `MQTT_CONTRASENA` y luego arranca Mosquitto; añadir el `passwd` generado a `.gitignore`; verificar arrancando el contenedor y conectando con `mosquitto_sub` con y sin credenciales.
+- [x] 3.1 Crear `broker/mosquitto.conf` (`listener 1883`, `allow_anonymous false`, `password_file`, `acl_file`) y `broker/acl.plantilla` con el usuario de prueba limitado a `req2model/#`; verificar revisando que no hay reglas `topic` fuera de usuario ni permisos anónimos.
+- [x] 3.2 Crear el `entrypoint` del bróker que genera el archivo de contraseñas con `mosquitto_passwd -b` desde `MQTT_USUARIO` y `MQTT_CONTRASENA` y luego arranca Mosquitto; añadir el `passwd` generado a `.gitignore`; verificar arrancando el contenedor y conectando con `mosquitto_sub` con y sin credenciales.
 
 ## 4. Web
 
