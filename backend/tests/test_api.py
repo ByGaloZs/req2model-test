@@ -16,7 +16,7 @@ def test_salud_responde_ok_con_version(cliente: TestClient) -> None:
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
     assert cuerpo["estado"] == "ok"
-    assert cuerpo["version"] == "0.1.0"
+    assert cuerpo["version"] == "9.9.9"
 
 
 def test_openapi_incluye_salud(cliente: TestClient) -> None:
