@@ -1,50 +1,14 @@
 """Corridas guardadas, referencia de IA directa y configuración del SDK (tareas 3.1, 3.2 y 2.3)."""
 
 import json
-import re
-from pathlib import Path
 
 import pytest
 from conftest import FECHA, SCHEMA
+from estructura_corrida import comprobar_estructura
 
 from req2model.generacion.cliente import ClienteLLMFalso, llamar_submit, solo_texto
 from req2model.generacion.corrida import CorridaExistente, guardar, nombre_corrida
 from req2model.generacion.generar import extraer_bloque, generar_herramienta, generar_referencia
-
-CLAVES_META = {"corrida", "rama", "dispositivo", "fecha", "llm", "sdk", "entradas", "intentos", "valida"}
-
-
-def comprobar_estructura(carpeta: Path) -> dict:
-    """Prueba de estructura de una corrida según ``salidas-guardadas``.
-
-    Se puede usar también sobre las corridas reales de ``salidas/`` (tarea 4.1).
-    """
-    assert re.fullmatch(r"\d{8}-\d{4}-[a-z0-9_-]+-(herramienta|referencia)-\d+", carpeta.name)
-    meta = json.loads((carpeta / "meta.json").read_text(encoding="utf-8"))
-    assert CLAVES_META <= set(meta)
-    assert meta["corrida"] == carpeta.name
-    assert set(meta["llm"]) >= {"modelo", "version"} and set(meta["sdk"]) >= {"nombre", "version"}
-    assert re.search(r"[+-]\d{2}:\d{2}$|Z$", meta["fecha"]), "la fecha debe llevar zona"
-
-    prompts = sorted(p.name for p in (carpeta / "prompts").iterdir())
-    assert prompts[0] == "01-sistema.md" and prompts[1] == "02-usuario.md"
-    assert all(re.fullmatch(r"\d{2}-(sistema|usuario|correccion)\.md", p) for p in prompts)
-    assert len(prompts) == meta["intentos"] + 1
-    assert any((carpeta / "respuestas").iterdir())
-
-    if meta["rama"] == "herramienta":
-        assert isinstance(meta["valida"], bool)
-        json.loads((carpeta / "descripcion.json").read_text(encoding="utf-8"))
-        validacion = json.loads((carpeta / "validacion.json").read_text(encoding="utf-8"))
-        assert len(validacion) == meta["intentos"]
-        for intento in validacion:
-            assert all(set(e) == {"ruta", "codigo", "mensaje"} for e in intento["errores"])
-    else:
-        assert meta["valida"] is None
-        assert (carpeta / "modelo.sysml").is_file()
-        assert (carpeta / "pruebas" / f"test_{meta['dispositivo']}.py").is_file()
-    return meta
-
 
 # --- 3.1 Corrida guardada ---------------------------------------------------
 

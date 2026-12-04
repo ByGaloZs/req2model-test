@@ -6,12 +6,12 @@
 
 ## 2. Documentación
 
-- [ ] 2.1 Actualizar `salidas/README.md` con la forma de `validacion.json`, los nombres de `respuestas/` y los campos opcionales de `meta.json`; verificar que coincide con la spec modificada.
+- [x] 2.1 Actualizar `salidas/README.md` con la forma de `validacion.json`, los nombres de `respuestas/` y los campos opcionales de `meta.json`; verificar que coincide con la spec modificada.
 
 ## 3. Pruebas del contrato
 
-- [ ] 3.1 Añadir a `backend/tests/` una comprobación de estructura de corrida reutilizable (la de `tests/generacion/test_generacion_salidas.py`, movida a un módulo común) que compruebe la forma de `validacion.json`, los nombres de `respuestas/` y que `meta.json` no tiene campos fuera de los obligatorios y los opcionales; verificar con `pytest` sobre una corrida generada con el doble y en CI.
+- [x] 3.1 Añadir a `backend/tests/` una comprobación de estructura de corrida reutilizable (la de `tests/generacion/test_generacion_salidas.py`, movida a un módulo común) que compruebe la forma de `validacion.json`, los nombres de `respuestas/` y que `meta.json` no tiene campos fuera de los obligatorios y los opcionales; verificar con `pytest` sobre una corrida generada con el doble y en CI.
 
 ## Seguimiento del flujo
 
-- Archivar antes que `generador-copilot` e `informe-web`, con `main` actualizado. Al archivar, `openspec/specs/salidas-guardadas/spec.md` recoge los tres requisitos nuevos.
+- Archivar antes que `generador-copilot` e `informe-web`, con `main` actualizado. Al archivar, `openspec/specs/salidas-guardadas/spec.md` recoge los cuatro requisitos nuevos.

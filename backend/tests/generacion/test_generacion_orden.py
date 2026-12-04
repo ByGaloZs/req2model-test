@@ -4,7 +4,8 @@ import json
 import subprocess
 import sys
 
-from conftest import RAIZ
+import pytest
+from conftest import FECHA, RAIZ, SCHEMA
 
 from req2model.generacion.__main__ import main
 from req2model.generacion.cliente import ClienteLLMFalso, SinCredenciales, llamar_submit, solo_texto
@@ -82,10 +83,36 @@ def test_elige_el_validador_real_si_existe(monkeypatch):
 
     schema = RAIZ / "schemas" / "descripcion.schema.json"
     if hasattr(validacion, "validar"):
-        assert validador_por_defecto(schema) is validacion.validar
+        assert validador_por_defecto(schema) == (validacion.validar, "completo")
     else:
-        assert validador_por_defecto(schema).__qualname__.startswith("validador_de_schema")
+        validar, tipo = validador_por_defecto(schema)
+        assert validar.__qualname__.startswith("validador_de_schema") and tipo == "solo_schema"
 
     real = lambda _d: []  # noqa: E731
     monkeypatch.setattr(validacion, "validar", real, raising=False)
-    assert validador_por_defecto(schema) is real
+    assert validador_por_defecto(schema) == (real, "completo")
+
+
+@pytest.mark.parametrize("con_real", [False, True], ids=["doble", "real"])
+def test_meta_guarda_el_validador(monkeypatch, tmp_path, ejemplo, con_real):
+    import req2model.validacion as validacion
+    from estructura_corrida import comprobar_estructura
+
+    if con_real:
+        monkeypatch.setattr(validacion, "validar", lambda _d: [], raising=False)
+    else:
+        monkeypatch.delattr(validacion, "validar", raising=False)
+    codigo = main(["--dispositivo", "enchufe", "--rama", "herramienta", "--modelo", "m1", "--salidas", str(tmp_path)],
+                  crear_cliente=lambda m: ClienteLLMFalso([llamar_submit(ejemplo)], modelo=m))
+    assert codigo == 0
+    (carpeta,) = tmp_path.iterdir()
+    meta = comprobar_estructura(carpeta)
+    assert meta["validador"] == ("completo" if con_real else "solo_schema")
+
+
+def test_tipo_de_validador_desconocido(validador_schema, entradas, ejemplo):
+    from req2model.generacion.generar import generar_herramienta
+
+    with pytest.raises(ValueError, match="tipo_validador"):
+        generar_herramienta(ClienteLLMFalso([llamar_submit(ejemplo)]), validador_schema, entradas, SCHEMA, FECHA,
+                            tipo_validador="reglas")

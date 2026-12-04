@@ -25,7 +25,7 @@ En `respuestas/`, el texto del turno cuyo prompt es `prompts/NN-*.md` DEBE (MUST
 - **THEN** `respuestas/` contiene solo `02-respuesta.md`
 
 ### Requirement: Campos opcionales de los metadatos
-Además de los campos obligatorios, `meta.json` PUEDE (MAY) incluir solo estos: `max_intentos` (rama herramienta), `extraccion` (rama referencia, `{"modelo": bool, "pruebas": bool}`) y `aviso_modelo` (rama referencia, cuando su modelo no coincide con el de las corridas de la herramienta). Cualquier otro campo DEBE (MUST) añadirse con un cambio del contrato.
+Además de los campos obligatorios, `meta.json` PUEDE (MAY) incluir solo estos: `max_intentos` y `validador` (rama herramienta; `validador` es obligatorio según el requisito siguiente), `extraccion` (rama referencia, `{"modelo": bool, "pruebas": bool}`) y `aviso_modelo` (rama referencia, cuando su modelo no coincide con el de las corridas de la herramienta). Cualquier otro campo DEBE (MUST) añadirse con un cambio del contrato.
 
 #### Scenario: Máximo de intentos
 - **WHEN** se guarda una corrida de la herramienta lanzada con un máximo de 3 intentos
@@ -38,3 +38,14 @@ Además de los campos obligatorios, `meta.json` PUEDE (MAY) incluir solo estos: 
 #### Scenario: Referencia con otro modelo
 - **WHEN** la referencia usa el modelo `m2` y las corridas de la herramienta del mismo dispositivo usan `m1`
 - **THEN** `meta.json` incluye `"aviso_modelo": {"modelo_referencia": "m2", "modelos_herramienta": ["m1"]}`
+
+### Requirement: Validador de la corrida
+En la rama herramienta, `meta.json` DEBE (MUST) incluir `validador`, con el valor `completo` si la corrida se validó con el validador de schema y reglas (`req2model.validacion.validar`) o `solo_schema` si se validó con el doble que solo aplica el JSON Schema. La evaluación NO DEBE (MUST NOT) usar corridas con `"validador": "solo_schema"`.
+
+#### Scenario: Corrida con el doble
+- **WHEN** se lanza la rama herramienta y `req2model.validacion.validar` no existe
+- **THEN** `meta.json` incluye `"validador": "solo_schema"`
+
+#### Scenario: Corrida con el validador real
+- **WHEN** se lanza la rama herramienta y `req2model.validacion.validar` existe
+- **THEN** `meta.json` incluye `"validador": "completo"`

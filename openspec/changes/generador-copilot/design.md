@@ -64,7 +64,7 @@ El bucle recibe una función `validar(descripcion) -> list[error]`. Mientras `va
 - `respuestas/NN-respuesta.md`: el texto del turno cuyo prompt es `prompts/NN-*.md`.
 - `respuestas/NN-submit_model.json`: los argumentos en bruto de la llamada a `submit_model` de ese turno (`-k` si hubo varias).
 - `validacion.json`: `[{"intento": n, "errores": [...]}, ...]`, un objeto por intento.
-- `meta.json` añade `max_intentos` (herramienta), `extraccion` (referencia) y, si hay desajuste de modelo, `aviso_modelo`.
+- `meta.json` añade `max_intentos` y `validador` (herramienta: `completo` con `req2model.validacion.validar`, `solo_schema` con el doble), `extraccion` (referencia) y, si hay desajuste de modelo, `aviso_modelo`.
 
 En la rama herramienta el generador no escribe `modelo.sysml` ni `pruebas/`: los escribe la transformación.
 
