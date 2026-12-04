@@ -22,5 +22,6 @@ nav:
   - Inicio: index.md
   - Qué vamos a hacer: que-vamos-a-hacer.md
   - Planteamiento: 00-planteamiento.md
+  - Plan de trabajo: plan-de-trabajo.md
   - Decisiones de arquitectura:
       - 'ADR 0001: estructura del repositorio': adr/0001-estructura-del-repositorio.md
