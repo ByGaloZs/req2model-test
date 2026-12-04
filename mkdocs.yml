@@ -1,0 +1,23 @@
+site_name: req2model-test
+site_description: Generación automática de modelos SysML v2 y pruebas ejecutables desde requisitos de dispositivos IoT
+repo_url: https://github.com/ByGaloZs/req2model-test
+docs_dir: docs
+
+theme:
+  name: material
+  language: es
+  features:
+    - content.code.copy
+
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: index.md
+  - Planteamiento: 00-planteamiento.md
