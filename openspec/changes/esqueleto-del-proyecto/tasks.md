@@ -18,9 +18,9 @@
 
 ## 4. Web
 
-- [ ] 4.1 Crear `web/` con Vite, React y React Router (versiones exactas y `package-lock.json`), con las pantallas "Subir requisitos" (`/`), "Resultado" (`/resultado`) e "Informe" (`/informe`) y una navegación común; verificar con `npm run build` y abriendo cada ruta directamente en `npm run preview`.
-- [ ] 4.2 Configurar el proxy de `/api` en `vite.config` (servidor de desarrollo y `preview`, destino configurable por variable de entorno) y el indicador de estado del backend ("Backend: conectado" con la versión, o "Backend: sin conexión"); verificar con una prueba con Vitest y Testing Library que cubre los dos casos de la spec `interfaz-web` con `fetch` simulado, ejecutada con `npm test`.
-- [ ] 4.3 Crear `web/Dockerfile` sobre `node` LTS Alpine con versión exacta, que instala con `npm ci`, compila y sirve con `vite preview` en el puerto 5173; verificar con `docker build`.
+- [x] 4.1 Crear `web/` con Vite, React y React Router (versiones exactas y `package-lock.json`), con las pantallas "Subir requisitos" (`/`), "Resultado" (`/resultado`) e "Informe" (`/informe`) y una navegación común; verificar con `npm run build` y abriendo cada ruta directamente en `npm run preview`.
+- [x] 4.2 Configurar el proxy de `/api` en `vite.config` (servidor de desarrollo y `preview`, destino configurable por variable de entorno) y el indicador de estado del backend ("Backend: conectado" con la versión, o "Backend: sin conexión"); verificar con una prueba con Vitest y Testing Library que cubre los dos casos de la spec `interfaz-web` con `fetch` simulado, ejecutada con `npm test`.
+- [x] 4.3 Crear `web/Dockerfile` sobre `node` LTS Alpine con versión exacta, que instala con `npm ci`, compila y sirve con `vite preview` en el puerto 5173; verificar con `docker build`.
 
 ## 5. Docker Compose
 
