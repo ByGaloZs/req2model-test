@@ -6,10 +6,10 @@
 
 ## 2. Backend
 
-- [ ] 2.1 Crear `backend/pyproject.toml` (paquete `req2model`, versión `0.1.0`, Python 3.12, dependencias directas con versión exacta y extra `dev` con pytest, httpx y paho-mqtt; marcador `humo` registrado y `addopts = -m "not humo"`) y generar `backend/requirements.lock` con `pip-compile`; verificar que `pip install -r requirements.lock -e .[dev]` funciona en un venv limpio.
-- [ ] 2.2 Crear `src/req2model/` con los subpaquetes `api`, `generacion`, `validacion`, `transformacion` y `ejecucion`, cada uno con un docstring que indique la etapa y si usa IA; verificar que `python -c "import req2model.generacion, req2model.validacion, req2model.transformacion, req2model.ejecucion"` funciona.
-- [ ] 2.3 Implementar la aplicación FastAPI con `GET /api/salud` (`estado` y `version` desde los metadatos del paquete) y OpenAPI en `/api/openapi.json` y `/api/docs`; verificar con pruebas pytest con `TestClient` que cubren los escenarios de la spec `api-backend` (salud 200, OpenAPI incluye `/api/salud`, `/salud` da 404, arranque sin variables de GitHub).
-- [ ] 2.4 Crear `backend/Dockerfile` sobre `python:3.12-slim` con versión exacta, que instala desde `requirements.lock` y arranca Uvicorn en el puerto 8000; verificar con `docker build` y `curl http://localhost:8000/api/salud` sobre el contenedor.
+- [x] 2.1 Crear `backend/pyproject.toml` (paquete `req2model`, versión `0.1.0`, Python 3.12, dependencias directas con versión exacta y extra `dev` con pytest, httpx y paho-mqtt; marcador `humo` registrado y `addopts = -m "not humo"`) y generar `backend/requirements.lock` con `pip-compile`; verificar que `pip install -r requirements.lock -e .[dev]` funciona en un venv limpio.
+- [x] 2.2 Crear `src/req2model/` con los subpaquetes `api`, `generacion`, `validacion`, `transformacion` y `ejecucion`, cada uno con un docstring que indique la etapa y si usa IA; verificar que `python -c "import req2model.generacion, req2model.validacion, req2model.transformacion, req2model.ejecucion"` funciona.
+- [x] 2.3 Implementar la aplicación FastAPI con `GET /api/salud` (`estado` y `version` desde los metadatos del paquete) y OpenAPI en `/api/openapi.json` y `/api/docs`; verificar con pruebas pytest con `TestClient` que cubren los escenarios de la spec `api-backend` (salud 200, OpenAPI incluye `/api/salud`, `/salud` da 404, arranque sin variables de GitHub).
+- [x] 2.4 Crear `backend/Dockerfile` sobre `python:3.12-slim` con versión exacta, que instala desde `requirements.lock` y arranca Uvicorn en el puerto 8000; verificar con `docker build` y `curl http://localhost:8000/api/salud` sobre el contenedor.
 
 ## 3. Bróker MQTT
 
