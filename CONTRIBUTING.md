@@ -7,10 +7,10 @@ Cómo preparar tu entorno y cómo trabajamos en `req2model-test`. Léela antes d
 | Herramienta | Versión | Para qué |
 |---|---|---|
 | Git | cualquiera reciente | Clonar y versionar |
-| Node.js | 20.19 o superior | Instalar OpenSpec (y, más adelante, compilar la web) |
+| Node.js | 20.19 o superior | Instalar OpenSpec y ejecutar las pruebas y la compilación de la web |
 | Python | 3.12 | Backend, validador, simuladores, pruebas y documentación |
 | Asistente de código | GitHub Copilot (en VS Code) u opencode | Trabajar con OpenSpec |
-| Docker y Docker Compose | cualquiera reciente | Levantar el sistema completo (cuando exista el esqueleto) |
+| Docker y Docker Compose | Docker Compose 2.17 o superior | Levantar el sistema completo con un solo comando |
 
 Comprueba las versiones:
 
@@ -19,6 +19,7 @@ git --version
 node --version
 python3 --version
 docker --version
+docker compose version
 ```
 
 ## 2. Clonar el repositorio
@@ -45,26 +46,90 @@ Comprueba que OpenSpec reconoce el proyecto:
 openspec list
 ```
 
-## 4. Instalar las dependencias de Python
+## 4. Levantar el sistema completo
 
-Por ahora solo hay dependencias para la documentación:
+Con Docker en marcha, desde la raíz del repositorio:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate          # en Windows: .venv\Scripts\activate
-pip install -r requirements-docs.txt
-mkdocs serve                        # abre http://127.0.0.1:8000
+docker compose up --build
 ```
 
-Cuando exista el esqueleto del proyecto, aquí se añadirán las dependencias del backend y el comando único para levantar todo.
+Es el comando único del proyecto: construye y arranca el bróker MQTT, el backend y la web, y espera a que cada servicio esté sano antes de arrancar el siguiente. No necesita credenciales de Copilot ni un archivo `.env`.
 
-## 5. Qué leer primero
+| Servicio | Dirección |
+|---|---|
+| Web | http://localhost:5173 |
+| Backend (documentación OpenAPI) | http://localhost:8000/api/docs |
+| Bróker MQTT (sin TLS) | `localhost:1883` |
+
+El bróker exige usuario y contraseña. Los valores por defecto son **credenciales de prueba**, públicas y solo para tu máquina y el CI; están en [`.env.example`](.env.example). Si quieres otros, copia ese archivo a `.env` (nunca lo subas). Para parar todo: `docker compose down`.
+
+## 5. Desarrollo y pruebas
+
+### Backend (Python)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate          # en Windows: .venv\Scripts\activate
+pip install -r requirements.lock -e '.[dev]'
+pytest                              # pruebas del backend
+uvicorn req2model.api:app --reload  # backend en http://localhost:8000
+```
+
+Las dependencias directas están fijadas en `pyproject.toml`; `requirements.lock` se genera a partir de él con `pip-compile` (la orden exacta está en la cabecera del archivo). No edites el `.lock` a mano.
+
+### Web (React con Vite)
+
+```bash
+cd web
+npm ci
+npm test         # pruebas con Vitest
+npm run dev      # web en http://localhost:5173, reenvía /api al backend en el puerto 8000
+npm run build    # compilación de producción
+```
+
+Añade dependencias con versión exacta (`npm install --save-exact`).
+
+### Prueba de humo del sistema completo
+
+Con el sistema levantado y el entorno del backend activado:
+
+```bash
+docker compose up --build --wait
+cd backend && pytest -m humo
+```
+
+Comprueba que el backend y la web responden, que la web reenvía `/api` y que el bróker rechaza conexiones sin credenciales o con contraseña incorrecta, acepta las de prueba y deniega lo que no permite su ACL. El CI la ejecuta en cada PR.
+
+### Documentación
+
+```bash
+pip install -r requirements-docs.txt
+mkdocs serve -a 127.0.0.1:8001     # el puerto 8000 lo usa el backend
+```
+
+### Estructura del repositorio
+
+```
+backend/      paquete Python req2model: api/ y una carpeta por etapa del flujo
+              (generacion: la única con IA; validacion, transformacion, ejecucion: sin IA)
+web/          React con Vite: subir requisitos, resultado e informe
+broker/       Mosquitto: configuración, plantilla de ACL y entrypoint
+simuladores/  dispositivos simulados
+docs/         documentación (MkDocs) y decisiones de arquitectura en docs/adr/
+openspec/     especificaciones y cambios
+```
+
+La justificación está en el [ADR 0001](docs/adr/0001-estructura-del-repositorio.md). Cambiar esta estructura exige un ADR nuevo.
+
+## 6. Qué leer primero
 
 1. [`AGENTS.md`](AGENTS.md): las reglas de arquitectura y de trabajo. Tu asistente de código también lo lee.
 2. [`docs/que-vamos-a-hacer.md`](docs/que-vamos-a-hacer.md): la idea en lenguaje sencillo.
 3. [`docs/00-planteamiento.md`](docs/00-planteamiento.md): hipótesis, objetivos, estado del arte y propuesta.
 
-## 6. Qué es OpenSpec y para qué lo usamos
+## 7. Qué es OpenSpec y para qué lo usamos
 
 OpenSpec sirve para que el equipo y los asistentes de IA **acuerden por escrito qué debe hacer el sistema antes de programarlo**, y para que esa especificación siga siendo cierta cuando el código cambia.
 
@@ -105,7 +170,7 @@ openspec validate                 # comprueba el formato de specs y cambios
 - **Las decisiones de arquitectura llevan un ADR** en `docs/adr/`.
 - **Archiva al terminar cada cambio**, no todos al final.
 
-## 7. Flujo de trabajo con Git y GitHub
+## 8. Flujo de trabajo con Git y GitHub
 
 1. Crea o toma una **issue** y asígnala al milestone de su objetivo (OE1–OE4).
 2. Crea una **rama** con el nombre del cambio:

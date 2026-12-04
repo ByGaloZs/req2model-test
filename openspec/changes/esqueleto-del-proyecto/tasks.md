@@ -35,7 +35,7 @@
 
 ## 7. Documentación del equipo
 
-- [ ] 7.1 Actualizar `CONTRIBUTING.md` (requisitos con Docker Compose ≥ 2.17, dependencias del backend y de la web, comando único `docker compose up --build`, cómo ejecutar las pruebas y la prueba de humo, estructura de carpetas con enlace al ADR 0001) y `README.md` (comando único y URLs); verificar siguiendo la guía desde un clon limpio.
+- [x] 7.1 Actualizar `CONTRIBUTING.md` (requisitos con Docker Compose ≥ 2.17, dependencias del backend y de la web, comando único `docker compose up --build`, cómo ejecutar las pruebas y la prueba de humo, estructura de carpetas con enlace al ADR 0001) y `README.md` (comando único y URLs); verificar siguiendo la guía desde un clon limpio.
 
 ## Seguimiento del flujo
 
