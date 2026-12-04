@@ -4,6 +4,8 @@ Los modelos imitan la respuesta cruda de ``models.list``: ``supports.tool_calls`
 snake_case y el coste en ``billing.tokenPrices``.
 """
 
+from types import SimpleNamespace
+
 import pytest
 
 from req2model.generacion import comprobar_sdk
@@ -101,3 +103,94 @@ def test_lista_vacia_explica_la_causa(monkeypatch, capsys):
     assert comprobar_sdk.main(["--modelos"]) == 1
     salida = capsys.readouterr().out
     assert "cuenta: alguien" in salida and "ningún modelo" in salida
+
+
+class _RpcFalso:
+    def __init__(self, respuesta):
+        self.respuesta = respuesta
+
+    async def request(self, metodo, _params):
+        assert metodo == "models.list"
+        if isinstance(self.respuesta, Exception):
+            raise self.respuesta
+        return {"models": self.respuesta}
+
+
+@pytest.fixture
+def copilot_falso(monkeypatch, tmp_path):
+    """Sustituye ``CopilotClient`` por uno que no abre red y devuelve los modelos indicados."""
+    copilot = pytest.importorskip("copilot")
+    monkeypatch.setenv("REQ2MODEL_COPILOT_HOME", str(tmp_path))
+    for variable in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(variable, raising=False)
+    creados = []
+
+    def preparar(respuesta):
+        class ClienteFalso:
+            def __init__(self, **_opciones):
+                self._client = _RpcFalso(respuesta)
+                self.parado = False
+                creados.append(self)
+
+            async def start(self):
+                pass
+
+            async def get_auth_status(self):
+                return SimpleNamespace(
+                    is_authenticated=True, login="alguien", auth_type="token",
+                    host="https://github.com", status_message=None,
+                )
+
+            async def stop(self):
+                self.parado = True
+
+        monkeypatch.setattr(copilot, "CopilotClient", ClienteFalso)
+        monkeypatch.setattr(copilot.RuntimeConnection, "for_default", staticmethod(lambda **_k: None))
+        return creados
+
+    return preparar
+
+
+def test_arranque_acepta_un_modelo_de_la_cuenta(copilot_falso):
+    from req2model.generacion.copilot_sdk import ClienteCopilot
+
+    copilot_falso([modelo("gpt-6-luna")])
+    cliente = ClienteCopilot("gpt-6-luna")
+    assert [f["id"] for f in cliente.modelos] == ["gpt-6-luna"]
+    assert cliente.cuenta["login"] == "alguien"
+    cliente.cerrar()
+
+
+@pytest.mark.parametrize(
+    ("respuesta", "esperado"),
+    [
+        ([modelo("claude-haiku-4.5")], "no está disponible en esta cuenta"),
+        ([], "ningún modelo"),
+        (
+            RuntimeError(
+                'Request models.list failed: {"kind":"http","status":400,"body":"checking '
+                'third-party user token: Personal Access Tokens are not supported for this endpoint"}'
+            ),
+            "Copilot Requests",
+        ),
+    ],
+    ids=["modelo-ausente", "lista-vacia", "token-rechazado"],
+)
+def test_arranque_rechaza_y_cierra(copilot_falso, respuesta, esperado):
+    from req2model.generacion.cliente import SinCredenciales
+    from req2model.generacion.copilot_sdk import ClienteCopilot
+
+    creados = copilot_falso(respuesta)
+    with pytest.raises(SinCredenciales, match=esperado) as e:
+        ClienteCopilot("gpt-6-luna")
+    assert "status" not in str(e.value)
+    assert creados[0].parado, "el cliente debe pararse al rechazar"
+
+
+def test_modelos_no_exige_el_modelo(copilot_falso):
+    from req2model.generacion.copilot_sdk import ClienteCopilot
+
+    copilot_falso([modelo("claude-haiku-4.5")])
+    cliente = ClienteCopilot("gpt-6-luna", comprobar_modelo=False)
+    assert [f["id"] for f in cliente.modelos] == ["claude-haiku-4.5"]
+    cliente.cerrar()

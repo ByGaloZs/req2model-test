@@ -55,6 +55,8 @@ def motivo_rechazo(error: Exception) -> str:
     if '"status":401' in texto or '"status":403' in texto:
         return "El servicio de Copilot rechazó las credenciales (401/403). " + AYUDA_TOKEN
     return f"el servicio de Copilot rechazó la petición: {texto.splitlines()[0][:300]}"
+
+
 MODELO_POR_DEFECTO = "gpt-6-luna"
 ESPERA_TURNO_S = 600.0
 

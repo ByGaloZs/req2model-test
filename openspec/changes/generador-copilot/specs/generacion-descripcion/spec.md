@@ -17,6 +17,21 @@ El agente DEBE (MUST) crearse con las herramientas de serie del Copilot SDK desa
 - **WHEN** se ejecuta `python -m req2model.generacion.comprobar_sdk` con credenciales
 - **THEN** imprime que la sesión de la herramienta ofrece solo `submit_model` y la de la referencia ninguna, sin enviar mensajes al LLM
 
+### Requirement: Comprobación de la cuenta antes de generar
+Al crear el cliente del Copilot SDK, la generación DEBE (MUST) pedir la lista de modelos de la cuenta, sin enviar mensajes al LLM, y DEBE (MUST) detenerse antes de crear ninguna corrida si el servicio rechaza el token, si la lista está vacía o si el modelo pedido no está en ella. El mensaje DEBE (MUST) explicar la causa sin volcar la traza ni las cabeceras de la petición.
+
+#### Scenario: Modelo no disponible en la cuenta
+- **WHEN** se lanza `python -m req2model.generacion` con un `--modelo` que no está en la lista de modelos de la cuenta
+- **THEN** termina con código 2, sin crear ninguna corrida, y el mensaje remite a `python -m req2model.generacion.comprobar_sdk --modelos`
+
+#### Scenario: Token rechazado por el servicio
+- **WHEN** el estado de autenticación local es correcto pero el servicio rechaza el token al pedir la lista de modelos
+- **THEN** la orden termina con código 2 y el mensaje dice que hace falta un token fine-grained con el permiso *Copilot Requests* en `COPILOT_GITHUB_TOKEN`
+
+#### Scenario: Lista de modelos de la cuenta
+- **WHEN** se ejecuta `python -m req2model.generacion.comprobar_sdk --modelos` con credenciales
+- **THEN** imprime la cuenta y, por cada modelo, su identificador, si admite llamadas a herramientas, la política de la cuenta y el precio por millón de tokens de entrada y de salida, y marca como utilizables los que admiten herramientas, no están desactivados y no son `auto`, sin enviar mensajes al LLM
+
 ### Requirement: Entrega mediante submit_model
 El agente DEBE (MUST) entregar la descripción solo mediante `submit_model`, cuyo argumento es la descripción en JSON; el texto libre de la respuesta NO DEBE (MUST NOT) tomarse como descripción.
 

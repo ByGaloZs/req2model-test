@@ -2,8 +2,9 @@
 
 ## 1. Preparación
 
-- [ ] 1.1 Comprobar con el SDK `microsoft-copilot-sdk` cómo crear una sesión sin herramientas de serie y con una herramienta propia, y anotar la configuración en un comentario del módulo y en `design.md` (máximo medio día); verificar con `python -m req2model.generacion.comprobar_sdk`, que lista las herramientas de la sesión sin llamar al LLM.
+- [x] 1.1 Comprobar con el SDK `microsoft-copilot-sdk` cómo crear una sesión sin herramientas de serie y con una herramienta propia, y anotar la configuración en un comentario del módulo y en `design.md` (máximo medio día); verificar con `python -m req2model.generacion.comprobar_sdk`, que lista las herramientas de la sesión sin llamar al LLM.
 - [x] 1.2 Añadir `microsoft-copilot-sdk` con versión exacta a `backend/pyproject.toml` y regenerar `requirements.lock`; verificar con `pip install` en un venv limpio y `pytest` del backend.
+- [x] 1.3 Listar los modelos de la cuenta con `python -m req2model.generacion.comprobar_sdk --modelos` (herramientas, política y precio por millón de tokens), comprobar al arrancar el cliente que el servicio acepta el token y que el modelo pedido está en la cuenta, y fijar `gpt-6-luna` como modelo de todas las corridas; verificar con las pruebas de `tests/generacion/test_generacion_modelos.py` (sin red) y con `comprobar_sdk` con credenciales.
 
 ## 2. Generación con bucle de corrección
 
