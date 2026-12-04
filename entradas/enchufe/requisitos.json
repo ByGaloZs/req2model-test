@@ -1,0 +1,26 @@
+[
+  {
+    "id": "REQ-001",
+    "texto": "El enchufe debe encenderse al recibir la orden ON en cmnd/enchufe/POWER y confirmar su estado en stat/enchufe/POWER en menos de 1 segundo.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, documentación MQTT y orden Power: https://tasmota.github.io/docs/MQTT/ y https://tasmota.github.io/docs/Commands/#power"
+  },
+  {
+    "id": "REQ-002",
+    "texto": "El enchufe debe publicar su telemetría en tele/enchufe/STATE con el periodo configurado por TelePeriod, incluyendo el campo POWER con valor ON u OFF.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden TelePeriod y telemetría STATE: https://tasmota.github.io/docs/Commands/#teleperiod y https://tasmota.github.io/docs/MQTT/"
+  },
+  {
+    "id": "REQ-003",
+    "texto": "El bróker del enchufe debe rechazar las conexiones de clientes que no se autentiquen.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645, apartado 5.5 (comunicarse de forma segura): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/"
+  },
+  {
+    "id": "REQ-004",
+    "texto": "El enchufe debe permitir actualizar su software de forma segura.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645, apartado 5.3 (mantener el software actualizado): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/"
+  }
+]
