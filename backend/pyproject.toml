@@ -11,6 +11,7 @@ dependencies = [
     "fastapi==0.165.1",
     "uvicorn==0.55.0",
     "microsoft-copilot-sdk==2.0.7",
+    "jsonschema==4.26.0",
 ]
 
 [project.optional-dependencies]
@@ -18,7 +19,6 @@ dev = [
     "pytest==9.2.0",
     "httpx==0.29.0",
     "paho-mqtt==2.2.0",
-    "jsonschema==4.26.0",
 ]
 
 [tool.setuptools.packages.find]

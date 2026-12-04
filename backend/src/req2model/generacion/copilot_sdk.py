@@ -38,7 +38,24 @@ PAQUETE_SDK = "microsoft-copilot-sdk"
 # Token de GitHub con acceso a Copilot, por orden de preferencia. Sin ninguno, el SDK
 # usa el usuario con sesión iniciada. Nunca se guarda en las corridas.
 VARIABLES_TOKEN = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
-MODELO_POR_DEFECTO = "claude-sonnet-4.5"
+
+AYUDA_TOKEN = (
+    "El servicio de Copilot no acepta este token. El token de `gh auth token` no sirve: "
+    "crea un token fine-grained en https://github.com/settings/personal-access-tokens con el "
+    "permiso 'Copilot Requests' y cárgalo con `export COPILOT_GITHUB_TOKEN=...` "
+    "(y `unset GH_TOKEN`)."
+)
+
+
+def motivo_rechazo(error: Exception) -> str:
+    """Explica un rechazo del servicio de Copilot sin volcar la traza ni las cabeceras."""
+    texto = str(error)
+    if "not supported for this endpoint" in texto or "third-party user token" in texto:
+        return AYUDA_TOKEN
+    if '"status":401' in texto or '"status":403' in texto:
+        return "El servicio de Copilot rechazó las credenciales (401/403). " + AYUDA_TOKEN
+    return f"el servicio de Copilot rechazó la petición: {texto.splitlines()[0][:300]}"
+MODELO_POR_DEFECTO = "gpt-6-luna"
 ESPERA_TURNO_S = 600.0
 
 
@@ -84,6 +101,37 @@ def opciones_sesion(modelo: str, sistema: str, herramientas: list[Herramienta]) 
     }
 
 
+def describir_modelos(modelos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Resume la respuesta cruda de ``models.list`` para elegir el modelo de las corridas.
+
+    Se lee la respuesta cruda porque el SDK 2.0.7 busca ``supports.toolCalls`` y el servicio
+    manda ``supports.tool_calls``: con ``list_models()`` todos los modelos salen sin ese dato.
+
+    ``utilizable`` exige que el modelo admita llamadas a herramientas (sin eso no puede
+    usar ``submit_model``), que la política de la cuenta no lo desactive y que no sea
+    ``auto``, que elige un modelo distinto en cada petición. El coste se da como precio de
+    entrada y de salida por millón de tokens, en las unidades del servicio.
+    """
+    filas = []
+    for m in modelos:
+        soporta = (m.get("capabilities") or {}).get("supports") or {}
+        herramientas = soporta.get("tool_calls", soporta.get("toolCalls"))
+        politica = (m.get("policy") or {}).get("state")
+        precios = (m.get("billing") or {}).get("tokenPrices") or {}
+        filas.append(
+            {
+                "id": m["id"],
+                "nombre": m.get("name") or m["id"],
+                "herramientas": herramientas,
+                "politica": politica,
+                "precio_entrada": precios.get("inputPrice"),
+                "precio_salida": precios.get("outputPrice"),
+                "utilizable": bool(herramientas) and politica != "disabled" and m["id"] != "auto",
+            }
+        )
+    return sorted(filas, key=lambda f: (not f["utilizable"], f["id"]))
+
+
 class _SesionCopilot:
     def __init__(self, cliente: ClienteCopilot, sesion) -> None:
         self._cliente = cliente
@@ -107,7 +155,9 @@ class _SesionCopilot:
 
 
 class ClienteCopilot:
-    def __init__(self, modelo: str = MODELO_POR_DEFECTO, espera: float = ESPERA_TURNO_S) -> None:
+    def __init__(
+        self, modelo: str = MODELO_POR_DEFECTO, espera: float = ESPERA_TURNO_S, comprobar_modelo: bool = True
+    ) -> None:
         try:
             from copilot import CopilotClient
         except ImportError as e:  # pragma: no cover - depende del entorno
@@ -133,12 +183,32 @@ class ClienteCopilot:
         try:
             self._ejecutar(self._cliente.start())
             estado = self._ejecutar(self._cliente.get_auth_status())
+            self.cuenta = {"login": estado.login, "tipo": estado.auth_type, "host": estado.host}
         except Exception as e:
             self.cerrar()
             raise SinCredenciales(f"no se pudo iniciar el Copilot SDK: {e}") from e
         if not estado.is_authenticated:
             self.cerrar()
             raise SinCredenciales(estado.status_message or "no hay sesión de GitHub Copilot")
+        # El estado de autenticación local puede ser correcto aunque el servicio rechace el
+        # token: pedir la lista de modelos (no llama al LLM) lo comprueba antes de generar.
+        try:
+            self.modelos = self.listar_modelos()
+        except Exception as e:
+            self.cerrar()
+            raise SinCredenciales(motivo_rechazo(e)) from e
+        if comprobar_modelo and not self.modelos:
+            self.cerrar()
+            raise SinCredenciales(
+                "Copilot no ofrece ningún modelo a esta cuenta con este token; "
+                "revisa la cuenta con `python -m req2model.generacion.comprobar_sdk --modelos`"
+            )
+        if comprobar_modelo and modelo not in {m["id"] for m in self.modelos}:
+            self.cerrar()
+            raise SinCredenciales(
+                f"el modelo {modelo!r} no está disponible en esta cuenta; "
+                "consulta los disponibles con `python -m req2model.generacion.comprobar_sdk --modelos`"
+            )
 
     def _ejecutar(self, corrutina):
         return self._runner.run(corrutina)
@@ -146,6 +216,15 @@ class ClienteCopilot:
     def abrir_sesion(self, sistema: str, herramientas: list[Herramienta]) -> _SesionCopilot:
         sesion = self._ejecutar(self._cliente.create_session(**opciones_sesion(self.modelo, sistema, herramientas)))
         return _SesionCopilot(self, sesion)
+
+    def listar_modelos(self) -> list[dict[str, Any]]:
+        """Modelos disponibles para la cuenta, sin enviar ningún mensaje al LLM.
+
+        Pide ``models.list`` por la conexión JSON-RPC del SDK (atributo interno, versión
+        fijada) para conservar los campos que ``list_models()`` pierde.
+        """
+        crudo = self._ejecutar(self._cliente._client.request("models.list", {}))
+        return describir_modelos(crudo.get("models", []))
 
     def herramientas_de_sesion(self, sistema: str, herramientas: list[Herramienta]) -> list[str]:
         """Nombres de las herramientas que el runtime ofrece al modelo en una sesión nueva.

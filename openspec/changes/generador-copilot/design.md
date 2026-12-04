@@ -72,15 +72,19 @@ En la rama herramienta el generador no escribe `modelo.sysml` ni `pruebas/`: los
 
 El modo `empty` exige un directorio de estado propio: `~/.cache/req2model/copilot` (o `REQ2MODEL_COPILOT_HOME`), fuera del repositorio. El token se toma de `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` o `GITHUB_TOKEN`; si no hay ninguno, el SDK usa el usuario con sesión iniciada. El token nunca se escribe en la corrida. Si el SDK no arranca o la cuenta no está autenticada, la orden termina con código 2 sin crear nada.
 
+El token de `gh auth token` no sirve: el estado de autenticación local sale correcto, pero el servicio de Copilot lo rechaza ("Personal Access Tokens are not supported for this endpoint"). Por eso el cliente pide la lista de modelos al arrancar (no llama al LLM): comprueba el token y que el modelo elegido existe en la cuenta antes de generar, y explica el rechazo sin volcar la traza. El token a usar es uno fine-grained con el permiso *Copilot Requests* en `COPILOT_GITHUB_TOKEN`.
+
 `llm.version` es el modelo que el servicio informa en los eventos de uso; si no informa ninguno, el identificador pedido.
 
 ### 9. Comprobación sin llamar al LLM
 
 `python -m req2model.generacion.comprobar_sdk` abre una sesión de cada rama y lista las herramientas que el runtime ofrece al modelo (`session.tools.getCurrentMetadata`). Debe salir solo `submit_model` en la herramienta y ninguna en la referencia. No envía mensajes, así que no consume peticiones al modelo.
 
+Con `--modelos` lista los modelos de la cuenta con su identificador, si admiten llamadas a herramientas, la política de la cuenta y el precio por millón de tokens de entrada y de salida (en las unidades del servicio). Lee la respuesta cruda de `models.list`: el SDK 2.0.7 busca `supports.toolCalls`, pero el servicio manda `supports.tool_calls`, y con `list_models()` ningún modelo aparece con herramientas. Marca como utilizables los que admiten herramientas, no están desactivados y no son `auto` (que cambia de modelo en cada petición). Sirve para fijar el modelo de todas las corridas.
+
 ## Riesgos y compromisos
 
 - [El SDK 2.x cambia rápido] → Versión exacta en `pyproject.toml`; la configuración está aislada en `copilot_sdk.py` y comprobada por `comprobar_sdk`.
-- [El modelo por defecto no está disponible en la cuenta] → `--modelo`; se fija el definitivo antes de las corridas del día 8 y todas las corridas de la evaluación usan el mismo.
+- [El modelo por defecto no está disponible en la cuenta] → `--modelo`. Modelo fijado: `gpt-6-luna` (admite herramientas y es el más barato de los disponibles en la cuenta Pro); todas las corridas de la evaluación, también la referencia, lo usan.
 - [El doble del validador no aplica las reglas de coherencia] → Las corridas de la evaluación se lanzan con el validador real en `main`.
 - [Las concreciones de la decisión 7 afectan a `informe-web`] → Se avisa a D. Si el equipo las quiere en el contrato, se abre un cambio de `salidas-guardadas` que revisan los cuatro.
