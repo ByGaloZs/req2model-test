@@ -40,7 +40,7 @@ El cambio `contrato-descripcion` se hace primero y lo revisan los cuatro antes d
 | Temas, mensajes, usuarios, ACL, tema de control y errores inyectados del enchufe | spec `contrato-enchufe` | B, C |
 | Estructura de las corridas, resultados, informe y nombres trazables (`REQ_NNN`, `VER_NNN`, `test_VER_NNN` con `@pytest.mark.verifica`) | `salidas/<corrida>/`, spec `salidas-guardadas` | A, B, D |
 
-El borrador del schema y del ejemplo está en `openspec/changes/contrato-descripcion/borradores/`. **Después de archivarlo, el contrato solo cambia con un cambio OpenSpec nuevo que revisan los cuatro.**
+El contrato está en `main` desde el 4 de diciembre (cambio archivado en `openspec/changes/archive/2026-12-04-contrato-descripcion/`). **A partir de ahora, el contrato solo cambia con un cambio OpenSpec nuevo que revisan los cuatro.**
 
 ## Dobles mientras los demás no terminan
 
