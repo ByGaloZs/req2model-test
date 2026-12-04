@@ -19,13 +19,16 @@ salidas/<corrida>/
 │                           llm {modelo, version}, sdk {nombre, version},
 │                           entradas {requisitos, contexto}, intentos,
 │                           valida (booleano; null en la rama referencia)
+│                           y, si aplica, los campos opcionales (abajo)
 ├── prompts/                cada mensaje enviado al LLM, en orden:
 │   ├── 01-sistema.md       01-sistema.md, 02-usuario.md, 03-correccion.md…
 │   └── …
-├── respuestas/             cada respuesta del LLM en bruto
+├── respuestas/             cada respuesta del LLM en bruto, con el número
+│   ├── 02-respuesta.md     de su prompt: el texto del turno de 02-usuario.md
+│   ├── 02-submit_model.json  argumentos de la llamada a submit_model de ese turno
+│   └── …                   (02-submit_model-2.json si hubo varias)
 ├── descripcion.json        solo rama herramienta: la descripción final
-├── validacion.json         solo rama herramienta: lista de errores de cada intento
-│                           ({ruta, codigo, mensaje}, spec descripcion-estructurada)
+├── validacion.json         solo rama herramienta: un objeto por intento (abajo)
 ├── modelo.sysml            modelo SysML v2
 ├── pruebas/
 │   └── test_<dispositivo>.py
@@ -37,6 +40,37 @@ salidas/<corrida>/
 └── informe.json            por requisito: id, veredicto (cumple, falla o sin_prueba),
                             elemento_modelo (o null) y pruebas
 ```
+
+## Campos opcionales de `meta.json`
+
+Además de los obligatorios, `meta.json` solo puede llevar estos. Cualquier otro necesita un cambio del contrato.
+
+| Campo | Rama | Forma |
+|---|---|---|
+| `max_intentos` | herramienta | Número máximo de intentos con que se lanzó, por ejemplo `3` |
+| `extraccion` | referencia | `{"modelo": bool, "pruebas": bool}`: si la respuesta tenía bloque SysML y bloque Python |
+| `aviso_modelo` | referencia | `{"modelo_referencia": "m2", "modelos_herramienta": ["m1"]}`, solo si el modelo no coincide con el de las corridas de la herramienta del mismo dispositivo |
+
+## `validacion.json` (rama herramienta)
+
+Una lista con un objeto por intento, en orden. Los errores tienen el formato de la spec `descripcion-estructurada` (`ruta`, `codigo`, `mensaje`) y el intento válido tiene la lista vacía:
+
+```json
+[
+  {"intento": 1, "errores": [{"ruta": "/verificaciones/0/pasos/0", "codigo": "tema_no_declarado", "mensaje": "…"}]},
+  {"intento": 2, "errores": []}
+]
+```
+
+Los errores que produce la generación y no el validador (`sin_submit_model`, `sin_descripcion` y `json_invalido`) llevan `ruta` vacía. Un turno que responde solo con texto cuenta como intento con el error `sin_submit_model`.
+
+## Comprobar la estructura
+
+```bash
+cd backend && python -m pytest tests/test_corridas_guardadas.py
+```
+
+Comprueba cada corrida de esta carpeta según la spec. Sin corridas guardadas, la prueba se salta.
 
 ## Nombres trazables (rama herramienta)
 

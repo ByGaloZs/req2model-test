@@ -26,6 +26,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# tests/ en la ruta: módulos comunes de las pruebas, como estructura_corrida.py.
+pythonpath = ["tests"]
 addopts = "-m 'not humo'"
 markers = [
     "humo: prueba de humo contra el sistema levantado con docker compose (pytest -m humo)",
