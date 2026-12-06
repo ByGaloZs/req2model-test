@@ -1,0 +1,6 @@
+    # Estado previo: {{ paso.estado }}
+{% for subpaso in paso.pasos %}
+{% with paso = subpaso %}
+{% include "pasos/" + paso.tipo + ".py.j2" %}
+{% endwith %}
+{% endfor %}

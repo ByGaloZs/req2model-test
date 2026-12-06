@@ -18,6 +18,7 @@ from datos_ejemplo import HERRAMIENTA, REFERENCIA, copiar_datos
 from fastapi.testclient import TestClient
 
 from req2model.api import crear_app
+from req2model.ejecucion import flujo as modulo_flujo
 
 ARCHIVO = Path(__file__).resolve().parents[2] / "web" / "src" / "datos-de-prueba" / "respuestas-api.json"
 
@@ -41,7 +42,8 @@ def respuestas(raiz: Path) -> dict:
     }
 
 
-def test_las_respuestas_guardadas_para_la_web_estan_al_dia(tmp_path):
+def test_las_respuestas_guardadas_para_la_web_estan_al_dia(tmp_path, monkeypatch):
+    monkeypatch.setattr(modulo_flujo, "hay_transformacion", lambda: False)
     actuales = respuestas(copiar_datos(tmp_path))
     if os.environ.get("REQ2MODEL_ACTUALIZAR_RESPUESTAS"):
         ARCHIVO.parent.mkdir(parents=True, exist_ok=True)

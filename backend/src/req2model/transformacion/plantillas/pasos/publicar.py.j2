@@ -1,0 +1,1 @@
+    pasos.publicar(mqtt, {{ paso.tema | a_python }}, {{ paso.mensaje | a_python }}{% if paso.get("retenido") %}, retenido=True{% endif %})

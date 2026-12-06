@@ -12,13 +12,15 @@ dependencies = [
     "uvicorn==0.55.0",
     "microsoft-copilot-sdk==2.0.7",
     "jsonschema==4.26.0",
+    "jinja2==3.1.6",
+    "paho-mqtt==2.2.0",
+    "sysmlpy==0.106.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
     "httpx==0.29.0",
-    "paho-mqtt==2.2.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -31,4 +33,5 @@ pythonpath = ["tests"]
 addopts = "-m 'not humo'"
 markers = [
     "humo: prueba de humo contra el sistema levantado con docker compose (pytest -m humo)",
+    "verifica(requisito): requisito (REQ-NNN) que verifica la prueba",
 ]

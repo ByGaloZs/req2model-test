@@ -1,0 +1,32 @@
+package {{ paquete }} {
+    part def {{ dispositivo_tipo }} {
+        doc /* {{ dispositivo_doc }} */
+{% for parte in partes %}
+        part {{ parte.id }} : {{ parte.tipo }};
+{% endfor %}
+    }
+{% for parte in partes %}
+{% if parte.doc %}
+    part def {{ parte.tipo }} {
+        doc /* {{ parte.doc }} */
+    }
+{% else %}
+    part def {{ parte.tipo }};
+{% endif %}
+{% endfor %}
+
+{% for req in requisitos %}
+    requirement def {{ req.sysml_id }} {
+        doc /* {{ req.doc }} */
+    }
+{% endfor %}
+{% if verificaciones %}
+
+{% for ver in verificaciones %}
+    verification def {{ ver.sysml_id }} {
+        subject {{ dispositivo_id }} : {{ dispositivo_tipo }};
+        objective { verify requirement {{ ver.verifica_sysml }}; }
+    }
+{% endfor %}
+{% endif %}
+}
