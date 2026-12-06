@@ -2,7 +2,7 @@
 
 ## 1. Requisitos del enchufe
 
-- [ ] 1.1 Ampliar `entradas/enchufe/requisitos.json` a 18–22 requisitos con `tipo` y `fuente` (Tasmota MQTT y Commands; ETSI EN 303 645 cláusulas 5.1, 5.3, 5.5, 5.6) y completar `contexto.md`; verificar con la prueba de formato de entradas del contrato.
+- [x] 1.1 Ampliar `entradas/enchufe/requisitos.json` a 18–22 requisitos con `tipo` y `fuente` (Tasmota MQTT y Commands; ETSI EN 303 645 cláusulas 5.1, 5.3, 5.5, 5.6) y completar `contexto.md`; verificar con la prueba de formato de entradas del contrato.
 
 ## 2. Bróker
 

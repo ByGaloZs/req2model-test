@@ -84,3 +84,44 @@ def test_detecta_un_tipo_no_previsto():
 
 def test_acepta_un_requisito_correcto():
     assert errores_de_formato([_requisito()]) == []
+
+
+# --- Requisitos del enchufe (spec requisitos-enchufe del cambio simulador-enchufe) ---
+
+ENCHUFE = RAIZ / "entradas" / "enchufe" / "requisitos.json"
+EJEMPLO = RAIZ / "ejemplos" / "enchufe.descripcion.json"
+
+
+def requisitos_enchufe() -> list[dict]:
+    return json.loads(ENCHUFE.read_text(encoding="utf-8"))
+
+
+def test_enchufe_recuento_y_seguridad():
+    requisitos = requisitos_enchufe()
+    assert 18 <= len(requisitos) <= 22, f"hay {len(requisitos)} requisitos del enchufe; deben ser entre 18 y 22"
+    seguridad = [r for r in requisitos if r["tipo"] == "seguridad"]
+    assert len(seguridad) >= 3, f"solo {len(seguridad)} requisitos de seguridad; deben ser al menos 3"
+
+
+def test_enchufe_incluye_los_requisitos_del_ejemplo():
+    ejemplo = json.loads(EJEMPLO.read_text(encoding="utf-8"))["requisitos"]
+    por_id = {r["id"]: r for r in requisitos_enchufe()}
+    for requisito in ejemplo:
+        assert requisito["id"] in por_id, f"falta {requisito['id']} del ejemplo del contrato"
+        assert por_id[requisito["id"]]["texto"] == requisito["texto"], f"{requisito['id']} no coincide con el ejemplo"
+
+
+def test_enchufe_seguridad_cita_la_clausula_de_etsi():
+    for requisito in requisitos_enchufe():
+        if requisito["tipo"] == "seguridad":
+            assert re.search(r"ETSI EN 303 645 V2\.1\.1, cláusula 5\.\d", requisito["fuente"]), (
+                f"{requisito['id']}: la fuente debe indicar la cláusula de ETSI EN 303 645 V2.1.1"
+            )
+
+
+def test_enchufe_funcional_cita_la_documentacion_de_tasmota():
+    for requisito in requisitos_enchufe():
+        if requisito["tipo"] == "funcional":
+            assert "https://tasmota.github.io/docs/" in requisito["fuente"], (
+                f"{requisito['id']}: la fuente debe indicar la página de la documentación de Tasmota"
+            )
