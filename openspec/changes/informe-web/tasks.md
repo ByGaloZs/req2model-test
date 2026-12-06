@@ -2,7 +2,7 @@
 
 ## 1. Datos de ejemplo
 
-- [ ] 1.1 Crear el **doble** del resto del flujo: dos corridas de ejemplo hechas a mano en `backend/tests/datos/salidas/` (una de la herramienta con 2 intentos y otra de la referencia), con `meta.json`, `validacion.json`, `modelo.sysml` y `pruebas/test_enchufe.py` autosuficientes (una prueba que pasa, una que falla, sin bróker); verificar con una prueba que comprueba su estructura contra `salidas-guardadas`.
+- [x] 1.1 Crear el **doble** del resto del flujo: dos corridas de ejemplo hechas a mano en `backend/tests/datos/salidas/` (una de la herramienta con 2 intentos y otra de la referencia), con `meta.json`, `validacion.json`, `modelo.sysml` y `pruebas/test_enchufe.py` autosuficientes (una prueba que pasa, una que falla, sin bróker); verificar con una prueba que comprueba su estructura contra `salidas-guardadas`.
 
 ## 2. Ejecución e informe
 

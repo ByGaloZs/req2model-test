@@ -1,0 +1,16 @@
+[
+  {
+    "intento": 1,
+    "errores": [
+      {
+        "ruta": "/verificaciones/0/pasos/2/tema",
+        "codigo": "tema_no_declarado",
+        "mensaje": "El tema 'stat/enchufe/ESTADO' no está declarado en temas."
+      }
+    ]
+  },
+  {
+    "intento": 2,
+    "errores": []
+  }
+]
