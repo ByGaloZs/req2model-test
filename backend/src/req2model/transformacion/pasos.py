@@ -31,7 +31,7 @@ class ClienteMQTT(Protocol):
         """Cierra la conexión con el bróker."""
 
     def suscribir(self, tema: str) -> None:
-        """Se suscribe a ``tema``."""
+        """Se suscribe a ``tema``; lanza ``PermissionError`` si el bróker deniega la suscripción."""
 
     def publicar(self, tema: str, mensaje: str, retenido: bool = False) -> bool:
         """Publica en ``tema``; devuelve ``True`` si el bróker acepta la publicación."""
@@ -105,10 +105,19 @@ class ClientePahoMQTT:
         if self._cliente is None:
             raise RuntimeError("Cliente MQTT no conectado")
         suscrito = threading.Event()
-        self._cliente.on_subscribe = lambda *_a: suscrito.set()
+        codigos: list[Any] = []
+
+        def _on_subscribe(_c, _u, _mid, lista_codigos, _p) -> None:
+            codigos.extend(lista_codigos)
+            suscrito.set()
+
+        self._cliente.on_subscribe = _on_subscribe
         self._cliente.subscribe(tema, qos=1)
         if not suscrito.wait(_PLAZO_CONEXION_S):
             raise TimeoutError(f"El bróker no confirmó la suscripción a {tema!r}.")
+        # El SUBACK llega aunque la ACL deniegue la lectura: hay que mirar su código de razón.
+        if any(codigo.is_failure for codigo in codigos):
+            raise PermissionError(f"El bróker denegó la suscripción a {tema!r}: {codigos}.")
 
     def publicar(self, tema: str, mensaje: str, retenido: bool = False) -> bool:
         if self._cliente is None:
@@ -157,6 +166,8 @@ class SesionPasos:
         self._suscritos: set[str] = set()
         self._lock = threading.Lock()
         self.ultimos_mensajes: dict[str, str] = {}
+        # True mientras los pasos ejecutados desde el último vaciado son todos publicaciones.
+        self.en_serie_de_publicaciones = False
         self.cliente.al_recibir(self._al_recibir)
 
     def _cola(self, tema: str) -> queue.Queue[tuple[float, str, bool]]:
@@ -188,6 +199,27 @@ class SesionPasos:
             except queue.Empty:
                 break
 
+    def empezar_paso(self) -> None:
+        """Marca el inicio de un paso que no publica: cierra la serie de publicaciones en curso."""
+        self.en_serie_de_publicaciones = False
+
+    def preparar_publicacion(self) -> None:
+        """Al empezar una serie de publicaciones, descarta los mensajes pendientes.
+
+        Lo que llegó antes de la serie no es respuesta a ella; lo que llega entre dos
+        publicaciones seguidas sí puede serlo (de la primera) y se conserva.
+        """
+        if not self.en_serie_de_publicaciones:
+            self.vaciar_colas()
+            self.en_serie_de_publicaciones = True
+
+    def vaciar_colas(self) -> None:
+        """Descarta los mensajes pendientes de todos los temas suscritos."""
+        with self._lock:
+            temas = list(self._colas)
+        for tema in temas:
+            self.vaciar_cola(tema)
+
 
 @contextmanager
 def abrir_sesion(
@@ -214,7 +246,14 @@ def abrir_sesion(
 
 
 def publicar(sesion: SesionPasos, tema: str, mensaje: str, retenido: bool = False) -> None:
-    """Publica ``mensaje`` en ``tema`` y falla si el bróker lo deniega."""
+    """Publica ``mensaje`` en ``tema`` y falla si el bróker lo deniega.
+
+    Si es la primera publicación de una serie seguida, antes descarta los mensajes pendientes:
+    lo que llegó antes no puede ser su respuesta, y un ``esperar_mensaje`` posterior lo tomaría
+    por ella (por ejemplo, el ``stat/.../RESULT`` que sobra de un ``estado_previo``). Entre
+    publicaciones seguidas no se vacía, para no perder la respuesta a la primera.
+    """
+    sesion.preparar_publicacion()
     aceptada = sesion.cliente.publicar(tema, mensaje, retenido=retenido)
     assert aceptada, f"El bróker denegó publicar en {tema!r}."
 
@@ -226,6 +265,7 @@ def esperar_mensaje(
     plazo_ms: int = 1000,
 ) -> str:
     """Espera un mensaje en ``tema`` dentro de ``plazo_ms``; si ``mensaje`` se indica, exige coincidencia."""
+    sesion.empezar_paso()
     sesion.asegurar_suscripcion(tema)
     limite = sesion.reloj() + plazo_ms / 1000.0
     ultimo_distinto: str | None = None
@@ -253,11 +293,21 @@ def esperar_mensaje(
 
 
 def no_llega_mensaje(sesion: SesionPasos, tema: str, durante_ms: int) -> None:
-    """Falla si llega algún mensaje en ``tema`` durante ``durante_ms``."""
+    """Falla si llega algún mensaje en ``tema`` durante ``durante_ms``.
+
+    Los mensajes retenidos se ignoran: el bróker los entrega al suscribirse y reflejan un
+    estado anterior, no una publicación durante el paso (por ejemplo, el ``Online`` de la LWT).
+    """
+    sesion.empezar_paso()
     sesion.asegurar_suscripcion(tema)
-    recibido = sesion.esperar_en_cola(tema, durante_ms / 1000.0)
-    if recibido is not None:
-        _, carga, _ = recibido
+    limite = sesion.reloj() + durante_ms / 1000.0
+    while (restante := limite - sesion.reloj()) > 0:
+        recibido = sesion.esperar_en_cola(tema, restante)
+        if recibido is None:
+            return
+        _, carga, retenido = recibido
+        if retenido:
+            continue
         raise AssertionError(
             f"No debía llegar ningún mensaje a {tema!r} en {durante_ms} ms, pero llegó {carga!r}."
         )
@@ -290,6 +340,7 @@ def comparar_contenido(
     comprobaciones: list[dict[str, Any]],
 ) -> None:
     """Aplica las comprobaciones sobre el último mensaje recibido en ``tema``."""
+    sesion.empezar_paso()
     if tema not in sesion.ultimos_mensajes:
         raise AssertionError(f"No hay ningún mensaje previo recibido en {tema!r} para comparar.")
     payload = sesion.ultimos_mensajes[tema]
@@ -334,6 +385,7 @@ def periodicidad(
     repeticiones: int,
 ) -> None:
     """Recibe ``repeticiones`` mensajes en ``tema`` y verifica los intervalos entre pares consecutivos."""
+    sesion.empezar_paso()
     sesion.asegurar_suscripcion(tema)
     plazo_mensaje_s = (periodo_ms + tolerancia_ms) / 1000.0 + 1.0
     marcas: list[float] = []
@@ -366,6 +418,7 @@ def last_will(
     plazo_ms: int,
 ) -> None:
     """Provoca la desconexión abrupta del simulador y espera su mensaje de última voluntad."""
+    sesion.empezar_paso()
     sesion.asegurar_suscripcion(tema)
     sesion.vaciar_cola(tema)
     publicar(sesion, f"sim/{dispositivo}/control", "desconectar")
@@ -374,6 +427,7 @@ def last_will(
 
 def conectar_sin_credenciales(sesion: SesionPasos) -> None:
     """Intenta conectar sin usuario ni contraseña; pasa solo si el bróker rechaza la conexión."""
+    sesion.empezar_paso()
     anonimo = sesion.fabrica_cliente()
     aceptada = anonimo.conectar(None, None)
     if aceptada:
@@ -383,5 +437,6 @@ def conectar_sin_credenciales(sesion: SesionPasos) -> None:
 
 def publicar_no_permitido(sesion: SesionPasos, tema: str, mensaje: str) -> None:
     """Publica con el usuario de pruebas en ``tema``; pasa solo si el bróker lo deniega."""
+    sesion.preparar_publicacion()
     aceptada = sesion.cliente.publicar(tema, mensaje)
     assert not aceptada, f"El bróker permitió publicar en {tema!r} fuera de la ACL."

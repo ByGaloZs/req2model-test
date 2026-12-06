@@ -19,6 +19,14 @@ def puntero(partes: list[str | int] | tuple[str | int, ...] | Any) -> str:
     return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in partes)
 
 
+def clave_orden(error: Error) -> tuple:
+    """Clave para ordenar errores por ruta, con los índices como números, y luego por código."""
+    segmentos = tuple(
+        (0, int(trozo), "") if trozo.isdigit() else (1, 0, trozo) for trozo in error["ruta"].split("/")
+    )
+    return (segmentos, error["codigo"], error["mensaje"])
+
+
 def _mensaje(error: ValidationError) -> str:
     v = error.validator
     if v == "required":
@@ -67,7 +75,7 @@ def validador_de_schema(ruta_schema: Path) -> Validador:
             {"ruta": puntero(e.absolute_path), "codigo": "schema", "mensaje": _mensaje(e)}
             for e in errores
         ]
-        salida.sort(key=lambda e: (e["ruta"], e["codigo"], e["mensaje"]))
+        salida.sort(key=clave_orden)
         return salida
 
     return validar_schema
