@@ -12,7 +12,7 @@
 ## 3. API y web
 
 - [x] 3.1 Añadir las rutas `/api/corridas…` con la raíz de datos configurable (`REQ2MODEL_RAIZ`); verificar con `TestClient` sobre las corridas de ejemplo (lista, detalle, informe, 404 y ejecución en segundo plano).
-- [ ] 3.2 Implementar las pantallas "Subir requisitos", "Resultado" e "Informe"; verificar con Vitest y Testing Library con `fetch` simulado que devuelve las corridas de ejemplo, y `npm run build`.
+- [x] 3.2 Implementar las pantallas "Subir requisitos", "Resultado" e "Informe"; verificar con Vitest y Testing Library con `fetch` simulado que devuelve las corridas de ejemplo, y `npm run build`.
 
 ## 4. Comando único y CI
 
