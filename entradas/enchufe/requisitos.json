@@ -15,12 +15,114 @@
     "id": "REQ-003",
     "texto": "El bróker del enchufe debe rechazar las conexiones de clientes que no se autentiquen.",
     "tipo": "seguridad",
-    "fuente": "ETSI EN 303 645, apartado 5.5 (comunicarse de forma segura): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/"
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.5 (comunicarse de forma segura): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
   },
   {
     "id": "REQ-004",
     "texto": "El enchufe debe permitir actualizar su software de forma segura.",
     "tipo": "seguridad",
-    "fuente": "ETSI EN 303 645, apartado 5.3 (mantener el software actualizado): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/"
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.3 (mantener el software actualizado): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-005",
+    "texto": "El enchufe debe apagarse al recibir la orden OFF en cmnd/enchufe/POWER y confirmar el estado OFF en stat/enchufe/POWER.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden Power (valores 0/off, 1/on, 2/toggle): https://tasmota.github.io/docs/Commands/#control"
+  },
+  {
+    "id": "REQ-006",
+    "texto": "Al recibir la orden TOGGLE en cmnd/enchufe/POWER, el enchufe debe pasar al estado contrario al que tenía y confirmar el nuevo estado en stat/enchufe/POWER.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden Power (valor 2/toggle): https://tasmota.github.io/docs/Commands/#control"
+  },
+  {
+    "id": "REQ-007",
+    "texto": "El enchufe debe aceptar las cargas 1 y 0 en cmnd/enchufe/POWER como equivalentes a ON y OFF.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden Power (valores 0/off y 1/on): https://tasmota.github.io/docs/Commands/#control"
+  },
+  {
+    "id": "REQ-008",
+    "texto": "Tras cada orden de potencia, el enchufe debe publicar en stat/enchufe/RESULT un JSON cuyo campo POWER contiene el estado resultante.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, documentación MQTT, ejemplos de flujo de órdenes (respuesta en RESULT y en POWER): https://tasmota.github.io/docs/MQTT/#examples"
+  },
+  {
+    "id": "REQ-009",
+    "texto": "Cuando recibe una carga vacía en cmnd/enchufe/POWER, el enchufe debe publicar su estado actual en stat/enchufe/POWER sin cambiarlo.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, documentación MQTT, órdenes por MQTT (una carga vacía consulta el estado): https://tasmota.github.io/docs/MQTT/#commands-over-mqtt"
+  },
+  {
+    "id": "REQ-010",
+    "texto": "Al recibir en cmnd/enchufe/TelePeriod un entero entre 10 y 3600, el enchufe debe adoptarlo como periodo de telemetría en segundos y confirmarlo en stat/enchufe/RESULT con el campo TelePeriod.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden TelePeriod (valores 10..3600 en segundos): https://tasmota.github.io/docs/Commands/#teleperiod"
+  },
+  {
+    "id": "REQ-011",
+    "texto": "Cada mensaje de telemetría en tele/enchufe/STATE debe incluir la hora (Time, en ISO 8601) y el tiempo que lleva en marcha (Uptime y UptimeSec).",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden Status (Status 11, mensaje de estado de TelePeriod) y documentación MQTT, campo Time de la telemetría: https://tasmota.github.io/docs/Commands/#status y https://tasmota.github.io/docs/MQTT/#examples"
+  },
+  {
+    "id": "REQ-012",
+    "texto": "Al conectarse al bróker, el enchufe debe publicar Online, retenido, en tele/enchufe/LWT.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, documentación MQTT, tema LWT (Last Will and Testament): https://tasmota.github.io/docs/MQTT/#lwt-topic-last-will-and-testament"
+  },
+  {
+    "id": "REQ-013",
+    "texto": "Si el enchufe pierde la conexión con el bróker sin desconectarse de forma ordenada, en tele/enchufe/LWT debe publicarse Offline.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, documentación MQTT, tema LWT (Last Will and Testament): https://tasmota.github.io/docs/MQTT/#lwt-topic-last-will-and-testament"
+  },
+  {
+    "id": "REQ-014",
+    "texto": "El enchufe no debe publicar su estado de potencia en stat/enchufe/POWER como mensaje retenido.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden PowerRetain (desactivada por defecto) y mensajes MQTT retenidos: https://tasmota.github.io/docs/Commands/#powerretain y https://tasmota.github.io/docs/MQTT/#retained-mqtt-messages"
+  },
+  {
+    "id": "REQ-015",
+    "texto": "Tras un corte de alimentación, el enchufe debe recuperar el último estado guardado del relé.",
+    "tipo": "funcional",
+    "fuente": "Tasmota, orden PowerOnState (valor 3, comportamiento por defecto): https://tasmota.github.io/docs/Commands/#control"
+  },
+  {
+    "id": "REQ-016",
+    "texto": "Cada enchufe debe tener una contraseña única o definida por el usuario, y no una contraseña por defecto común a todos los dispositivos.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.1 (sin contraseñas por defecto universales), provisión 5.1-1: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-017",
+    "texto": "El enchufe debe hacer impracticables los ataques de fuerza bruta contra su autenticación a través de la red.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.1 (sin contraseñas por defecto universales), provisión 5.1-5: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-018",
+    "texto": "Ningún cliente distinto del propio enchufe debe poder publicar en sus temas de estado (stat/enchufe/...) ni de telemetría (tele/enchufe/...).",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.5 (comunicarse de forma segura): https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-019",
+    "texto": "El enchufe debe cifrar sus comunicaciones con criptografía de buenas prácticas.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.5 (comunicarse de forma segura), provisión 5.5-1: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-020",
+    "texto": "Los cambios de configuración del enchufe, como el periodo de telemetría, solo deben poder hacerlos clientes autenticados.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.5 (comunicarse de forma segura), provisión 5.5-5: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
+  },
+  {
+    "id": "REQ-021",
+    "texto": "El enchufe debe tener deshabilitadas las interfaces de red y lógicas que no usa.",
+    "tipo": "seguridad",
+    "fuente": "ETSI EN 303 645 V2.1.1, cláusula 5.6 (minimizar las superficies de ataque expuestas), provisión 5.6-1: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/"
   }
 ]
