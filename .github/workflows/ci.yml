@@ -44,8 +44,27 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  simuladores:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simuladores/enchufe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      # Solo el bróker: cada prueba arranca su propio simulador, con o sin errores inyectados.
+      - run: docker compose up --build --wait broker
+      - run: pytest
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
+
   humo:
-    needs: [backend, web]
+    needs: [backend, web, simuladores]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
