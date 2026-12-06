@@ -12,8 +12,22 @@ services:
       # Credenciales de PRUEBA, solo para el entorno local y el CI (ver .env.example).
       MQTT_USUARIO: ${MQTT_USUARIO:-req2model}
       MQTT_CONTRASENA: ${MQTT_CONTRASENA:-req2model-prueba-local}
+      MQTT_ENCHUFE_CONTRASENA: ${MQTT_ENCHUFE_CONTRASENA:-enchufe-prueba-local}
+      MQTT_PRUEBAS_CONTRASENA: ${MQTT_PRUEBAS_CONTRASENA:-pruebas-prueba-local}
     ports:
       - "1883:1883"
+
+  enchufe:
+    build: ./simuladores/enchufe
+    environment:
+      MQTT_HOST: broker
+      MQTT_PUERTO: "1883"
+      MQTT_ENCHUFE_CONTRASENA: ${MQTT_ENCHUFE_CONTRASENA:-enchufe-prueba-local}
+      # Errores inyectados (simuladores/enchufe/errores.md); vacío = simulador correcto.
+      ENCHUFE_ERRORES: ${ENCHUFE_ERRORES:-}
+    depends_on:
+      broker:
+        condition: service_healthy
 
   backend:
     build: ./backend

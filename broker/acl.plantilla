@@ -1,6 +1,21 @@
 # ACL base del bróker. Todo lo que no se permite aquí queda denegado.
-# entrypoint.sh sustituye ${MQTT_USUARIO}. El cambio simulador-enchufe añadirá
-# los usuarios y temas del enchufe.
+# entrypoint.sh sustituye ${MQTT_USUARIO}.
 
 user ${MQTT_USUARIO}
 topic readwrite req2model/#
+
+# Enchufe simulado (spec contrato-enchufe): publica estado y telemetría, recibe
+# órdenes y el control del banco de pruebas.
+user enchufe
+topic write stat/enchufe/#
+topic write tele/enchufe/#
+topic read cmnd/enchufe/#
+topic read sim/enchufe/control
+
+# Pruebas generadas: envían órdenes y el control del banco de pruebas, y leen
+# lo que publica el enchufe. No pueden publicar como el dispositivo.
+user pruebas
+topic write cmnd/enchufe/#
+topic write sim/enchufe/control
+topic read stat/enchufe/#
+topic read tele/enchufe/#
