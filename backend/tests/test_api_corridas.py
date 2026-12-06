@@ -15,6 +15,11 @@ from req2model.ejecucion.corridas import carpeta_de
 from req2model.ejecucion.flujo import ErrorDeTransformacion, flujo, transformar
 
 
+@pytest.fixture(autouse=True)
+def _sin_transformacion_en_doble(monkeypatch):
+    monkeypatch.setattr(modulo_flujo, "hay_transformacion", lambda: False)
+
+
 @pytest.fixture
 def raiz(tmp_path) -> Path:
     return copiar_datos(tmp_path)

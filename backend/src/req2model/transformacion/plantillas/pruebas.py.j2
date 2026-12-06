@@ -1,0 +1,21 @@
+"""Pruebas generadas automáticamente para {{ dispositivo_nombre }} ({{ dispositivo_id }})."""
+
+import pytest
+
+from req2model.transformacion import pasos
+
+
+@pytest.fixture
+def mqtt():
+    with pasos.abrir_sesion({{ temas_salida | a_python }}) as sesion:
+        yield sesion
+{% for ver in verificaciones %}
+
+
+@pytest.mark.verifica({{ ver.verifica | a_python }})
+def test_{{ ver.sysml_id }}(mqtt):
+    """Verifica {{ ver.verifica }}."""
+{% for paso in ver.pasos %}
+{% include "pasos/" + paso.tipo + ".py.j2" %}
+{% endfor %}
+{% endfor %}

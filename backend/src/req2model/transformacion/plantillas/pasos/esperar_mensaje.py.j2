@@ -1,0 +1,1 @@
+    pasos.esperar_mensaje(mqtt, {{ paso.tema | a_python }}, {% if "mensaje" in paso %}mensaje={{ paso.mensaje | a_python }}, {% endif %}plazo_ms={{ paso.plazo_ms }})
