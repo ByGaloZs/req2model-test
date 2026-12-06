@@ -102,6 +102,11 @@ def submit_model(validador: Validador, envios: list[tuple[dict[str, Any], Any, l
     return Herramienta("submit_model", DESCRIPCION_SUBMIT, PARAMETROS_SUBMIT, manejador)
 
 
+COMPLETO = "completo"
+SOLO_SCHEMA = "solo_schema"
+TIPOS_VALIDADOR = {COMPLETO, SOLO_SCHEMA}
+
+
 def generar_herramienta(
     cliente: ClienteLLM,
     validador: Validador,
@@ -110,7 +115,16 @@ def generar_herramienta(
     fecha: datetime,
     repeticion: int = 1,
     max_intentos: int = MAX_INTENTOS,
+    tipo_validador: str = SOLO_SCHEMA,
 ) -> Corrida:
+    """Genera una corrida de la rama herramienta.
+
+    ``tipo_validador`` dice qué validador es ``validador`` y se guarda en ``meta.json``:
+    ``completo`` (schema y reglas, ``req2model.validacion.validar``) o ``solo_schema``
+    (el doble, que solo aplica el JSON Schema).
+    """
+    if tipo_validador not in TIPOS_VALIDADOR:
+        raise ValueError(f"tipo_validador debe ser uno de {sorted(TIPOS_VALIDADOR)}")
     if max_intentos < 1:
         raise ValueError("max_intentos debe ser al menos 1")
     sistema = prompts.sistema_herramienta(schema)
@@ -158,7 +172,7 @@ def generar_herramienta(
         entradas=entradas.rutas_relativas(),
         descripcion=descripcion,
         validacion=validacion,
-        extra={"max_intentos": max_intentos},
+        extra={"max_intentos": max_intentos, "validador": tipo_validador},
     )
 
 

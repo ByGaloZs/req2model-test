@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .cliente import ClienteLLM, SinCredenciales
 from .corrida import guardar
-from .generar import MAX_INTENTOS, Entradas, generar_herramienta, generar_referencia
+from .generar import COMPLETO, MAX_INTENTOS, SOLO_SCHEMA, Entradas, generar_herramienta, generar_referencia
 from .validador_schema import Validador, validador_de_schema
 
 MENSAJE_SIN_CREDENCIALES = (
@@ -34,13 +34,16 @@ def raiz_por_defecto() -> Path:
     return Path(os.environ.get("REQ2MODEL_RAIZ", Path(__file__).resolve().parents[4]))
 
 
-def validador_por_defecto(schema: Path) -> Validador:
-    """El validador real si ya está en el paquete; si no, el doble que solo aplica el schema."""
+def validador_por_defecto(schema: Path) -> tuple[Validador, str]:
+    """El validador real si ya está en el paquete; si no, el doble que solo aplica el schema.
+
+    Devuelve también su tipo (``completo`` o ``solo_schema``), que se guarda en ``meta.json``.
+    """
     try:
         from req2model.validacion import validar  # type: ignore[attr-defined]
     except ImportError:
-        return validador_de_schema(schema)
-    return validar
+        return validador_de_schema(schema), SOLO_SCHEMA
+    return validar, COMPLETO
 
 
 def crear_cliente_copilot(modelo: str) -> ClienteLLM:
@@ -112,8 +115,9 @@ def main(argv: list[str] | None = None, crear_cliente: Callable[[str], ClienteLL
     try:
         for n in range(1, args.repeticiones + 1):
             if args.rama == "herramienta":
+                validar, tipo = validador_por_defecto(schema)
                 corrida = generar_herramienta(
-                    cliente, validador_por_defecto(schema), entradas, schema, fecha, n, args.max_intentos
+                    cliente, validar, entradas, schema, fecha, n, args.max_intentos, tipo
                 )
             else:
                 corrida = generar_referencia(cliente, entradas, fecha, n)
