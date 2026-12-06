@@ -5,6 +5,9 @@
 Ejecuta con pytest ``salidas/<corrida>/pruebas/`` contra el bróker y el simulador del
 entorno y escribe ``salidas/<corrida>/resultados/<variante>.json``. No arranca ni
 reinicia el simulador: ``--variante`` solo dice contra cuál se está ejecutando.
+
+Con la variante ``correcto`` genera además ``salidas/<corrida>/informe.json``, con el
+veredicto de cada requisito y la cobertura.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from pathlib import Path
 
 from .corridas import CORRECTO, VARIANTE, CorridaNoEncontrada, carpeta_de, raiz_por_defecto
 from .ejecutar import SinPruebas, ejecutar
+from .informe import generar
 
 
 def _argumentos(argv: list[str] | None) -> argparse.Namespace:
@@ -43,6 +47,19 @@ def main(argv: list[str] | None = None) -> int:
     cuenta = Counter(r["resultado"] for r in ejecucion.resultados)
     resumen = ", ".join(f"{cuenta[r]} {r}" for r in ("pasa", "falla", "error") if cuenta[r]) or "sin pruebas"
     print(f"{args.corrida} [{args.variante}]: {resumen} -> {ejecucion.archivo}")
+
+    if args.variante == CORRECTO:
+        try:
+            informe = generar(carpeta, raiz)
+        except (OSError, ValueError, KeyError) as e:
+            print(f"error: no se ha podido generar el informe: {e}", file=sys.stderr)
+            return 1
+        cobertura = informe["cobertura"]
+        veredictos = ", ".join(f"{cobertura[v]['numero']} {v}" for v in ("cumple", "falla", "sin_prueba"))
+        print(
+            f"informe: {cobertura['requisitos']} requisitos ({veredictos}); "
+            f"con prueba: {cobertura['con_prueba']['porcentaje']} % -> {carpeta / 'informe.json'}"
+        )
     # Que una prueba falle es un resultado, no un fallo de la orden.
     return 0
 

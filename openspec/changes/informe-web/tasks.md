@@ -7,7 +7,7 @@
 ## 2. Ejecución e informe
 
 - [x] 2.1 Implementar `python -m req2model.ejecucion` (pytest con un plugin que lee `verifica` y escribe `resultados/<variante>.json`, incluido el caso de pruebas que no cargan); verificar con pytest sobre las corridas de ejemplo.
-- [ ] 2.2 Implementar el cálculo de `informe.json` (veredictos y cobertura); verificar con pytest los escenarios de `informe-verificacion`.
+- [x] 2.2 Implementar el cálculo de `informe.json` (veredictos y cobertura); verificar con pytest los escenarios de `informe-verificacion`.
 
 ## 3. API y web
 
