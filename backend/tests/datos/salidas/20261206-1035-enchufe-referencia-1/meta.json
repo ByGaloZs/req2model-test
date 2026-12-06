@@ -1,0 +1,24 @@
+{
+  "corrida": "20261206-1035-enchufe-referencia-1",
+  "rama": "referencia",
+  "dispositivo": "enchufe",
+  "fecha": "2026-12-06T10:35:00+01:00",
+  "llm": {
+    "modelo": "ejemplo-a-mano",
+    "version": "ejemplo-a-mano"
+  },
+  "sdk": {
+    "nombre": "ninguno",
+    "version": "0"
+  },
+  "entradas": {
+    "requisitos": "entradas/enchufe/requisitos.json",
+    "contexto": "entradas/enchufe/contexto.md"
+  },
+  "intentos": 1,
+  "valida": null,
+  "extraccion": {
+    "modelo": true,
+    "pruebas": true
+  }
+}
