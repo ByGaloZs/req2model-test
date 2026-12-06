@@ -6,11 +6,11 @@
 
 ## 2. Bróker
 
-- [ ] 2.1 Añadir los usuarios `enchufe` y `pruebas` al `entrypoint` y a `acl.plantilla`, y `MQTT_ENCHUFE_CONTRASENA` y `MQTT_PRUEBAS_CONTRASENA` a `docker-compose.yml` y `.env.example`; verificar ampliando `backend/tests/humo/` con: `pruebas` publica en `cmnd/enchufe/POWER`, y `pruebas` no puede publicar en `stat/enchufe/POWER`.
+- [x] 2.1 Añadir los usuarios `enchufe` y `pruebas` al `entrypoint` y a `acl.plantilla`, y `MQTT_ENCHUFE_CONTRASENA` y `MQTT_PRUEBAS_CONTRASENA` a `docker-compose.yml` y `.env.example`; verificar ampliando `backend/tests/humo/` con: `pruebas` publica en `cmnd/enchufe/POWER`, y `pruebas` no puede publicar en `stat/enchufe/POWER`.
 
 ## 3. Simulador
 
-- [ ] 3.1 Implementar en `simuladores/enchufe/` POWER (todas las cargas del contrato), RESULT, la consulta vacía y la LWT; verificar con pytest contra el bróker del Compose usando como **doble** de las pruebas generadas un cliente paho escrito a mano con el usuario `pruebas`.
+- [x] 3.1 Implementar en `simuladores/enchufe/` POWER (todas las cargas del contrato), RESULT, la consulta vacía y la LWT; verificar con pytest contra el bróker del Compose usando como **doble** de las pruebas generadas un cliente paho escrito a mano con el usuario `pruebas`.
 - [ ] 3.2 Implementar TelePeriod y `tele/enchufe/STATE`, y el control `sim/enchufe/control`; verificar con pytest (periodo de 10 s y cambio a otro valor; `Offline` y luego `Online` tras `desconectar`).
 - [ ] 3.3 Añadir el Dockerfile (imagen base con versión exacta), el servicio `enchufe` con comprobación de salud y el trabajo `simuladores` en `.github/workflows/ci.yml`; verificar con `docker compose up --build --wait` y con el CI de la PR.
 

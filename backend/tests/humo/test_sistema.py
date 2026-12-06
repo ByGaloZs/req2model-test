@@ -20,6 +20,7 @@ BROKER_HOST = os.environ.get("HUMO_BROKER_HOST", "localhost")
 BROKER_PUERTO = int(os.environ.get("HUMO_BROKER_PUERTO", "1883"))
 USUARIO = os.environ.get("MQTT_USUARIO", "req2model")
 CONTRASENA = os.environ.get("MQTT_CONTRASENA", "req2model-prueba-local")
+PRUEBAS_CONTRASENA = os.environ.get("MQTT_PRUEBAS_CONTRASENA", "pruebas-prueba-local")
 PLAZO = 5
 
 
@@ -98,21 +99,72 @@ def test_broker_acepta_credenciales_y_entrega_en_tema_permitido() -> None:
         cerrar(cliente)
 
 
+def publicar_y_confirmar(cliente: mqtt.Client, tema: str, carga: str) -> mqtt.ReasonCode:
+    """Publica con QoS 1 y devuelve el código del PUBACK."""
+    confirmado = threading.Event()
+    resultado: dict[str, mqtt.ReasonCode] = {}
+
+    def on_publish(_c, _u, _mid, codigo_pub, _p):
+        resultado["codigo"] = codigo_pub
+        confirmado.set()
+
+    cliente.on_publish = on_publish
+    cliente.publish(tema, carga, qos=1)
+    assert confirmado.wait(PLAZO), "el bróker no confirmó la publicación"
+    return resultado["codigo"]
+
+
 def test_broker_deniega_publicacion_fuera_de_la_acl() -> None:
     cliente, codigo = conectar(USUARIO, CONTRASENA)
     try:
         assert not codigo.is_failure
-        confirmado = threading.Event()
-        resultado: dict[str, mqtt.ReasonCode] = {}
+        codigo_pub = publicar_y_confirmar(cliente, "fuera-de-acl/humo", "hola")
+        assert codigo_pub.is_failure, "el bróker aceptó una publicación fuera de la ACL"
+        assert codigo_pub.getName() == "Not authorized"
+    finally:
+        cerrar(cliente)
 
-        def on_publish(_c, _u, _mid, codigo_pub, _p):
-            resultado["codigo"] = codigo_pub
-            confirmado.set()
 
-        cliente.on_publish = on_publish
-        cliente.publish("fuera-de-acl/humo", "hola", qos=1)
-        assert confirmado.wait(PLAZO), "el bróker no confirmó la publicación"
-        assert resultado["codigo"].is_failure, "el bróker aceptó una publicación fuera de la ACL"
-        assert resultado["codigo"].getName() == "Not authorized"
+def test_pruebas_publica_ordenes_al_enchufe() -> None:
+    cliente, codigo = conectar("pruebas", PRUEBAS_CONTRASENA)
+    try:
+        assert not codigo.is_failure, f"el bróker rechazó al usuario pruebas ({codigo})"
+        codigo_pub = publicar_y_confirmar(cliente, "cmnd/enchufe/POWER", "")
+        assert not codigo_pub.is_failure, f"el bróker denegó una orden del usuario pruebas ({codigo_pub})"
+    finally:
+        cerrar(cliente)
+
+
+def test_pruebas_no_puede_suplantar_al_enchufe() -> None:
+    cliente, codigo = conectar("pruebas", PRUEBAS_CONTRASENA)
+    try:
+        assert not codigo.is_failure
+        codigo_pub = publicar_y_confirmar(cliente, "stat/enchufe/POWER", "ON")
+        assert codigo_pub.getName() == "Not authorized", "el usuario pruebas publicó como el enchufe"
+    finally:
+        cerrar(cliente)
+
+
+def test_enchufe_del_compose_esta_online_y_responde() -> None:
+    cliente, codigo = conectar("pruebas", PRUEBAS_CONTRASENA)
+    try:
+        assert not codigo.is_failure
+        recibidos: dict[str, threading.Event] = {"Online": threading.Event(), "ON": threading.Event()}
+
+        def on_message(_c, _u, mensaje):
+            carga = mensaje.payload.decode()
+            if mensaje.topic == "tele/enchufe/LWT" and carga == "Online" and mensaje.retain:
+                recibidos["Online"].set()
+            if mensaje.topic == "stat/enchufe/POWER" and carga == "ON":
+                recibidos["ON"].set()
+
+        cliente.on_message = on_message
+        suscrito = threading.Event()
+        cliente.on_subscribe = lambda *_a: suscrito.set()
+        cliente.subscribe([("tele/enchufe/LWT", 1), ("stat/enchufe/POWER", 1)])
+        assert suscrito.wait(PLAZO)
+        assert recibidos["Online"].wait(PLAZO), "tele/enchufe/LWT no tiene Online retenido"
+        publicar_y_confirmar(cliente, "cmnd/enchufe/POWER", "ON")
+        assert recibidos["ON"].wait(PLAZO), "el enchufe no confirmó la orden ON"
     finally:
         cerrar(cliente)
