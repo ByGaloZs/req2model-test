@@ -1,0 +1,183 @@
+{
+  "corrida": "20261207-1719-enchufe-referencia-1",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_on_confirma_estado_en_menos_de_un_segundo"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_telemetria_usa_teleperiod_e_incluye_power"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_el_broker_rechaza_conexiones_sin_credenciales"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_004",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_off_apaga_y_confirma_el_estado"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_toggle_cambia_al_estado_contrario"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_cargas_numericas_equivalen_a_on_y_off[1-ON]",
+        "test_cargas_numericas_equivalen_a_on_y_off[0-OFF]"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_orden_de_potencia_publica_result_json"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_carga_vacia_consulta_estado_sin_cambiarlo"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_teleperiod_valido_se_confirma_en_result"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_telemetria_incluye_hora_y_uptime_coherentes"
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_lwt_online_se_entrega_retenido"
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "veredicto": "falla",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_lwt_publica_offline_ante_desconexion_inesperada"
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "veredicto": "falla",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_estado_power_no_se_entrega_retenido"
+      ]
+    },
+    {
+      "id": "REQ-015",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_015",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-016",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_016",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-017",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_017",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-018",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_usuario_de_pruebas_no_puede_publicar_en_temas_de_estado"
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_019",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-020",
+      "veredicto": "cumple",
+      "elemento_modelo": "Verificar_REQ_020",
+      "pruebas": [
+        "test_sin_autenticacion_no_se_puede_conectar_para_cambiar_configuracion"
+      ]
+    },
+    {
+      "id": "REQ-021",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_021",
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 21,
+    "con_prueba": {
+      "numero": 15,
+      "porcentaje": 71.4
+    },
+    "cumple": {
+      "numero": 13,
+      "porcentaje": 61.9
+    },
+    "falla": {
+      "numero": 2,
+      "porcentaje": 9.5
+    },
+    "sin_prueba": {
+      "numero": 6,
+      "porcentaje": 28.6
+    }
+  },
+  "pruebas_sin_requisito": []
+}
