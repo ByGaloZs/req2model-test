@@ -17,6 +17,8 @@ x-flujo: &flujo
     MQTT_HOST: broker
     MQTT_PUERTO: "1883"
     MQTT_PRUEBAS_CONTRASENA: ${MQTT_PRUEBAS_CONTRASENA:-pruebas-prueba-local}
+    # Restablece el simulador antes de cada prueba (cambio restablece-simulador).
+    REQ2MODEL_RESTABLECER: "1"
   volumes:
     - ./schemas:/datos/schemas:ro
     - ./entradas:/datos/entradas:ro
