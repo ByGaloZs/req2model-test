@@ -84,7 +84,27 @@ Con `--modelos` lista los modelos de la cuenta con su identificador, si admiten 
 
 ### 10. Limitaciones de la comparación entre ramas
 
-La referencia es una IA usada directamente con un prompt simple, como plantea la hipótesis; por eso las dos ramas no reciben la misma ayuda. La herramienta recibe el JSON Schema de la descripción, las reglas del validador y el vocabulario cerrado de pasos, y dispone de un bucle de corrección de hasta tres intentos. La referencia hace una sola petición, sin herramientas, sin validación y sin reintentos, y de su respuesta se extraen sin corregir el primer bloque SysML y el primer bloque Python. Ambas usan el mismo modelo y el mismo SDK. Por tanto, la diferencia que se mida corresponde al enfoque completo (descripción estructurada, validación y reintentos), no al efecto aislado de cada parte. Además, la referencia recibe un ejemplo del formato de prueba con una lámpara, cuyos temas (`cmnd/…`, `stat/…`) se parecen a los del enchufe, y con las convenciones de conexión, lo que la favorece; un prompt mejor o reintentos podrían mejorar su resultado. Los prompts se fijaron antes de las corridas reales y no se modifican después de ver resultados, y la cerradura no se usó durante el desarrollo.
+La referencia es una IA usada directamente con un prompt simple, como plantea la hipótesis; por eso las dos ramas no reciben la misma ayuda. La herramienta recibe el JSON Schema de la descripción, las reglas del validador y el vocabulario cerrado de pasos, y dispone de un bucle de corrección de hasta tres intentos. La referencia hace una sola petición, sin herramientas, sin validación y sin reintentos, y de su respuesta se extraen sin corregir el primer bloque SysML y el primer bloque Python. Ambas usan el mismo modelo y el mismo SDK. Por tanto, la diferencia que se mida corresponde al enfoque completo (descripción estructurada, validación y reintentos), no al efecto aislado de cada parte. Además, la referencia recibe un ejemplo del formato de prueba con una lámpara, cuyos temas (`cmnd/…`, `stat/…`) se parecen a los del enchufe, y con las convenciones de conexión, lo que la favorece; un prompt mejor o reintentos podrían mejorar su resultado. Los prompts se fijaron antes de las corridas de la evaluación y no se modifican después de ver sus resultados; solo se corrigieron dos fallos detectados en dos corridas de prueba previas, que no se guardaron (decisión 11). La cerradura no se usó durante el desarrollo.
+
+### 11. Correcciones tras las corridas de prueba (tarea 3.4)
+
+Antes de lanzar las corridas de la evaluación se lanzó una corrida de prueba de cada rama con credenciales. Salieron dos fallos que no tenían que ver con la calidad de la respuesta del LLM, sino con los prompts, y se corrigieron antes de generar ninguna corrida de la evaluación. Las dos corridas de prueba no se guardaron en `salidas/`.
+
+- **Contraseña del ejemplo de la referencia.** El ejemplo de prueba usaba `"pruebas"` como contraseña por defecto de `MQTT_PRUEBAS_CONTRASENA`, y el contexto no da la contraseña. Fuera de Docker Compose, 13 de las 15 pruebas de la referencia no podían conectarse al bróker (`Not authorized`), lo que perjudicaba a la referencia por un motivo ajeno a la IA. Ahora el ejemplo usa `pruebas-prueba-local`, el mismo valor por defecto que la biblioteca de pasos de la herramienta.
+- **Escapado de las regex en la herramienta.** El LLM escribió la regex de `formato` de `comparar_contenido` escapada dos veces (`\\d` en el JSON), y la prueba de REQ-011 fallaba con el simulador correcto. El prompt de la herramienta ahora explica, con un ejemplo, que la regex se escapa una sola vez. El validador no lo detecta: una cadena con `\d` es una regex válida.
+
+Las dos correcciones ajustan el formato y el entorno, no el contenido de las respuestas, y la primera favorece a la referencia. `tests/generacion/test_generacion_prompts.py` comprueba las dos.
+
+### 12. Corridas del enchufe (tareas 4.1 y 4.2)
+
+Cinco repeticiones por rama con `gpt-6-luna`, los prompts de la decisión 11 y el validador completo:
+
+| Rama | Corridas | Generación |
+|---|---|---|
+| herramienta | `20261207-1718-enchufe-herramienta-1`, `20261207-1748-enchufe-herramienta-1` a `-4` | Las 5 válidas en el primer intento. Entre 12 y 16 verificaciones y entre 8 y 9 de los 21 requisitos marcados `sin_prueba` |
+| referencia | `20261207-1719-enchufe-referencia-1`, `20261207-1751-enchufe-referencia-1` a `-4` | Las 5 con bloque SysML y bloque Python. Entre 14 y 15 pruebas, que cubren entre 14 y 15 requisitos |
+
+Que todas las corridas de la herramienta sean válidas a la primera es un dato para la métrica de validez de la generación del planteamiento. También significa que, con el enchufe, el bucle de corrección no ha llegado a usarse. Si `evaluacion` pide más repeticiones, se añaden con el mismo modelo y los mismos prompts.
 
 ## Riesgos y compromisos
 

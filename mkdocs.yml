@@ -23,6 +23,7 @@ nav:
   - Qué vamos a hacer: que-vamos-a-hacer.md
   - Planteamiento: 00-planteamiento.md
   - Plan de trabajo: plan-de-trabajo.md
+  - Cómo se generan las corridas: generacion.md
   - Decisiones de arquitectura:
       - 'ADR 0001: estructura del repositorio': adr/0001-estructura-del-repositorio.md
       - 'ADR 0002: contrato de la descripción': adr/0002-contrato-descripcion.md
