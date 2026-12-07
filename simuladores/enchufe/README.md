@@ -14,6 +14,8 @@ Enchufe inteligente según la spec `contrato-enchufe` (documentación MQTT de Ta
 
 Un periodo nuevo cuenta desde que llega la orden. `Time` es la hora del contenedor, sin zona (como en Tasmota).
 
+Al conectarse, el simulador borra cualquier `stat/enchufe/POWER` retenido (lo deja el error `E07`) y solo se da por sano cuando el bróker confirma ese borrado.
+
 ## Ejecutar
 
 Con el sistema completo, es el servicio `enchufe` de `docker-compose.yml` (usuario `enchufe` del bróker). Para activar errores inyectados ([errores.md](errores.md)):
@@ -21,6 +23,8 @@ Con el sistema completo, es el servicio `enchufe` de `docker-compose.yml` (usuar
 ```bash
 ENCHUFE_ERRORES=E01 docker compose up --build --wait
 ```
+
+Hay diez errores, de `E01` a `E10`; se pueden combinar (`ENCHUFE_ERRORES=E02,E05`).
 
 ## Pruebas
 
@@ -33,4 +37,4 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-`tests/test_logica.py` no necesita bróker. El resto usa como doble de las pruebas generadas un cliente paho con el usuario `pruebas`. Las de `tests/test_telemetria_control.py` esperan periodos reales de telemetría y tardan alrededor de un minuto en total.
+`tests/test_logica.py` y las pruebas `test_logica_*` de `tests/test_errores.py` no necesitan bróker (`pytest -m "not broker"`). El resto usa como doble de las pruebas generadas un cliente paho con el usuario `pruebas`. Las de `tests/test_telemetria_control.py` y las de `E08` y `E09` en `tests/test_errores.py` esperan periodos reales de telemetría; la batería completa tarda unos dos minutos.

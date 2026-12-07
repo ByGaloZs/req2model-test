@@ -50,8 +50,11 @@ def test_leer_errores():
     assert leer_errores(None) == frozenset()
     assert leer_errores("") == frozenset()
     assert leer_errores(" e01 ,") == {"E01"}
+    assert leer_errores("E02,e10") == {"E02", "E10"}
     with pytest.raises(ValueError, match="E99"):
         leer_errores("E01,E99")
+    with pytest.raises(ValueError, match="E11"):
+        leer_errores("E11")
 
 
 # --- TelePeriod y telemetría (tarea 3.2) ---------------------------------------
