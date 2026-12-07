@@ -1,0 +1,181 @@
+{
+  "corrida": "20261207-1748-enchufe-herramienta-4",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_001",
+      "pruebas": [
+        "test_VER_001"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_002",
+      "pruebas": [
+        "test_VER_002"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_003",
+      "pruebas": [
+        "test_VER_003"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_004",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_004",
+      "pruebas": [
+        "test_VER_004"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_005",
+      "pruebas": [
+        "test_VER_005"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_006",
+      "pruebas": [
+        "test_VER_006",
+        "test_VER_007"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_008",
+      "pruebas": [
+        "test_VER_008",
+        "test_VER_009"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_010",
+      "pruebas": [
+        "test_VER_010"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_011",
+      "pruebas": [
+        "test_VER_011"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_012",
+      "pruebas": [
+        "test_VER_012"
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_013",
+      "pruebas": [
+        "test_VER_013"
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_014",
+      "pruebas": [
+        "test_VER_014"
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_014",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-015",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_015",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-016",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_016",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-017",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_017",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-018",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_015",
+      "pruebas": [
+        "test_VER_015",
+        "test_VER_016"
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_019",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-020",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_020",
+      "pruebas": []
+    },
+    {
+      "id": "REQ-021",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_021",
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 21,
+    "con_prueba": {
+      "numero": 13,
+      "porcentaje": 61.9
+    },
+    "cumple": {
+      "numero": 13,
+      "porcentaje": 61.9
+    },
+    "falla": {
+      "numero": 0,
+      "porcentaje": 0.0
+    },
+    "sin_prueba": {
+      "numero": 8,
+      "porcentaje": 38.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}

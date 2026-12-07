@@ -57,7 +57,7 @@
   {
     "prueba": "test_VER_011",
     "verifica": "REQ-011",
-    "resultado": "falla"
+    "resultado": "pasa"
   },
   {
     "prueba": "test_VER_013",
