@@ -1,0 +1,22 @@
+{
+  "corrida": "20261207-1748-enchufe-herramienta-4",
+  "rama": "herramienta",
+  "dispositivo": "enchufe",
+  "fecha": "2026-12-07T17:48:37+01:00",
+  "llm": {
+    "modelo": "gpt-6-luna",
+    "version": "gpt-6-luna"
+  },
+  "sdk": {
+    "nombre": "microsoft-copilot-sdk",
+    "version": "2.0.7"
+  },
+  "entradas": {
+    "requisitos": "entradas/enchufe/requisitos.json",
+    "contexto": "entradas/enchufe/contexto.md"
+  },
+  "intentos": 1,
+  "valida": true,
+  "max_intentos": 3,
+  "validador": "completo"
+}

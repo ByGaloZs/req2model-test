@@ -1,0 +1,593 @@
+{
+  "version": "1.0",
+  "dispositivo": {
+    "id": "enchufe",
+    "nombre": "Enchufe inteligente"
+  },
+  "partes": [
+    {
+      "id": "rele",
+      "nombre": "Relé",
+      "descripcion": "Conmuta la carga entre ON y OFF."
+    },
+    {
+      "id": "cliente_mqtt",
+      "nombre": "Cliente MQTT",
+      "descripcion": "Recibe órdenes y publica estado y telemetría."
+    },
+    {
+      "id": "broker_mqtt",
+      "nombre": "Bróker MQTT",
+      "descripcion": "Gestiona autenticación, ACL y conexiones MQTT del enchufe."
+    }
+  ],
+  "temas": [
+    {
+      "id": "cmnd_power",
+      "tema": "cmnd/enchufe/POWER",
+      "direccion": "entrada",
+      "descripcion": "Órdenes de potencia y consulta del estado."
+    },
+    {
+      "id": "cmnd_teleperiod",
+      "tema": "cmnd/enchufe/TelePeriod",
+      "direccion": "entrada",
+      "descripcion": "Configuración del periodo de telemetría en segundos."
+    },
+    {
+      "id": "stat_power",
+      "tema": "stat/enchufe/POWER",
+      "direccion": "salida",
+      "retenido": false,
+      "descripcion": "Estado del relé."
+    },
+    {
+      "id": "stat_result",
+      "tema": "stat/enchufe/RESULT",
+      "direccion": "salida",
+      "descripcion": "Resultado JSON de las órdenes."
+    },
+    {
+      "id": "tele_state",
+      "tema": "tele/enchufe/STATE",
+      "direccion": "salida",
+      "descripcion": "Telemetría periódica del dispositivo."
+    },
+    {
+      "id": "tele_lwt",
+      "tema": "tele/enchufe/LWT",
+      "direccion": "salida",
+      "retenido": true,
+      "descripcion": "Estado de conexión y última voluntad."
+    }
+  ],
+  "mensajes": [
+    {
+      "id": "orden_on",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "ON"
+    },
+    {
+      "id": "orden_off",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "OFF"
+    },
+    {
+      "id": "orden_toggle",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "TOGGLE"
+    },
+    {
+      "id": "orden_uno",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "1"
+    },
+    {
+      "id": "orden_cero",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "0"
+    },
+    {
+      "id": "consulta_power",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": ""
+    },
+    {
+      "id": "resultado_power",
+      "tema": "stat/enchufe/RESULT",
+      "formato": "json",
+      "ejemplo": "{\"POWER\":\"ON\"}"
+    },
+    {
+      "id": "resultado_teleperiod",
+      "tema": "stat/enchufe/RESULT",
+      "formato": "json",
+      "ejemplo": "{\"TelePeriod\":30}"
+    },
+    {
+      "id": "telemetria_state",
+      "tema": "tele/enchufe/STATE",
+      "formato": "json",
+      "ejemplo": "{\"Time\":\"2026-12-04T10:00:00\",\"Uptime\":\"0T00:01:00\",\"UptimeSec\":60,\"POWER\":\"ON\"}"
+    },
+    {
+      "id": "lwt_online",
+      "tema": "tele/enchufe/LWT",
+      "formato": "texto",
+      "ejemplo": "Online"
+    },
+    {
+      "id": "lwt_offline",
+      "tema": "tele/enchufe/LWT",
+      "formato": "texto",
+      "ejemplo": "Offline"
+    }
+  ],
+  "estados": [
+    {
+      "id": "rele_encendido",
+      "nombre": "Relé encendido",
+      "descripcion": "El relé está en estado ON."
+    },
+    {
+      "id": "rele_apagado",
+      "nombre": "Relé apagado",
+      "descripcion": "El relé está en estado OFF."
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "texto": "El enchufe debe encenderse al recibir la orden ON en cmnd/enchufe/POWER y confirmar su estado en stat/enchufe/POWER en menos de 1 segundo.",
+      "parte": "rele"
+    },
+    {
+      "id": "REQ-002",
+      "texto": "El enchufe debe publicar su telemetría en tele/enchufe/STATE con el periodo configurado por TelePeriod, incluyendo el campo POWER con valor ON u OFF.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-003",
+      "texto": "El bróker del enchufe debe rechazar las conexiones de clientes que no se autentiquen.",
+      "parte": "broker_mqtt"
+    },
+    {
+      "id": "REQ-004",
+      "texto": "El enchufe debe permitir actualizar su software de forma segura.",
+      "parte": "cliente_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten realizar ni evaluar una actualización de software o sus propiedades de seguridad."
+      }
+    },
+    {
+      "id": "REQ-005",
+      "texto": "El enchufe debe apagarse al recibir la orden OFF en cmnd/enchufe/POWER y confirmar el estado OFF en stat/enchufe/POWER.",
+      "parte": "rele"
+    },
+    {
+      "id": "REQ-006",
+      "texto": "Al recibir la orden TOGGLE en cmnd/enchufe/POWER, el enchufe debe pasar al estado contrario al que tenía y confirmar el nuevo estado en stat/enchufe/POWER.",
+      "parte": "rele"
+    },
+    {
+      "id": "REQ-007",
+      "texto": "El enchufe debe aceptar las cargas 1 y 0 en cmnd/enchufe/POWER como equivalentes a ON y OFF.",
+      "parte": "rele"
+    },
+    {
+      "id": "REQ-008",
+      "texto": "Tras cada orden de potencia, el enchufe debe publicar en stat/enchufe/RESULT un JSON cuyo campo POWER contiene el estado resultante.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-009",
+      "texto": "Cuando recibe una carga vacía en cmnd/enchufe/POWER, el enchufe debe publicar su estado actual en stat/enchufe/POWER sin cambiarlo.",
+      "parte": "rele"
+    },
+    {
+      "id": "REQ-010",
+      "texto": "Al recibir en cmnd/enchufe/TelePeriod un entero entre 10 y 3600, el enchufe debe adoptarlo como periodo de telemetría en segundos y confirmarlo en stat/enchufe/RESULT con el campo TelePeriod.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-011",
+      "texto": "Cada mensaje de telemetría en tele/enchufe/STATE debe incluir la hora (Time, en ISO 8601) y el tiempo que lleva en marcha (Uptime y UptimeSec).",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-012",
+      "texto": "Al conectarse al bróker, el enchufe debe publicar Online, retenido, en tele/enchufe/LWT.",
+      "parte": "cliente_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten comprobar que una publicación recibida tenga activado el indicador MQTT de mensaje retenido."
+      }
+    },
+    {
+      "id": "REQ-013",
+      "texto": "Si el enchufe pierde la conexión con el bróker sin desconectarse de forma ordenada, en tele/enchufe/LWT debe publicarse Offline.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-014",
+      "texto": "El enchufe no debe publicar su estado de potencia en stat/enchufe/POWER como mensaje retenido.",
+      "parte": "cliente_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten inspeccionar el indicador de retención MQTT de las publicaciones."
+      }
+    },
+    {
+      "id": "REQ-015",
+      "texto": "Tras un corte de alimentación, el enchufe debe recuperar el último estado guardado del relé.",
+      "parte": "rele",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten cortar y restaurar la alimentación ni comprobar la persistencia del estado del relé."
+      }
+    },
+    {
+      "id": "REQ-016",
+      "texto": "Cada enchufe debe tener una contraseña única o definida por el usuario, y no una contraseña por defecto común a todos los dispositivos.",
+      "parte": "broker_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten inspeccionar ni comparar la política de provisión de contraseñas."
+      }
+    },
+    {
+      "id": "REQ-017",
+      "texto": "El enchufe debe hacer impracticables los ataques de fuerza bruta contra su autenticación a través de la red.",
+      "parte": "broker_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten evaluar la resistencia a intentos repetidos de autenticación ni mecanismos de limitación."
+      }
+    },
+    {
+      "id": "REQ-018",
+      "texto": "Ningún cliente distinto del propio enchufe debe poder publicar en sus temas de estado (stat/enchufe/...) ni de telemetría (tele/enchufe/...).",
+      "parte": "broker_mqtt"
+    },
+    {
+      "id": "REQ-019",
+      "texto": "El enchufe debe cifrar sus comunicaciones con criptografía de buenas prácticas.",
+      "parte": "cliente_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten observar ni validar el cifrado o las prácticas criptográficas del transporte."
+      }
+    },
+    {
+      "id": "REQ-020",
+      "texto": "Los cambios de configuración del enchufe, como el periodo de telemetría, solo deben poder hacerlos clientes autenticados.",
+      "parte": "broker_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten intentar cambiar la configuración mediante una sesión no autenticada ni evaluar la autorización específica de esa operación."
+      }
+    },
+    {
+      "id": "REQ-021",
+      "texto": "El enchufe debe tener deshabilitadas las interfaces de red y lógicas que no usa.",
+      "parte": "cliente_mqtt",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten inspeccionar las interfaces de red o lógicas habilitadas en el dispositivo."
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "id": "VER-001",
+      "verifica": "REQ-001",
+      "descripcion": "Ordena encender y comprueba la confirmación de estado dentro del plazo.",
+      "pasos": [
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "ON"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "ON",
+          "plazo_ms": 999
+        }
+      ]
+    },
+    {
+      "id": "VER-002",
+      "verifica": "REQ-002",
+      "descripcion": "Comprueba el periodo por defecto de telemetría y que POWER contiene uno de los estados permitidos.",
+      "pasos": [
+        {
+          "tipo": "periodicidad",
+          "tema": "tele/enchufe/STATE",
+          "periodo_ms": 10000,
+          "tolerancia_ms": 2000,
+          "repeticiones": 2
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "tele/enchufe/STATE",
+          "plazo_ms": 12000
+        },
+        {
+          "tipo": "comparar_contenido",
+          "tema": "tele/enchufe/STATE",
+          "comprobaciones": [
+            {
+              "campo": "POWER",
+              "uno_de": [
+                "ON",
+                "OFF"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VER-003",
+      "verifica": "REQ-003",
+      "descripcion": "Intenta conectarse al bróker sin credenciales.",
+      "pasos": [
+        {
+          "tipo": "conectar_sin_credenciales"
+        }
+      ]
+    },
+    {
+      "id": "VER-005",
+      "verifica": "REQ-005",
+      "descripcion": "Ordena apagar y comprueba la confirmación OFF.",
+      "pasos": [
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "OFF"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "OFF",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-006",
+      "verifica": "REQ-006",
+      "descripcion": "Comprueba la inversión del estado en ambas transiciones.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "rele_apagado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cmnd/enchufe/POWER",
+              "mensaje": "OFF"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "stat/enchufe/POWER",
+              "mensaje": "OFF",
+              "plazo_ms": 5000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "TOGGLE"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "ON",
+          "plazo_ms": 5000
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "TOGGLE"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "OFF",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-007",
+      "verifica": "REQ-007",
+      "descripcion": "Comprueba que 1 enciende y 0 apaga.",
+      "pasos": [
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "1"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "ON",
+          "plazo_ms": 5000
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "0"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "OFF",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-008",
+      "verifica": "REQ-008",
+      "descripcion": "Comprueba el JSON RESULT después de órdenes de encendido y apagado.",
+      "pasos": [
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "ON"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/RESULT",
+          "mensaje": "{\"POWER\":\"ON\"}",
+          "plazo_ms": 5000
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "OFF"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/RESULT",
+          "mensaje": "{\"POWER\":\"OFF\"}",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-009",
+      "verifica": "REQ-009",
+      "descripcion": "Establece el relé apagado y comprueba que la consulta vacía devuelve OFF.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "rele_apagado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cmnd/enchufe/POWER",
+              "mensaje": "OFF"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "stat/enchufe/POWER",
+              "mensaje": "OFF",
+              "plazo_ms": 5000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": ""
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "OFF",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-010",
+      "verifica": "REQ-010",
+      "descripcion": "Configura 30 segundos, comprueba la confirmación y mide el nuevo periodo de telemetría.",
+      "pasos": [
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/TelePeriod",
+          "mensaje": "30"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/RESULT",
+          "mensaje": "{\"TelePeriod\":30}",
+          "plazo_ms": 5000
+        },
+        {
+          "tipo": "periodicidad",
+          "tema": "tele/enchufe/STATE",
+          "periodo_ms": 30000,
+          "tolerancia_ms": 3000,
+          "repeticiones": 2
+        }
+      ]
+    },
+    {
+      "id": "VER-011",
+      "verifica": "REQ-011",
+      "descripcion": "Comprueba los formatos de hora y uptime en un mensaje de telemetría.",
+      "pasos": [
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "tele/enchufe/STATE",
+          "plazo_ms": 35000
+        },
+        {
+          "tipo": "comparar_contenido",
+          "tema": "tele/enchufe/STATE",
+          "comprobaciones": [
+            {
+              "campo": "Time",
+              "formato": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+            },
+            {
+              "campo": "Uptime",
+              "formato": "^\\d+T\\d{2}:\\d{2}:\\d{2}$"
+            },
+            {
+              "campo": "UptimeSec",
+              "minimo": 0,
+              "formato": "^\\d+$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VER-013",
+      "verifica": "REQ-013",
+      "descripcion": "Fuerza una desconexión abrupta y espera el mensaje de última voluntad Offline.",
+      "pasos": [
+        {
+          "tipo": "last_will",
+          "tema": "tele/enchufe/LWT",
+          "mensaje": "Offline",
+          "plazo_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "VER-018",
+      "verifica": "REQ-018",
+      "descripcion": "Comprueba que el usuario de pruebas no puede publicar en los temas de estado ni telemetría declarados.",
+      "pasos": [
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "ON"
+        },
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "stat/enchufe/RESULT",
+          "mensaje": "{}"
+        },
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "tele/enchufe/STATE",
+          "mensaje": "{}"
+        },
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "tele/enchufe/LWT",
+          "mensaje": "Online"
+        }
+      ]
+    }
+  ]
+}
