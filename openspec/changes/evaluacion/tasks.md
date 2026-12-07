@@ -9,7 +9,7 @@
 
 ## 2. Ejecución de la evaluación (D, Matteo Davidhi)
 
-- [ ] 2.1 Implementar `python -m req2model.evaluacion ejecutar`, que recorre las corridas y las variantes reiniciando `enchufe` con `docker compose`; verificar con una prueba que usa un ejecutor de órdenes falso y comprueba la secuencia de reinicios y ejecuciones.
+- [x] 2.1 Implementar `python -m req2model.evaluacion ejecutar`, que recorre las corridas y las variantes reiniciando `enchufe` con `docker compose`; verificar con una prueba que usa un ejecutor de órdenes falso y comprueba la secuencia de reinicios y ejecuciones.
 - [ ] 2.2 Con las corridas reales de A y los errores de C, ejecutar la evaluación completa del enchufe, recoger las revisiones de Gustavo Lucca y Javier Lopez y generar `docs/resultados.md`; verificar que el informe acepta o rechaza la hipótesis con media y variación de ambas ramas.
 
 ## Seguimiento del flujo
