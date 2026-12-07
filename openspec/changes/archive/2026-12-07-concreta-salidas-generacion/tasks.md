@@ -2,7 +2,7 @@
 
 ## 1. Revisión
 
-- [ ] 1.1 Revisar la propuesta entre los cuatro (D y B en particular, que leen `validacion.json` y `meta.json`); verificar con la aprobación de la PR por las cuatro personas.
+- [x] 1.1 Revisar la propuesta entre los cuatro (D y B en particular, que leen `validacion.json` y `meta.json`); verificar con la aprobación de la PR por las cuatro personas.
 
 ## 2. Documentación
 
