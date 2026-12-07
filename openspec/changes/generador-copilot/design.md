@@ -82,6 +82,10 @@ El token de `gh auth token` no sirve: el estado de autenticación local sale cor
 
 Con `--modelos` lista los modelos de la cuenta con su identificador, si admiten llamadas a herramientas, la política de la cuenta y el precio por millón de tokens de entrada y de salida (en las unidades del servicio). Lee la respuesta cruda de `models.list`: el SDK 2.0.7 busca `supports.toolCalls`, pero el servicio manda `supports.tool_calls`, y con `list_models()` ningún modelo aparece con herramientas. Marca como utilizables los que admiten herramientas, no están desactivados y no son `auto` (que cambia de modelo en cada petición). Sirve para fijar el modelo de todas las corridas.
 
+### 10. Limitaciones de la comparación entre ramas
+
+La referencia es una IA usada directamente con un prompt simple, como plantea la hipótesis; por eso las dos ramas no reciben la misma ayuda. La herramienta recibe el JSON Schema de la descripción, las reglas del validador y el vocabulario cerrado de pasos, y dispone de un bucle de corrección de hasta tres intentos. La referencia hace una sola petición, sin herramientas, sin validación y sin reintentos, y de su respuesta se extraen sin corregir el primer bloque SysML y el primer bloque Python. Ambas usan el mismo modelo y el mismo SDK. Por tanto, la diferencia que se mida corresponde al enfoque completo (descripción estructurada, validación y reintentos), no al efecto aislado de cada parte. Además, la referencia recibe un ejemplo del formato de prueba con una lámpara, cuyos temas (`cmnd/…`, `stat/…`) se parecen a los del enchufe, y con las convenciones de conexión, lo que la favorece; un prompt mejor o reintentos podrían mejorar su resultado. Los prompts se fijaron antes de las corridas reales y no se modifican después de ver resultados, y la cerradura no se usó durante el desarrollo.
+
 ## Riesgos y compromisos
 
 - [El SDK 2.x cambia rápido] → Versión exacta en `pyproject.toml`; la configuración está aislada en `copilot_sdk.py` y comprobada por `comprobar_sdk`.
