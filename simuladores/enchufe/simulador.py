@@ -1,8 +1,10 @@
 """Enchufe simulado según la spec ``contrato-enchufe`` (documentación MQTT de Tasmota).
 
 Se conecta al bróker con el usuario ``enchufe``, atiende ``cmnd/enchufe/POWER`` y
-publica en ``stat/enchufe/RESULT``, ``stat/enchufe/POWER`` y ``tele/enchufe/LWT``.
-Con ``ENCHUFE_ERRORES`` se activan los errores inyectados de ``errores.md``.
+``cmnd/enchufe/TelePeriod``, y publica en ``stat/enchufe/RESULT``, ``stat/enchufe/POWER``,
+``tele/enchufe/STATE`` (cada ``TelePeriod`` segundos) y ``tele/enchufe/LWT``. Atiende
+además el tema del banco de pruebas ``sim/enchufe/control``. Con ``ENCHUFE_ERRORES``
+se activan los errores inyectados de ``errores.md``.
 
     python simulador.py
 
@@ -17,8 +19,11 @@ import json
 import logging
 import os
 import signal
+import socket
 import threading
+import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
@@ -28,6 +33,15 @@ CMND_POWER = f"cmnd/{DISPOSITIVO}/POWER"
 STAT_POWER = f"stat/{DISPOSITIVO}/POWER"
 STAT_RESULT = f"stat/{DISPOSITIVO}/RESULT"
 TELE_LWT = f"tele/{DISPOSITIVO}/LWT"
+CMND_TELEPERIOD = f"cmnd/{DISPOSITIVO}/TelePeriod"
+TELE_STATE = f"tele/{DISPOSITIVO}/STATE"
+SIM_CONTROL = f"sim/{DISPOSITIVO}/control"
+
+# TelePeriod: 10 s por defecto en el simulador (300 en un Tasmota real) y de 10 a 3600.
+TELEPERIOD_DEFECTO = 10
+TELEPERIOD_MIN, TELEPERIOD_MAX = 10, 3600
+# Tras ``desconectar`` en sim/enchufe/control, segundos hasta volver a conectarse.
+RECONEXION = 2
 
 ENCENDER = {"ON", "1"}
 APAGAR = {"OFF", "0"}
@@ -70,6 +84,7 @@ class Enchufe:
     def __init__(self, errores: frozenset[str] = frozenset()) -> None:
         self.encendido = False
         self.errores = errores
+        self.teleperiod = TELEPERIOD_DEFECTO
 
     @property
     def estado(self) -> str:
@@ -98,6 +113,32 @@ class Enchufe:
         retardo = RETARDO_E01 if "E01" in self.errores else 0.0
         return Respuesta(self._confirmacion(), retardo)
 
+    def orden_teleperiod(self, carga: str) -> Respuesta:
+        """Cambia el periodo de telemetría (entero de 10 a 3600) o lo consulta (carga vacía).
+
+        Cualquier otra carga se ignora sin cambiar el periodo.
+        """
+        orden = carga.strip()
+        if orden:
+            if not orden.isdecimal() or not TELEPERIOD_MIN <= int(orden) <= TELEPERIOD_MAX:
+                return Respuesta()
+            self.teleperiod = int(orden)
+        resultado = json.dumps({"TelePeriod": self.teleperiod}, separators=(",", ":"))
+        return Respuesta((Publicacion(STAT_RESULT, resultado),))
+
+    def telemetria(self, ahora: datetime, segundos_en_marcha: int) -> Publicacion:
+        """Mensaje de ``tele/enchufe/STATE``: hora, tiempo en marcha y estado del relé."""
+        dias, resto = divmod(segundos_en_marcha, 86400)
+        horas, resto = divmod(resto, 3600)
+        minutos, segundos = divmod(resto, 60)
+        estado = {
+            "Time": ahora.strftime("%Y-%m-%dT%H:%M:%S"),
+            "Uptime": f"{dias}T{horas:02d}:{minutos:02d}:{segundos:02d}",
+            "UptimeSec": segundos_en_marcha,
+            "POWER": self.estado,
+        }
+        return Publicacion(TELE_STATE, json.dumps(estado, separators=(",", ":")))
+
 
 class Simulador:
     """Conecta el ``Enchufe`` al bróker MQTT."""
@@ -114,21 +155,26 @@ class Simulador:
         self.puerto = puerto
         self.enchufe = Enchufe(errores)
         self.archivo_salud = archivo_salud
+        self.inicio = time.monotonic()
+        self._parar = threading.Event()
+        self._cambio_periodo = threading.Event()
         self.cliente = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2, client_id=DISPOSITIVO, protocol=mqtt.MQTTv311
         )
         self.cliente.username_pw_set(DISPOSITIVO, contrasena)
         self.cliente.will_set(TELE_LWT, "Offline", qos=1, retain=True)
-        self.cliente.reconnect_delay_set(min_delay=1, max_delay=2)
+        self.cliente.reconnect_delay_set(min_delay=RECONEXION, max_delay=RECONEXION)
         self.cliente.on_connect = self._al_conectar
         self.cliente.on_disconnect = self._al_desconectar
         self.cliente.message_callback_add(CMND_POWER, self._al_recibir_power)
+        self.cliente.message_callback_add(CMND_TELEPERIOD, self._al_recibir_teleperiod)
+        self.cliente.message_callback_add(SIM_CONTROL, self._al_recibir_control)
 
     def _al_conectar(self, cliente, _datos, _flags, codigo, _props) -> None:
         if codigo.is_failure:
             log.error("el bróker rechazó la conexión: %s", codigo)
             return
-        cliente.subscribe(CMND_POWER, qos=1)
+        cliente.subscribe([(CMND_POWER, 1), (CMND_TELEPERIOD, 1), (SIM_CONTROL, 1)])
         cliente.publish(TELE_LWT, "Online", qos=1, retain=True)
         if self.archivo_salud:
             self.archivo_salud.touch()
@@ -142,6 +188,41 @@ class Simulador:
     def _al_recibir_power(self, _cliente, _datos, mensaje: mqtt.MQTTMessage) -> None:
         carga = mensaje.payload.decode("utf-8", errors="replace")
         self.enviar(self.enchufe.orden_power(carga))
+
+    def _al_recibir_teleperiod(self, _cliente, _datos, mensaje: mqtt.MQTTMessage) -> None:
+        carga = mensaje.payload.decode("utf-8", errors="replace")
+        respuesta = self.enchufe.orden_teleperiod(carga)
+        self.enviar(respuesta)
+        if carga.strip() and respuesta.publicaciones:
+            # Periodo aceptado (aunque sea el mismo): se vuelve a contar desde ahora.
+            self._cambio_periodo.set()
+
+    def _al_recibir_control(self, _cliente, _datos, mensaje: mqtt.MQTTMessage) -> None:
+        if mensaje.payload.decode("utf-8", errors="replace").strip() == "desconectar":
+            self.cortar_conexion()
+
+    def cortar_conexion(self) -> None:
+        """Cierra la conexión TCP sin DISCONNECT: el bróker publica la última voluntad.
+
+        paho detecta la conexión perdida y vuelve a conectarse a los ``RECONEXION`` segundos.
+        """
+        conexion = self.cliente.socket()
+        if conexion is not None:
+            log.info("control: desconexión sin DISCONNECT")
+            conexion.shutdown(socket.SHUT_RDWR)
+
+    def _bucle_telemetria(self) -> None:
+        """Publica ``tele/enchufe/STATE`` cada ``TelePeriod`` segundos mientras está conectado."""
+        while not self._parar.is_set():
+            if self._cambio_periodo.wait(self.enchufe.teleperiod):
+                self._cambio_periodo.clear()
+                continue
+            if self._parar.is_set():
+                break
+            if self.cliente.is_connected():
+                segundos = int(time.monotonic() - self.inicio)
+                p = self.enchufe.telemetria(datetime.now(), segundos)
+                self.cliente.publish(p.tema, p.carga, qos=1, retain=p.retenido)
 
     def enviar(self, respuesta: Respuesta) -> None:
         def publicar() -> None:
@@ -160,10 +241,13 @@ class Simulador:
         no espera la confirmación, porque el bucle no puede avanzar mientras tanto. paho
         envía los paquetes en orden, así que el PUBLISH sale antes que el DISCONNECT.
         """
+        self._parar.set()
+        self._cambio_periodo.set()
         self.cliente.publish(TELE_LWT, "Offline", qos=1, retain=True)
         self.cliente.disconnect()
 
     def ejecutar(self) -> None:
+        threading.Thread(target=self._bucle_telemetria, name="telemetria", daemon=True).start()
         self.cliente.connect_async(self.host, self.puerto)
         self.cliente.loop_forever(retry_first_connection=True)
 
