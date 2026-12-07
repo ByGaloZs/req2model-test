@@ -90,3 +90,26 @@ def test_control_ignora_otras_cargas(arrancar_simulador, pruebas):
     assert pruebas.esperar(LWT, "Online")
     pruebas.publicar("sim/enchufe/control", "reiniciar")
     assert pruebas.esperar(LWT, "Offline", plazo=2) is None
+
+
+def test_control_restablecer_vuelve_al_estado_de_arranque(arrancar_simulador, pruebas):
+    """Escenario "Restablecer después de cambiar el estado" (cambio restablece-simulador)."""
+    arrancar_simulador()
+    pruebas.suscribir(STATE, RESULT, POWER, LWT)
+    assert pruebas.esperar(LWT, "Online")
+    pruebas.publicar("cmnd/enchufe/POWER", "ON")
+    assert pruebas.esperar(POWER, "ON")
+    pruebas.publicar("cmnd/enchufe/TelePeriod", "30")
+    assert pruebas.esperar(RESULT, '{"TelePeriod":30}')
+    pruebas.vaciar()
+    enviado = pruebas.publicar("sim/enchufe/control", "restablecer")
+    pruebas.publicar("cmnd/enchufe/POWER", "")
+    consulta = pruebas.esperar(POWER)
+    assert consulta and consulta[1] == "OFF"
+    pruebas.publicar("cmnd/enchufe/TelePeriod", "")
+    assert pruebas.esperar(RESULT, '{"TelePeriod":10}')
+    assert pruebas.esperar(LWT, "Offline", plazo=0.5) is None, "restablecer no debe desconectar"
+    state = pruebas.esperar(STATE, plazo=10 + MARGEN)
+    assert state, "no llegó tele/enchufe/STATE tras restablecer"
+    assert abs((state[0] - enviado) - 10) < MARGEN, "el periodo debe contar desde restablecer"
+    assert json.loads(state[1])["POWER"] == "OFF"

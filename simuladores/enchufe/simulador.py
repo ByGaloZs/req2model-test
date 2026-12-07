@@ -132,6 +132,15 @@ class Enchufe:
         resultado = json.dumps({"TelePeriod": self.teleperiod}, separators=(",", ":"))
         return Respuesta((Publicacion(STAT_RESULT, resultado),))
 
+    def restablecer(self) -> None:
+        """Vuelve al estado de arranque: relé apagado y ``TelePeriod`` por defecto.
+
+        Lo pide la ejecución entre una prueba y la siguiente (``restablecer`` en
+        ``sim/enchufe/control``). Los errores inyectados no cambian.
+        """
+        self.encendido = False
+        self.teleperiod = TELEPERIOD_DEFECTO
+
     def telemetria(self, ahora: datetime, segundos_en_marcha: int) -> Publicacion:
         """Mensaje de ``tele/enchufe/STATE``: hora, tiempo en marcha y estado del relé."""
         dias, resto = divmod(segundos_en_marcha, 86400)
@@ -204,8 +213,13 @@ class Simulador:
             self._cambio_periodo.set()
 
     def _al_recibir_control(self, _cliente, _datos, mensaje: mqtt.MQTTMessage) -> None:
-        if mensaje.payload.decode("utf-8", errors="replace").strip() == "desconectar":
+        orden = mensaje.payload.decode("utf-8", errors="replace").strip()
+        if orden == "desconectar":
             self.cortar_conexion()
+        elif orden == "restablecer":
+            self.enchufe.restablecer()
+            # El periodo vuelve a contar desde ahora, como al cambiar TelePeriod.
+            self._cambio_periodo.set()
 
     def cortar_conexion(self) -> None:
         """Cierra la conexión TCP sin DISCONNECT: el bróker publica la última voluntad.
