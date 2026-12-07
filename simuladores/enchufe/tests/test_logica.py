@@ -91,3 +91,13 @@ def test_telemetria(segundos, uptime):
     assert json.loads(publicacion.carga) == {
         "Time": "2026-12-07T10:00:05", "Uptime": uptime, "UptimeSec": segundos, "POWER": "ON",
     }
+
+
+def test_restablecer_vuelve_al_estado_de_arranque():
+    enchufe = Enchufe(leer_errores("E01"))
+    enchufe.orden_power("ON")
+    enchufe.orden_teleperiod("30")
+    enchufe.restablecer()
+    assert enchufe.estado == "OFF"
+    assert enchufe.teleperiod == 10
+    assert enchufe.errores == frozenset({"E01"}), "restablecer no cambia los errores inyectados"

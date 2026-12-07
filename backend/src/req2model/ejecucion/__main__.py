@@ -40,6 +40,11 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
         help="en lugar de una corrida: transforma, ejecuta e informa las de la herramienta que no tienen informe",
     )
     p.add_argument("--raiz", type=Path, default=None, help="raíz de datos (por defecto REQ2MODEL_RAIZ o el repositorio)")
+    p.add_argument(
+        "--restablecer",
+        action="store_true",
+        help="restablece el simulador antes de cada prueba (por defecto, si REQ2MODEL_RESTABLECER=1)",
+    )
     args = p.parse_args(argv)
     if not VARIANTE.fullmatch(args.variante):
         p.error("--variante debe ser 'correcto' o un error como E01")
@@ -83,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         return _pendientes(raiz)
     try:
         carpeta = carpeta_de(args.corrida, raiz)
-        ejecucion = ejecutar(carpeta, args.variante)
+        ejecucion = ejecutar(carpeta, args.variante, restablecer=args.restablecer or None)
     except (CorridaNoEncontrada, SinPruebas) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

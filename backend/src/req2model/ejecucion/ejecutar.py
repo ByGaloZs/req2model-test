@@ -27,8 +27,25 @@ class Ejecucion:
     """Salida de pytest, para mostrarla o depurar. No se guarda en la corrida."""
 
 
-def ejecutar(carpeta: Path, variante: str = CORRECTO, entorno: Mapping[str, str] | None = None) -> Ejecucion:
+# Con este valor en el entorno, la ejecución restablece el simulador antes de cada prueba.
+# Lo pone el comando único (docker-compose.yml); en local se activa con --restablecer.
+VARIABLE_RESTABLECER = "REQ2MODEL_RESTABLECER"
+
+
+def restablecer_por_defecto() -> bool:
+    return os.environ.get(VARIABLE_RESTABLECER) == "1"
+
+
+def ejecutar(
+    carpeta: Path,
+    variante: str = CORRECTO,
+    entorno: Mapping[str, str] | None = None,
+    restablecer: bool | None = None,
+) -> Ejecucion:
     """Ejecuta ``<carpeta>/pruebas/`` y escribe ``<carpeta>/resultados/<variante>.json``.
+
+    Con ``restablecer`` (por defecto, si ``REQ2MODEL_RESTABLECER=1``), el plugin devuelve el
+    simulador a su estado de arranque antes de cada prueba.
 
     No arranca ni reinicia el simulador: las pruebas hablan con el bróker que diga el
     entorno (``MQTT_HOST``…) y ``variante`` solo pone nombre al archivo de resultados.
@@ -54,6 +71,8 @@ def ejecutar(carpeta: Path, variante: str = CORRECTO, entorno: Mapping[str, str]
             "-p", "req2model.ejecucion.plugin", "--resultados", str(salida),
             "-p", "no:cacheprovider", "-q", "--no-header",
         ]  # fmt: skip
+        if restablecer_por_defecto() if restablecer is None else restablecer:
+            orden.append("--restablecer-simulador")
         # Sin .pyc ni caché: la corrida guardada solo recibe su archivo de resultados.
         proceso = subprocess.run(
             orden,

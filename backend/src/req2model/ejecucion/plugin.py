@@ -1,6 +1,8 @@
 """Plugin de pytest que apunta el resultado de cada prueba y el requisito que verifica.
 
 Lo carga ``ejecutar`` con ``-p req2model.ejecucion.plugin --resultados <archivo>``.
+Con ``--restablecer-simulador``, además devuelve el simulador a su estado de arranque
+antes de cada prueba (``restablecer.py``); si no lo consigue, la prueba cuenta como error.
 Lee el marcador ``@pytest.mark.verifica("REQ-NNN")`` de cada prueba y, al terminar,
 escribe la lista ``[{prueba, verifica, resultado}]`` de la spec ``salidas-guardadas``.
 """
@@ -19,6 +21,11 @@ _GRAVEDAD = {None: 0, PASA: 1, ERROR: 2, FALLA: 3}
 
 def pytest_addoption(parser):
     parser.addoption("--resultados", default=None, help="archivo JSON donde se escriben los resultados")
+    parser.addoption(
+        "--restablecer-simulador",
+        action="store_true",
+        help="restablece el simulador (sim/enchufe/control) antes de cada prueba",
+    )
 
 
 def pytest_configure(config):
@@ -26,6 +33,8 @@ def pytest_configure(config):
     ruta = config.getoption("--resultados")
     if ruta:
         config.pluginmanager.register(Registro(Path(ruta)), "req2model-registro")
+    if config.getoption("--restablecer-simulador"):
+        config.pluginmanager.register(Preparacion(), "req2model-restablecer")
 
 
 def requisito_de(item) -> str | None:
@@ -74,3 +83,22 @@ class Registro:
         # Una prueba recogida que no llegó a ejecutarse cuenta como error.
         resultados += [{**e, "resultado": e["resultado"] or ERROR} for e in self.pruebas.values()]
         self.ruta.write_text(json.dumps(resultados, ensure_ascii=False), encoding="utf-8")
+
+
+class Preparacion:
+    """Restablece el simulador antes de cada prueba con un único cliente MQTT por sesión."""
+
+    def __init__(self) -> None:
+        self.restablecedor = None
+
+    def pytest_runtest_setup(self, item):
+        # Un fallo aquí es un fallo al preparar la prueba: el Registro lo apunta como error.
+        from .restablecer import Restablecedor
+
+        if self.restablecedor is None:
+            self.restablecedor = Restablecedor()
+        self.restablecedor.restablecer()
+
+    def pytest_sessionfinish(self, session):
+        if self.restablecedor is not None:
+            self.restablecedor.cerrar()
