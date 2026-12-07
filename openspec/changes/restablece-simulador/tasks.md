@@ -8,6 +8,7 @@
 
 - [x] 2.1 Añadir al plugin de la ejecución la preparación de cada prueba (esperar `Online`, publicar `restablecer`, confirmar con la consulta de `POWER`), activada con `--restablecer` en `python -m req2model.ejecucion` o con `REQ2MODEL_RESTABLECER=1` (lo pone `docker-compose.yml`); verificar con pruebas sin red (`backend/tests/test_restablecer.py`) que la opción se pasa y que un fallo al restablecer cuenta como `error`.
 - [x] 2.2 Volver a ejecutar las corridas del enchufe guardadas; verificar que REQ-011 de `20261207-1718-enchufe-herramienta-1` pasa con el simulador correcto (comprobado en local con las corridas del PR #31: 15 pruebas pasan y REQ-011 sale *cumple*).
+- [x] 2.3 Confirmar el restablecimiento con la consulta de `TelePeriod` en lugar de la de `POWER`, que E06 convierte en `TOGGLE`; verificar con una prueba sin red de `Restablecedor` ante un simulador con E06 y con una prueba del simulador que restablece con cada error inyectado.
 
 ## Seguimiento del flujo
 
