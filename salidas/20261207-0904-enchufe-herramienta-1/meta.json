@@ -1,0 +1,22 @@
+{
+  "corrida": "20261207-0904-enchufe-herramienta-1",
+  "rama": "herramienta",
+  "dispositivo": "enchufe",
+  "fecha": "2026-12-07T09:04:39+01:00",
+  "llm": {
+    "modelo": "ejemplo-a-mano",
+    "version": "ejemplo-a-mano"
+  },
+  "sdk": {
+    "nombre": "falso",
+    "version": "0"
+  },
+  "entradas": {
+    "requisitos": "entradas/enchufe/requisitos.json",
+    "contexto": "entradas/enchufe/contexto.md"
+  },
+  "intentos": 1,
+  "valida": true,
+  "max_intentos": 3,
+  "validador": "completo"
+}
