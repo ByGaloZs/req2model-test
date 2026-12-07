@@ -170,3 +170,38 @@ def test_cli_transformacion_invalida_no_escribe_archivos(tmp_path, ejemplo):
     assert "parte_no_declarada" in proceso.stderr
     assert not (corrida / "modelo.sysml").exists()
     assert not (corrida / "pruebas").exists()
+
+
+def test_transformacion_borra_las_pruebas_de_una_transformacion_anterior(tmp_path, ejemplo):
+    antigua = tmp_path / "pruebas" / "test_enchufe_viejo.py"
+    antigua.parent.mkdir(parents=True)
+    antigua.write_text("def test_viejo():\n    assert False\n", encoding="utf-8")
+
+    _, ruta_pruebas, _ = transformar_descripcion(ejemplo, tmp_path)
+
+    assert not antigua.exists()
+    assert sorted(p.name for p in (tmp_path / "pruebas").glob("test_*.py")) == [ruta_pruebas.name]
+
+
+def test_cli_transformacion_usa_el_schema_de_la_raiz_indicada(tmp_path, ejemplo):
+    corrida = tmp_path / "salidas" / "corrida"
+    corrida.mkdir(parents=True)
+    (corrida / "descripcion.json").write_text(json.dumps(ejemplo), encoding="utf-8")
+
+    # Un schema más estricto en la raíz indicada: exige una versión que el ejemplo no tiene.
+    schema = json.loads((RAIZ / "schemas" / "descripcion.schema.json").read_text(encoding="utf-8"))
+    schema["properties"]["version"] = {"const": "9.9"}
+    (tmp_path / "schemas").mkdir()
+    (tmp_path / "schemas" / "descripcion.schema.json").write_text(json.dumps(schema), encoding="utf-8")
+
+    env = {k: v for k, v in os.environ.items() if k != "REQ2MODEL_RAIZ"}
+    proceso = subprocess.run(
+        [sys.executable, "-m", "req2model.transformacion", "corrida", "--raiz", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    assert proceso.returncode == 1, proceso.stdout + proceso.stderr
+    assert "/version" in proceso.stderr
+    assert not (corrida / "modelo.sysml").exists()

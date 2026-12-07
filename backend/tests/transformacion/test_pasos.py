@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from broker_memoria import BrokerMemoria
+from broker_memoria import BrokerMemoria, DispositivoJugueteEnchufe
 
 from req2model.transformacion import pasos
 
@@ -136,3 +136,77 @@ def test_publicar_no_permitido_pasa_y_falla():
     with pasos.abrir_sesion(fabrica_cliente=broker_sin_acl.fabrica()) as sesion:
         with pytest.raises(AssertionError, match="permitió publicar"):
             pasos.publicar_no_permitido(sesion, "stat/enchufe/POWER", "ON")
+
+
+def test_no_llega_mensaje_ignora_los_retenidos_entregados_al_suscribirse():
+    broker = BrokerMemoria()
+    broker.publicar("enchufe", "tele/enchufe/LWT", "Online", retenido=True)
+    with pasos.abrir_sesion(["tele/enchufe/LWT"], fabrica_cliente=broker.fabrica()) as sesion:
+        pasos.no_llega_mensaje(sesion, "tele/enchufe/LWT", durante_ms=20)
+
+        # Una publicación retenida durante el paso sí cuenta: llega sin la marca de retenido.
+        broker.publicar("enchufe", "tele/enchufe/LWT", "Offline", retenido=True)
+        with pytest.raises(AssertionError, match="No debía llegar"):
+            pasos.no_llega_mensaje(sesion, "tele/enchufe/LWT", durante_ms=20)
+
+
+def test_esperar_mensaje_no_toma_una_respuesta_anterior_a_la_ultima_publicacion():
+    broker = BrokerMemoria()
+    with pasos.abrir_sesion(["stat/enchufe/RESULT"], fabrica_cliente=broker.fabrica()) as sesion:
+        # Respuesta que sobra de un estado_previo y que nadie ha consumido.
+        broker.publicar("enchufe", "stat/enchufe/RESULT", '{"POWER":"OFF"}')
+        # El dispositivo no responde a esta orden: la espera debe fallar.
+        pasos.publicar(sesion, "cmnd/enchufe/POWER", "ON")
+        with pytest.raises(AssertionError, match="No llegó ningún mensaje"):
+            pasos.esperar_mensaje(sesion, "stat/enchufe/RESULT", plazo_ms=20)
+
+
+def test_suscripcion_denegada_por_la_acl_es_un_error_y_no_un_plazo_vencido():
+    broker = BrokerMemoria(acl_lectura={"pruebas": ("stat/enchufe/",)})
+    with pytest.raises(PermissionError, match="denegó la suscripción"):
+        with pasos.abrir_sesion(["tele/enchufe/STATE"], fabrica_cliente=broker.fabrica()):
+            pass
+
+
+def test_cliente_paho_detecta_el_suback_con_codigo_de_fallo(monkeypatch):
+    from paho.mqtt.reasoncodes import ReasonCode
+    from paho.mqtt.packettypes import PacketTypes
+
+    class ClientePahoFalso:
+        on_subscribe = None
+
+        def subscribe(self, tema, qos):
+            denegado = ReasonCode(PacketTypes.SUBACK, "Not authorized")
+            self.on_subscribe(self, None, 1, [denegado], None)
+
+    cliente = pasos.ClientePahoMQTT("localhost", 1883)
+    cliente._cliente = ClientePahoFalso()
+    with pytest.raises(PermissionError, match="denegó la suscripción"):
+        cliente.suscribir("tele/enchufe/STATE")
+
+    class ClientePahoAceptado(ClientePahoFalso):
+        def subscribe(self, tema, qos):
+            self.on_subscribe(self, None, 1, [ReasonCode(PacketTypes.SUBACK, "Granted QoS 1")], None)
+
+    cliente._cliente = ClientePahoAceptado()
+    cliente.suscribir("tele/enchufe/STATE")
+
+
+def test_publicaciones_seguidas_conservan_la_respuesta_a_la_primera():
+    broker = BrokerMemoria()
+    dispositivo = DispositivoJugueteEnchufe(broker, periodo_telemetria_s=10.0)
+    try:
+        with pasos.abrir_sesion(["stat/enchufe/POWER"], fabrica_cliente=broker.fabrica()) as sesion:
+            pasos.publicar(sesion, "cmnd/enchufe/POWER", "ON")
+            # La respuesta ON ya está en la cola; la segunda publicación no debe descartarla.
+            pasos.publicar(sesion, "cmnd/enchufe/TelePeriod", "10")
+            pasos.esperar_mensaje(sesion, "stat/enchufe/POWER", "ON", plazo_ms=50)
+
+            # Tras un paso que no publica, la siguiente publicación sí empieza vaciando.
+            pasos.publicar(sesion, "cmnd/enchufe/POWER", "OFF")
+            pasos.no_llega_mensaje(sesion, "tele/enchufe/LWT", durante_ms=5)
+            pasos.publicar(sesion, "cmnd/enchufe/TelePeriod", "10")
+            with pytest.raises(AssertionError, match="No llegó"):
+                pasos.esperar_mensaje(sesion, "stat/enchufe/POWER", "OFF", plazo_ms=20)
+    finally:
+        dispositivo.detener()

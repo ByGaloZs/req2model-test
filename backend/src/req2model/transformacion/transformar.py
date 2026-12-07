@@ -86,6 +86,11 @@ def transformar_descripcion(
     carpeta_pruebas.mkdir(parents=True, exist_ok=True)
     ruta_pruebas = carpeta_pruebas / f"test_{descripcion['dispositivo']['id']}.py"
     ruta_pruebas.write_text(pruebas, encoding="utf-8")
+    # Las pruebas de una transformación anterior (quizá con otro dispositivo.id) no deben ejecutarse.
+    # Se borran después de escribir las nuevas para no dejar la corrida sin pruebas si falla la escritura.
+    for antigua in carpeta_pruebas.glob("test_*.py"):
+        if antigua != ruta_pruebas:
+            antigua.unlink()
 
     return ruta_modelo, ruta_pruebas, avisos
 

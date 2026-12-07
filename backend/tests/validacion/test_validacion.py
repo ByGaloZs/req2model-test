@@ -230,3 +230,25 @@ def test_cli_invalido_devuelve_uno(tmp_path):
     assert proceso.returncode == 1
     errores = json.loads(proceso.stdout)
     assert errores[0]["codigo"] == "tema_no_declarado"
+
+
+def test_errores_ordenados_por_indice_numerico_y_no_como_texto(ejemplo):
+    base = ejemplo["verificaciones"][2]
+    ejemplo["verificaciones"] = [
+        {**copy.deepcopy(base), "id": f"VER-{n:03d}"} for n in range(1, 12)
+    ]
+    ejemplo["requisitos"] = [
+        {"id": "REQ-003", "texto": "Requisito de prueba."}
+    ]
+    for v in ejemplo["verificaciones"]:
+        v["verifica"] = "REQ-003"
+    for indice in (2, 10):
+        ejemplo["verificaciones"][indice]["pasos"] = [
+            {"tipo": "no_llega_mensaje", "tema": "stat/enchufe/INVENTADO", "durante_ms": 10}
+        ]
+
+    rutas = [e["ruta"] for e in validar(ejemplo)]
+    assert rutas == [
+        "/verificaciones/2/pasos/0/tema",
+        "/verificaciones/10/pasos/0/tema",
+    ]

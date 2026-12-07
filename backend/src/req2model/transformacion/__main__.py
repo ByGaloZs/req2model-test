@@ -38,9 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     args = _argumentos(argv)
     raiz = (args.raiz or _raiz_por_defecto()).resolve()
     carpeta = resolver_corrida(args.corrida, raiz)
+    ruta_schema = args.schema
+    if ruta_schema is None and (raiz / "schemas" / "descripcion.schema.json").is_file():
+        # El schema de la raíz indicada manda sobre el del repositorio.
+        ruta_schema = raiz / "schemas" / "descripcion.schema.json"
 
     try:
-        ruta_modelo, ruta_pruebas, avisos = transformar_corrida(carpeta, ruta_schema=args.schema)
+        ruta_modelo, ruta_pruebas, avisos = transformar_corrida(carpeta, ruta_schema=ruta_schema)
     except ErrorDeValidacion as exc:
         print(json.dumps(exc.errores, ensure_ascii=False, indent=2), file=sys.stderr)
         return 1

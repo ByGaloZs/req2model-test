@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .schema import Error, puntero
+from .schema import Error, clave_orden, puntero
 
 _APARTADOS_CON_ID = ("partes", "temas", "mensajes", "estados", "requisitos", "verificaciones")
 
@@ -167,5 +167,5 @@ def validar_reglas(descripcion: dict[str, Any]) -> list[Error]:
     errores.extend(_regla_ids_unicos(descripcion))
     errores.extend(_regla_referencias_requisitos(descripcion))
     errores.extend(_regla_temas_y_pasos(descripcion))
-    errores.sort(key=lambda e: (e["ruta"], e["codigo"], e["mensaje"]))
+    errores.sort(key=clave_orden)
     return errores

@@ -16,6 +16,7 @@ class BrokerMemoria:
         permitir_anonimos: bool = False,
         credenciales: dict[str, str] | None = None,
         acl_escritura: dict[str, tuple[str, ...]] | None = None,
+        acl_lectura: dict[str, tuple[str, ...]] | None = None,
         reloj: Callable[[], float] = time.monotonic,
     ) -> None:
         self.permitir_anonimos = permitir_anonimos
@@ -29,6 +30,8 @@ class BrokerMemoria:
                 "enchufe": ("stat/enchufe/", "tele/enchufe/"),
             }
         )
+        # Sin ACL de lectura, cualquier usuario autenticado puede suscribirse a cualquier tema.
+        self.acl_lectura = dict(acl_lectura) if acl_lectura is not None else None
         self.reloj = reloj
         self._lock = threading.Lock()
         self._retenidos: dict[str, str] = {}
@@ -52,6 +55,12 @@ class BrokerMemoria:
             return False
         return any(tema == p or tema.startswith(p) for p in prefijos)
 
+    def puede_suscribirse(self, usuario: str | None, tema: str) -> bool:
+        if self.acl_lectura is None:
+            return True
+        prefijos = self.acl_lectura.get(usuario or "", ())
+        return any(tema == p or tema.startswith(p) for p in prefijos)
+
     def publicar(self, usuario: str | None, tema: str, mensaje: str, retenido: bool = False) -> bool:
         if not self.puede_publicar(usuario, tema):
             return False
@@ -62,8 +71,10 @@ class BrokerMemoria:
             clientes = list(self._clientes)
             observadores = list(self._observadores)
 
+        # Como en MQTT (sin retain-as-published), a los suscriptores ya conectados el mensaje
+        # les llega sin la marca de retenido; esa marca solo la llevan los que se entregan al suscribirse.
         for cliente in clientes:
-            cliente._entregar(tema, mensaje, retenido, marca)
+            cliente._entregar(tema, mensaje, False, marca)
         for obs in observadores:
             obs(tema, mensaje, retenido)
         return True
@@ -116,6 +127,8 @@ class ClienteMQTTMemoria:
         self.broker.quitar_cliente(self)
 
     def suscribir(self, tema: str) -> None:
+        if not self.broker.puede_suscribirse(self.usuario, tema):
+            raise PermissionError(f"El bróker denegó la suscripción a {tema!r}.")
         self._suscripciones.add(tema)
         self.broker.entregar_retenidos(self, tema)
 
