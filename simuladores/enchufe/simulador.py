@@ -120,9 +120,15 @@ class Enchufe:
         """
         orden = carga.strip()
         if orden:
-            if not orden.isdecimal() or not TELEPERIOD_MIN <= int(orden) <= TELEPERIOD_MAX:
+            if not orden.isdecimal():
                 return Respuesta()
-            self.teleperiod = int(orden)
+            try:
+                periodo = int(orden)
+            except ValueError:
+                return Respuesta()
+            if not TELEPERIOD_MIN <= periodo <= TELEPERIOD_MAX:
+                return Respuesta()
+            self.teleperiod = periodo
         resultado = json.dumps({"TelePeriod": self.teleperiod}, separators=(",", ":"))
         return Respuesta((Publicacion(STAT_RESULT, resultado),))
 
