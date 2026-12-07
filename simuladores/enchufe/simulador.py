@@ -48,7 +48,7 @@ APAGAR = {"OFF", "0"}
 CONMUTAR = {"TOGGLE", "2"}
 
 # Errores inyectados implementados (ver errores.md). El contrato admite de E01 a E10.
-ERRORES_IMPLEMENTADOS = {"E01"}
+ERRORES_IMPLEMENTADOS = {f"E{n:02d}" for n in range(1, 11)}
 RETARDO_E01 = 2.0
 
 log = logging.getLogger("enchufe")
@@ -84,29 +84,37 @@ class Enchufe:
     def __init__(self, errores: frozenset[str] = frozenset()) -> None:
         self.encendido = False
         self.errores = errores
+        # Periodo que se confirma y periodo con el que se publica STATE (difieren solo con E08).
         self.teleperiod = TELEPERIOD_DEFECTO
+        self.periodo_telemetria = TELEPERIOD_DEFECTO
 
     @property
     def estado(self) -> str:
         return "ON" if self.encendido else "OFF"
 
     def _confirmacion(self) -> tuple[Publicacion, ...]:
-        return (
-            Publicacion(STAT_RESULT, json.dumps({"POWER": self.estado}, separators=(",", ":"))),
-            Publicacion(STAT_POWER, self.estado),
-        )
+        estado = Publicacion(STAT_POWER, self.estado, retenido="E07" in self.errores)
+        if "E05" in self.errores:
+            return (estado,)
+        resultado = json.dumps({"POWER": self.estado}, separators=(",", ":"))
+        return (Publicacion(STAT_RESULT, resultado), estado)
 
     def orden_power(self, carga: str) -> Respuesta:
         orden = carga.strip().upper()
-        if orden == "":
+        if orden == "" and "E06" in self.errores:
+            orden = "TOGGLE"
+        elif orden == "":
             # Consulta: informa del estado sin cambiarlo.
             return Respuesta(self._confirmacion())
+        if "E04" in self.errores and orden in {"1", "0"}:
+            return Respuesta()
         if orden in ENCENDER:
             self.encendido = True
         elif orden in APAGAR:
-            self.encendido = False
+            if not (orden == "OFF" and "E02" in self.errores):
+                self.encendido = False
         elif orden in CONMUTAR:
-            self.encendido = not self.encendido
+            self.encendido = True if "E03" in self.errores else not self.encendido
         else:
             # Orden desconocida: se ignora sin cambiar de estado.
             return Respuesta()
@@ -129,6 +137,8 @@ class Enchufe:
             if not TELEPERIOD_MIN <= periodo <= TELEPERIOD_MAX:
                 return Respuesta()
             self.teleperiod = periodo
+            if "E08" not in self.errores:
+                self.periodo_telemetria = periodo
         resultado = json.dumps({"TelePeriod": self.teleperiod}, separators=(",", ":"))
         return Respuesta((Publicacion(STAT_RESULT, resultado),))
 
@@ -143,6 +153,8 @@ class Enchufe:
             "UptimeSec": segundos_en_marcha,
             "POWER": self.estado,
         }
+        if "E09" in self.errores:
+            del estado["POWER"]
         return Publicacion(TELE_STATE, json.dumps(estado, separators=(",", ":")))
 
 
@@ -168,10 +180,13 @@ class Simulador:
             mqtt.CallbackAPIVersion.VERSION2, client_id=DISPOSITIVO, protocol=mqtt.MQTTv311
         )
         self.cliente.username_pw_set(DISPOSITIVO, contrasena)
-        self.cliente.will_set(TELE_LWT, "Offline", qos=1, retain=True)
+        if "E10" not in errores:
+            self.cliente.will_set(TELE_LWT, "Offline", qos=1, retain=True)
+        self._mid_limpieza: int | None = None
         self.cliente.reconnect_delay_set(min_delay=RECONEXION, max_delay=RECONEXION)
         self.cliente.on_connect = self._al_conectar
         self.cliente.on_disconnect = self._al_desconectar
+        self.cliente.on_publish = self._al_publicar
         self.cliente.message_callback_add(CMND_POWER, self._al_recibir_power)
         self.cliente.message_callback_add(CMND_TELEPERIOD, self._al_recibir_teleperiod)
         self.cliente.message_callback_add(SIM_CONTROL, self._al_recibir_control)
@@ -182,9 +197,15 @@ class Simulador:
             return
         cliente.subscribe([(CMND_POWER, 1), (CMND_TELEPERIOD, 1), (SIM_CONTROL, 1)])
         cliente.publish(TELE_LWT, "Online", qos=1, retain=True)
-        if self.archivo_salud:
-            self.archivo_salud.touch()
+        # Borra un stat/enchufe/POWER retenido que haya dejado E07 en una ejecución anterior
+        # (Tasmota también lo borra con PowerRetain 0). El simulador se da por sano cuando el
+        # bróker lo confirma, para que ninguna prueba reciba este mensaje vacío.
+        self._mid_limpieza = cliente.publish(STAT_POWER, "", qos=1, retain=True).mid
         log.info("conectado a %s:%s", self.host, self.puerto)
+
+    def _al_publicar(self, _cliente, _datos, mid, _codigo, _props) -> None:
+        if mid == self._mid_limpieza and self.archivo_salud:
+            self.archivo_salud.touch()
 
     def _al_desconectar(self, _cliente, _datos, _flags, codigo, _props) -> None:
         if self.archivo_salud:
@@ -220,7 +241,7 @@ class Simulador:
     def _bucle_telemetria(self) -> None:
         """Publica ``tele/enchufe/STATE`` cada ``TelePeriod`` segundos mientras está conectado."""
         while not self._parar.is_set():
-            if self._cambio_periodo.wait(self.enchufe.teleperiod):
+            if self._cambio_periodo.wait(self.enchufe.periodo_telemetria):
                 self._cambio_periodo.clear()
                 continue
             if self._parar.is_set():

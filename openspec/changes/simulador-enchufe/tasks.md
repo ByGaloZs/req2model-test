@@ -16,7 +16,7 @@
 
 ## 4. Errores inyectados
 
-- [ ] 4.1 Implementar entre 5 y 10 errores activables con `ENCHUFE_ERRORES` y documentarlos en `simuladores/enchufe/errores.md` (id, requisito que incumple, comportamiento); verificar con una prueba por error que muestra el fallo y que el resto del comportamiento no cambia.
+- [x] 4.1 Implementar entre 5 y 10 errores activables con `ENCHUFE_ERRORES` y documentarlos en `simuladores/enchufe/errores.md` (id, requisito que incumple, comportamiento); verificar con una prueba por error que muestra el fallo y que el resto del comportamiento no cambia.
 
 ## Seguimiento del flujo
 
