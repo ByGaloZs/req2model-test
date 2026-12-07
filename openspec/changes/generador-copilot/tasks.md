@@ -17,6 +17,7 @@
 - [x] 3.1 Guardar la corrida según `salidas-guardadas` (`meta.json`, `prompts/`, `respuestas/`, `descripcion.json`, `validacion.json`); verificar con pruebas que, con el doble, se crea la estructura completa en un directorio temporal.
 - [x] 3.2 Implementar la referencia de IA directa y la extracción de bloques de código; verificar con pruebas sobre respuestas preparadas (con y sin bloque SysML o Python).
 - [x] 3.3 Implementar `python -m req2model.generacion` con sus opciones y el error sin credenciales; verificar con una prueba de la orden sin credenciales y con el doble.
+- [x] 3.4 Corregir los prompts tras las primeras corridas de prueba con credenciales (no guardadas): en el ejemplo de la referencia, la contraseña de pruebas por defecto pasa a ser la de la biblioteca de pasos (`pruebas-prueba-local`), porque con `pruebas` sus pruebas no podían conectarse al bróker; en el prompt de la herramienta, se explica que la regex de `formato` se escapa una sola vez en el JSON, porque el LLM la escapó dos veces y la prueba de REQ-011 fallaba con el simulador correcto; verificar con `tests/generacion/test_generacion_prompts.py`.
 
 ## 4. Corridas reales
 
