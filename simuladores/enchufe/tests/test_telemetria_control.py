@@ -33,7 +33,9 @@ def test_telemetria_cada_10_segundos_por_defecto(arrancar_simulador, pruebas):
     assert re.fullmatch(r"\d+T\d{2}:\d{2}:\d{2}", estado["Uptime"])
     assert isinstance(estado["UptimeSec"], int) and estado["UptimeSec"] >= 10
     assert estado["POWER"] == "OFF"
-    assert not segundo[2], "tele/enchufe/STATE no debe ser retenido"
+    pruebas.cliente.unsubscribe(STATE)
+    pruebas.suscribir(STATE)
+    assert pruebas.esperar(STATE, plazo=1) is None, "tele/enchufe/STATE no debe quedar retenido"
 
 
 def test_telemetria_refleja_el_estado(arrancar_simulador, pruebas):
