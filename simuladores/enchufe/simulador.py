@@ -150,6 +150,7 @@ class Enchufe:
         """
         self.encendido = False
         self.teleperiod = TELEPERIOD_DEFECTO
+        self.periodo_telemetria = TELEPERIOD_DEFECTO
 
     def telemetria(self, ahora: datetime, segundos_en_marcha: int) -> Publicacion:
         """Mensaje de ``tele/enchufe/STATE``: hora, tiempo en marcha y estado del relé."""
