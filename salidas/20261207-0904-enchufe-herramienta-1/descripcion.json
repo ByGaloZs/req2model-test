@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "dispositivo": {
+    "id": "enchufe",
+    "nombre": "Enchufe inteligente tipo Tasmota"
+  },
+  "partes": [
+    {
+      "id": "rele",
+      "nombre": "Relé",
+      "descripcion": "Conmuta la carga conectada al enchufe."
+    },
+    {
+      "id": "cliente_mqtt",
+      "nombre": "Cliente MQTT",
+      "descripcion": "Recibe órdenes, publica estado y telemetría."
+    }
+  ],
+  "temas": [
+    {
+      "id": "cmnd_power",
+      "tema": "cmnd/enchufe/POWER",
+      "direccion": "entrada"
+    },
+    {
+      "id": "cmnd_teleperiod",
+      "tema": "cmnd/enchufe/TelePeriod",
+      "direccion": "entrada"
+    },
+    {
+      "id": "stat_power",
+      "tema": "stat/enchufe/POWER",
+      "direccion": "salida"
+    },
+    {
+      "id": "stat_result",
+      "tema": "stat/enchufe/RESULT",
+      "direccion": "salida"
+    },
+    {
+      "id": "tele_state",
+      "tema": "tele/enchufe/STATE",
+      "direccion": "salida"
+    },
+    {
+      "id": "tele_lwt",
+      "tema": "tele/enchufe/LWT",
+      "direccion": "salida",
+      "retenido": true
+    }
+  ],
+  "mensajes": [
+    {
+      "id": "orden_on",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "ON"
+    },
+    {
+      "id": "orden_off",
+      "tema": "cmnd/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "OFF"
+    },
+    {
+      "id": "estado_power",
+      "tema": "stat/enchufe/POWER",
+      "formato": "texto",
+      "ejemplo": "ON"
+    },
+    {
+      "id": "resultado",
+      "tema": "stat/enchufe/RESULT",
+      "formato": "json",
+      "ejemplo": "{\"TelePeriod\":10}"
+    },
+    {
+      "id": "telemetria",
+      "tema": "tele/enchufe/STATE",
+      "formato": "json",
+      "ejemplo": "{\"Time\":\"2026-12-04T10:00:00\",\"Uptime\":\"0T00:01:00\",\"UptimeSec\":60,\"POWER\":\"ON\"}"
+    },
+    {
+      "id": "lwt",
+      "tema": "tele/enchufe/LWT",
+      "formato": "texto",
+      "ejemplo": "Online"
+    }
+  ],
+  "estados": [
+    {
+      "id": "encendido",
+      "nombre": "Encendido"
+    },
+    {
+      "id": "apagado",
+      "nombre": "Apagado"
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "texto": "El enchufe debe encenderse al recibir la orden ON en cmnd/enchufe/POWER y confirmar su estado en stat/enchufe/POWER en menos de 1 segundo.",
+      "parte": "rele"
+    }
+  ],
+  "verificaciones": [
+    {
+      "id": "VER-001",
+      "verifica": "REQ-001",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "apagado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cmnd/enchufe/POWER",
+              "mensaje": "OFF"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "stat/enchufe/POWER",
+              "mensaje": "OFF",
+              "plazo_ms": 1000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cmnd/enchufe/POWER",
+          "mensaje": "ON"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "stat/enchufe/POWER",
+          "mensaje": "ON",
+          "plazo_ms": 1000
+        }
+      ]
+    }
+  ]
+}
