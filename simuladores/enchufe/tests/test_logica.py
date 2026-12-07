@@ -103,4 +103,5 @@ def test_restablecer_vuelve_al_estado_de_arranque():
     enchufe.restablecer()
     assert enchufe.estado == "OFF"
     assert enchufe.teleperiod == 10
+    assert enchufe.periodo_telemetria == 10, "la telemetría también vuelve a publicarse cada 10 s"
     assert enchufe.errores == frozenset({"E01"}), "restablecer no cambia los errores inyectados"
