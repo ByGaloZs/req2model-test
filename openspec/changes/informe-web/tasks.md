@@ -16,8 +16,8 @@
 
 ## 4. Comando único y CI
 
-- [ ] 4.1 Tras archivar `simulador-enchufe`: montar `schemas/`, `entradas/` y `salidas/` en `docker-compose.yml` y añadir el servicio `flujo` (variante `correcto`); verificar con `docker compose up --build --wait` sobre una corrida de ejemplo copiada a `salidas/`.
-- [ ] 4.2 Ampliar la prueba de humo: existe `informe.json` de la corrida y `GET /api/corridas/{corrida}/informe` responde 200; verificar con `pytest -m humo` en local y en el CI de la PR.
+- [x] 4.1 Tras archivar `simulador-enchufe`: montar `schemas/`, `entradas/` y `salidas/` en `docker-compose.yml` y añadir el servicio `flujo` (variante `correcto`); verificar con `docker compose up --build --wait` sobre una corrida de ejemplo copiada a `salidas/`.
+- [x] 4.2 Ampliar la prueba de humo: existe `informe.json` de la corrida y `GET /api/corridas/{corrida}/informe` responde 200; verificar con `pytest -m humo` en local y en el CI de la PR.
 
 ## Seguimiento del flujo
 

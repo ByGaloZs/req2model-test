@@ -1,9 +1,26 @@
 # req2model-test: sistema completo con un solo comando.
 #   docker compose up --build
 # Web: http://localhost:5173 · Backend: http://localhost:8000/api/docs · Bróker MQTT: localhost:1883
+# Al levantarse, el servicio flujo transforma, ejecuta contra el enchufe simulado e informa las
+# corridas de la herramienta guardadas en salidas/ que no tengan informe. Sin credenciales de Copilot.
 # Las versiones de las imágenes base están fijadas en cada Dockerfile.
 
 name: req2model-test
+
+# Lo que comparten el backend y el servicio flujo: la misma imagen, los datos del repositorio
+# (el schema y las entradas, solo lectura; las corridas guardadas, donde escriben resultados e
+# informe) y el acceso al bróker con el usuario pruebas, que es el que usan las pruebas generadas.
+x-flujo: &flujo
+  build: ./backend
+  environment:
+    REQ2MODEL_RAIZ: /datos
+    MQTT_HOST: broker
+    MQTT_PUERTO: "1883"
+    MQTT_PRUEBAS_CONTRASENA: ${MQTT_PRUEBAS_CONTRASENA:-pruebas-prueba-local}
+  volumes:
+    - ./schemas:/datos/schemas:ro
+    - ./entradas:/datos/entradas:ro
+    - ./salidas:/datos/salidas
 
 services:
   broker:
@@ -30,11 +47,23 @@ services:
         condition: service_healthy
 
   backend:
-    build: ./backend
+    <<: *flujo
     ports:
       - "8000:8000"
     depends_on:
       broker:
+        condition: service_healthy
+
+  # Se ejecuta una vez y termina. Una corrida que no se pueda transformar o ejecutar queda
+  # sin informe y sale en el registro (docker compose logs flujo), pero no detiene el sistema.
+  flujo:
+    <<: *flujo
+    command: ["python", "-m", "req2model.ejecucion", "--pendientes"]
+    # La comprobación de salud de la imagen es la de la API, que este servicio no arranca.
+    healthcheck:
+      disable: true
+    depends_on:
+      enchufe:
         condition: service_healthy
 
   web:
@@ -46,3 +75,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      # La web arranca cuando el flujo ha terminado: así ya muestra los informes
+      # y `docker compose up --wait` espera a que estén.
+      flujo:
+        condition: service_completed_successfully

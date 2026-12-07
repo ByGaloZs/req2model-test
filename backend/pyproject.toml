@@ -26,6 +26,10 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# Las plantillas de la transformación van dentro del paquete instalado (la imagen de Docker no usa el modo editable).
+"req2model.transformacion" = ["plantillas/*.j2", "plantillas/pasos/*.j2"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # tests/ en la ruta: módulos comunes de las pruebas, como estructura_corrida.py.

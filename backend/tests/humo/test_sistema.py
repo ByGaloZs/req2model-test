@@ -4,9 +4,11 @@ Se ejecuta con ``pytest -m humo``. Las direcciones y credenciales se pueden camb
 con variables de entorno; por defecto usan las de prueba de ``.env.example``.
 """
 
+import json
 import os
 import threading
 import uuid
+from pathlib import Path
 
 import httpx
 import paho.mqtt.client as mqtt
@@ -21,6 +23,8 @@ BROKER_PUERTO = int(os.environ.get("HUMO_BROKER_PUERTO", "1883"))
 USUARIO = os.environ.get("MQTT_USUARIO", "req2model")
 CONTRASENA = os.environ.get("MQTT_CONTRASENA", "req2model-prueba-local")
 PRUEBAS_CONTRASENA = os.environ.get("MQTT_PRUEBAS_CONTRASENA", "pruebas-prueba-local")
+# Carpeta de las corridas guardadas que el Compose monta en el backend y en el servicio flujo.
+SALIDAS = Path(os.environ.get("HUMO_SALIDAS", Path(__file__).resolve().parents[3] / "salidas"))
 PLAZO = 5
 
 
@@ -168,3 +172,50 @@ def test_enchufe_del_compose_esta_online_y_responde() -> None:
         assert recibidos["ON"].wait(PLAZO), "el enchufe no confirmó la orden ON"
     finally:
         cerrar(cliente)
+
+
+def corridas_informadas() -> list[str]:
+    """Corridas de la herramienta del enchufe que ya tienen informe, según la API."""
+    respuesta = httpx.get(f"{BACKEND}/api/corridas", timeout=PLAZO)
+    assert respuesta.status_code == 200
+    return [
+        c["corrida"]
+        for c in respuesta.json()
+        if c["dispositivo"] == "enchufe" and c["rama"] == "herramienta" and c["tiene_informe"]
+    ]
+
+
+def test_el_flujo_deja_el_informe_de_una_corrida_del_enchufe() -> None:
+    """Comando único: sin pulsar nada, hay una corrida guardada con su ``informe.json``."""
+    corridas = corridas_informadas()
+    assert corridas, (
+        "ninguna corrida de la herramienta del enchufe tiene informe; "
+        "mira `docker compose logs flujo` y que haya alguna en salidas/"
+    )
+    corrida = corridas[0]
+    archivo = SALIDAS / corrida / "informe.json"
+    assert archivo.is_file(), f"el servicio flujo no ha escrito {archivo}"
+
+    respuesta = httpx.get(f"{BACKEND}/api/corridas/{corrida}/informe", timeout=PLAZO)
+    assert respuesta.status_code == 200
+    informe = respuesta.json()
+    assert informe == json.loads(archivo.read_text(encoding="utf-8"))
+    assert informe["requisitos"], "el informe no tiene requisitos"
+    assert {r["veredicto"] for r in informe["requisitos"]} <= {"cumple", "falla", "sin_prueba"}
+
+
+def test_alguna_prueba_generada_pasa_contra_el_enchufe_simulado() -> None:
+    """De punta a punta: si las pruebas no llegaran al bróker o al simulador, ningún requisito cumpliría."""
+    veredictos = []
+    for corrida in corridas_informadas():
+        informe = httpx.get(f"{BACKEND}/api/corridas/{corrida}/informe", timeout=PLAZO).json()
+        veredictos += [r["veredicto"] for r in informe["requisitos"]]
+    assert "cumple" in veredictos, f"ningún requisito cumple contra el simulador correcto: {veredictos}"
+
+
+def test_web_muestra_el_informe_a_traves_del_proxy() -> None:
+    corridas = corridas_informadas()
+    assert corridas
+    respuesta = httpx.get(f"{WEB}/api/corridas/{corridas[0]}/informe", timeout=PLAZO)
+    assert respuesta.status_code == 200
+    assert respuesta.json()["corrida"] == corridas[0]

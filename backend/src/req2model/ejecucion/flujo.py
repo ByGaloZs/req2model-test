@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from .corridas import CORRECTO, leer_json
+from .corridas import CORRECTO, leer_json, listar
 from .ejecutar import ejecutar
 from .informe import generar
 
@@ -64,3 +64,15 @@ def flujo(carpeta: Path, raiz: Path, al_empezar: Callable[[str], None] = lambda 
     ejecutar(carpeta, CORRECTO)
     al_empezar(INFORME)
     return generar(carpeta, raiz)
+
+
+def pendientes(raiz: Path) -> list[Path]:
+    """Corridas guardadas de la rama herramienta que todavía no tienen ``informe.json``.
+
+    Son las que el comando único transforma, ejecuta e informa al levantar el sistema.
+    """
+    return [
+        carpeta
+        for carpeta in listar(raiz)
+        if leer_json(carpeta / "meta.json").get("rama") == "herramienta" and not (carpeta / "informe.json").is_file()
+    ]
