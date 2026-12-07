@@ -39,6 +39,10 @@ Reglas:
 - Si un requisito no se puede verificar con esos pasos, márcalo con `sin_prueba` y un
   `motivo`, y no le pongas verificaciones. No inventes una prueba.
 - Declara en `temas` cada tema que uses en un mensaje o en un paso.
+- Declara en `partes` cada parte que referencie un requisito.
+- Los identificadores no se repiten dentro de cada apartado (`partes`, `temas`, `mensajes`,
+  `estados`, `requisitos` y `verificaciones`).
+- Todo requisito que no lleve `sin_prueba` debe tener al menos una verificación.
 - `estado_previo` solo puede ser el primer paso y debe referenciar un estado declarado.
 - Cada `comparar_contenido` debe ir precedido por un `esperar_mensaje` del mismo tema en
   la misma verificación.
