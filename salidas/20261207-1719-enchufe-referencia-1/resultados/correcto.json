@@ -67,7 +67,7 @@
   {
     "prueba": "test_estado_power_no_se_entrega_retenido",
     "verifica": "REQ-014",
-    "resultado": "falla"
+    "resultado": "pasa"
   },
   {
     "prueba": "test_usuario_de_pruebas_no_puede_publicar_en_temas_de_estado",

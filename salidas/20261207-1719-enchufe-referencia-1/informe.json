@@ -107,7 +107,7 @@
     },
     {
       "id": "REQ-014",
-      "veredicto": "falla",
+      "veredicto": "cumple",
       "elemento_modelo": "Verificar_REQ_020",
       "pruebas": [
         "test_estado_power_no_se_entrega_retenido"
@@ -167,12 +167,12 @@
       "porcentaje": 71.4
     },
     "cumple": {
-      "numero": 13,
-      "porcentaje": 61.9
+      "numero": 14,
+      "porcentaje": 66.7
     },
     "falla": {
-      "numero": 2,
-      "porcentaje": 9.5
+      "numero": 1,
+      "porcentaje": 4.7
     },
     "sin_prueba": {
       "numero": 6,

@@ -1,0 +1,180 @@
+{
+  "corrida": "20261207-1751-enchufe-referencia-1",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_enciende_y_confirma_en_menos_de_un_segundo"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_publica_telemetria_con_el_periodo_configurado"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_apaga_y_confirma_off"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_toggle_cambia_al_estado_contrario"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_acepta_1_y_0_como_on_y_off"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_publica_resultado_json_tras_orden_de_potencia"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_carga_vacia_consulta_sin_cambiar_el_estado"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_configura_y_confirma_teleperiod"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_telemetria_incluye_hora_y_tiempos_de_marcha"
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lwt_online_es_retenido"
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lwt_publica_offline_ante_desconexion_inesperada"
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_power_no_se_publica_retenido"
+      ]
+    },
+    {
+      "id": "REQ-015",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-016",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-017",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-018",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_cliente_pruebas_no_puede_publicar_en_temas_de_salida"
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    },
+    {
+      "id": "REQ-020",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_cliente_anonimo_no_puede_conectarse"
+      ]
+    },
+    {
+      "id": "REQ-021",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 21,
+    "con_prueba": {
+      "numero": 14,
+      "porcentaje": 66.7
+    },
+    "cumple": {
+      "numero": 14,
+      "porcentaje": 66.7
+    },
+    "falla": {
+      "numero": 0,
+      "porcentaje": 0.0
+    },
+    "sin_prueba": {
+      "numero": 7,
+      "porcentaje": 33.3
+    }
+  },
+  "pruebas_sin_requisito": []
+}
