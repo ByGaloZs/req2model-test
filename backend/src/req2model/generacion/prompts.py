@@ -46,6 +46,9 @@ Reglas:
 - `estado_previo` solo puede ser el primer paso y debe referenciar un estado declarado.
 - Cada `comparar_contenido` debe ir precedido por un `esperar_mensaje` del mismo tema en
   la misma verificación.
+- En `formato` de `comparar_contenido`, el valor de la cadena (una vez leído el JSON) es la
+  expresión regular de Python tal cual. Escapa cada barra invertida una sola vez: la
+  expresión `^\\d+$` se escribe en el JSON como `"^\\\\d+$"`, no como `"^\\\\\\\\d+$"`.
 - Si `submit_model` te devuelve errores, corrige la descripción y vuelve a llamar a
   `submit_model` con la descripción completa corregida.
 
@@ -134,7 +137,7 @@ import pytest
 
 HOST = os.environ.get("MQTT_HOST", "localhost")
 PUERTO = int(os.environ.get("MQTT_PUERTO", "1883"))
-CONTRASENA = os.environ.get("MQTT_PRUEBAS_CONTRASENA", "pruebas")
+CONTRASENA = os.environ.get("MQTT_PRUEBAS_CONTRASENA", "pruebas-prueba-local")
 
 
 def conectar():
