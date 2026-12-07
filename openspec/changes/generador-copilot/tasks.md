@@ -21,8 +21,8 @@
 
 ## 4. Corridas reales
 
-- [ ] 4.1 Con credenciales, lanzar una corrida de cada rama para el enchufe con `entradas/enchufe/` y guardarla en `salidas/`; verificar que pasa la prueba de estructura de 3.1 sobre esa carpeta.
-- [ ] 4.2 Tras el hito de integración, lanzar las repeticiones de ambas ramas que pida `evaluacion` (mismo modelo) y guardarlas; verificar que `meta.json` de todas tiene el mismo `llm.modelo`.
+- [x] 4.1 Con credenciales, lanzar una corrida de cada rama para el enchufe con `entradas/enchufe/` y guardarla en `salidas/`; verificar que pasa la prueba de estructura de 3.1 sobre esa carpeta. Hecho: `20261207-1718-enchufe-herramienta-1` y `20261207-1719-enchufe-referencia-1`.
+- [x] 4.2 Tras el hito de integración, lanzar las repeticiones de ambas ramas que pida `evaluacion` (mismo modelo) y guardarlas; verificar que `meta.json` de todas tiene el mismo `llm.modelo`. Hecho: 5 repeticiones por rama con `gpt-6-luna` (la de 4.1 y `20261207-1748-enchufe-herramienta-1` a `-4`, `20261207-1751-enchufe-referencia-1` a `-4`); si `evaluacion` pide más, se añaden con el mismo modelo y los mismos prompts.
 
 ## Seguimiento del flujo
 
