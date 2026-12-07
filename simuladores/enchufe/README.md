@@ -5,11 +5,14 @@ Enchufe inteligente según la spec `contrato-enchufe` (documentación MQTT de Ta
 | Tema | Dirección | Qué |
 |---|---|---|
 | `cmnd/enchufe/POWER` | entrada | `ON`, `OFF`, `TOGGLE`, `1`, `0`, `2` (sin distinguir mayúsculas); vacío = consulta |
-| `stat/enchufe/RESULT` | salida | `{"POWER":"ON"}` tras cada orden válida o consulta |
+| `cmnd/enchufe/TelePeriod` | entrada | Entero de 10 a 3600 (segundos); vacío = consulta; cualquier otra carga se ignora |
+| `stat/enchufe/RESULT` | salida | `{"POWER":"ON"}` tras cada orden de potencia o consulta; `{"TelePeriod":30}` tras cada orden de periodo o consulta |
 | `stat/enchufe/POWER` | salida | `ON` u `OFF` tras cada orden válida o consulta |
+| `tele/enchufe/STATE` | salida | Cada `TelePeriod` segundos (10 por defecto): `{"Time":"2026-12-07T10:00:00","Uptime":"0T00:01:00","UptimeSec":60,"POWER":"ON"}` |
 | `tele/enchufe/LWT` | salida, retenido | `Online` al conectar; `Offline` como última voluntad y al parar |
+| `sim/enchufe/control` | entrada (banco de pruebas) | `desconectar`: cierra la conexión sin DISCONNECT (el bróker publica `Offline`) y vuelve a conectarse a los 2 segundos |
 
-Pendiente (tarea 3.2): `cmnd/enchufe/TelePeriod`, `tele/enchufe/STATE` y `sim/enchufe/control`.
+Un periodo nuevo cuenta desde que llega la orden. `Time` es la hora del contenedor, sin zona (como en Tasmota).
 
 ## Ejecutar
 
@@ -30,4 +33,4 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-`tests/test_logica.py` no necesita bróker. El resto usa como doble de las pruebas generadas un cliente paho con el usuario `pruebas`.
+`tests/test_logica.py` no necesita bróker. El resto usa como doble de las pruebas generadas un cliente paho con el usuario `pruebas`. Las de `tests/test_telemetria_control.py` esperan periodos reales de telemetría y tardan alrededor de un minuto en total.

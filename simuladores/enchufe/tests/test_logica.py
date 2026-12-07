@@ -1,8 +1,11 @@
-"""Reglas del enchufe sin red: qué publica ante cada orden de ``cmnd/enchufe/POWER``."""
+"""Reglas del enchufe sin red: qué publica ante cada orden y en la telemetría."""
+
+import json
+from datetime import datetime
 
 import pytest
 
-from simulador import STAT_POWER, STAT_RESULT, Enchufe, Publicacion, leer_errores
+from simulador import STAT_POWER, STAT_RESULT, TELE_STATE, Enchufe, Publicacion, leer_errores
 
 
 def confirmacion(estado: str) -> tuple[Publicacion, ...]:
@@ -49,3 +52,42 @@ def test_leer_errores():
     assert leer_errores(" e01 ,") == {"E01"}
     with pytest.raises(ValueError, match="E99"):
         leer_errores("E01,E99")
+
+
+# --- TelePeriod y telemetría (tarea 3.2) ---------------------------------------
+
+
+@pytest.mark.parametrize(("carga", "periodo"), [("30", 30), ("10", 10), ("3600", 3600), (" 45 ", 45)])
+def test_teleperiod_valido(carga, periodo):
+    enchufe = Enchufe()
+    respuesta = enchufe.orden_teleperiod(carga)
+    assert enchufe.teleperiod == periodo
+    assert respuesta.publicaciones == (Publicacion(STAT_RESULT, f'{{"TelePeriod":{periodo}}}'),)
+
+
+@pytest.mark.parametrize("carga", ["5", "9", "3601", "0", "1", "abc", "30.5", "-30", "1e2"])
+def test_teleperiod_no_valido_se_ignora(carga):
+    enchufe = Enchufe()
+    assert enchufe.orden_teleperiod(carga).publicaciones == ()
+    assert enchufe.teleperiod == 10
+
+
+def test_teleperiod_vacio_consulta():
+    enchufe = Enchufe()
+    enchufe.orden_teleperiod("60")
+    assert enchufe.orden_teleperiod("").publicaciones == (Publicacion(STAT_RESULT, '{"TelePeriod":60}'),)
+    assert enchufe.teleperiod == 60
+
+
+@pytest.mark.parametrize(
+    ("segundos", "uptime"), [(0, "0T00:00:00"), (60, "0T00:01:00"), (3661, "0T01:01:01"), (90061, "1T01:01:01")]
+)
+def test_telemetria(segundos, uptime):
+    enchufe = Enchufe()
+    enchufe.encendido = True
+    publicacion = enchufe.telemetria(datetime(2026, 12, 7, 10, 0, 5), segundos)
+    assert publicacion.tema == TELE_STATE
+    assert not publicacion.retenido
+    assert json.loads(publicacion.carga) == {
+        "Time": "2026-12-07T10:00:05", "Uptime": uptime, "UptimeSec": segundos, "POWER": "ON",
+    }
