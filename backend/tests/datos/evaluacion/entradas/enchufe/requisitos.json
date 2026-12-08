@@ -1,0 +1,7 @@
+[
+  {"id": "REQ-001", "texto": "Encender con ON en menos de 1 s.", "tipo": "funcional", "fuente": "sintetica"},
+  {"id": "REQ-002", "texto": "Apagar con OFF.", "tipo": "funcional", "fuente": "sintetica"},
+  {"id": "REQ-003", "texto": "Conmutar con TOGGLE.", "tipo": "funcional", "fuente": "sintetica"},
+  {"id": "REQ-004", "texto": "Rechazar anónimos.", "tipo": "seguridad", "fuente": "sintetica"},
+  {"id": "REQ-005", "texto": "Actualizar firmware.", "tipo": "seguridad", "fuente": "sintetica"}
+]

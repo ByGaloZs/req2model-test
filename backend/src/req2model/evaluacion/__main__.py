@@ -2,10 +2,13 @@
 
     python -m req2model.evaluacion ejecutar [--dispositivo enchufe] [--variante E03 ...]
                                             [--corrida NOMBRE ...] [--rehacer] [--raiz RAIZ]
+    python -m req2model.evaluacion calcular [--dispositivo enchufe] [--raiz RAIZ]
+                                            [--salida-json RUTA] [--salida-md RUTA]
 
 ``ejecutar`` lanza las pruebas de cada corrida guardada contra el simulador correcto y
-contra cada error inyectado, reiniciando el simulador con ``docker compose``. Necesita
-Docker en marcha y se lanza desde el repositorio. No llama al LLM.
+contra cada error inyectado, reiniciando el simulador con ``docker compose``.
+``calcular`` calcula de forma reproducible las métricas de evaluación y decide sobre la
+hipótesis, escribiendo ``evaluacion/resultados.json`` y ``docs/resultados.md``.
 """
 
 from __future__ import annotations
@@ -16,11 +19,13 @@ from pathlib import Path
 
 from ..ejecucion.corridas import VARIANTE, raiz_por_defecto
 from .ejecutar import ErrorDeEvaluacion, evaluar
+from .metricas import calcular_y_guardar
 
 
 def _argumentos(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python -m req2model.evaluacion", description="Evaluación de la hipótesis.")
     ordenes = p.add_subparsers(dest="orden", required=True, metavar="orden")
+
     e = ordenes.add_parser(
         "ejecutar", help="ejecuta las pruebas de cada corrida contra el simulador correcto y cada error inyectado"
     )
@@ -38,10 +43,22 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
     e.add_argument(
         "--raiz", type=Path, default=None, help="raíz del repositorio (por defecto REQ2MODEL_RAIZ o el repositorio)"
     )
+
+    c = ordenes.add_parser(
+        "calcular", help="calcula las métricas de evaluación y genera resultados.json y docs/resultados.md"
+    )
+    c.add_argument("--dispositivo", default="enchufe", help="dispositivo que se evalúa (por defecto, enchufe)")
+    c.add_argument(
+        "--raiz", type=Path, default=None, help="raíz del repositorio (por defecto REQ2MODEL_RAIZ o el repositorio)"
+    )
+    c.add_argument("--salida-json", type=Path, default=None, help="ruta alternativa para resultados.json")
+    c.add_argument("--salida-md", type=Path, default=None, help="ruta alternativa para docs/resultados.md")
+
     args = p.parse_args(argv)
-    for variante in args.variante or []:
-        if not VARIANTE.fullmatch(variante):
-            e.error(f"--variante debe ser 'correcto' o un error como E01, no {variante!r}")
+    if args.orden == "ejecutar":
+        for variante in args.variante or []:
+            if not VARIANTE.fullmatch(variante):
+                e.error(f"--variante debe ser 'correcto' o un error como E01, no {variante!r}")
     return args
 
 
@@ -49,13 +66,23 @@ def main(argv: list[str] | None = None) -> int:
     args = _argumentos(argv)
     raiz = (args.raiz or raiz_por_defecto()).resolve()
     try:
-        escritos = evaluar(
-            raiz, args.dispositivo, variantes=args.variante, corridas=args.corrida, rehacer=args.rehacer
-        )
+        if args.orden == "ejecutar":
+            escritos = evaluar(
+                raiz, args.dispositivo, variantes=args.variante, corridas=args.corrida, rehacer=args.rehacer
+            )
+            print(f"evaluación: {escritos} archivos de resultados escritos en {raiz / 'salidas'}")
+        else:
+            res = calcular_y_guardar(
+                raiz, args.dispositivo, salida_json=args.salida_json, salida_md=args.salida_md
+            )
+            dec = res["decision"]
+            print(
+                f"evaluación ({args.dispositivo}): {dec['veredicto']} "
+                f"(diferencia detección: {dec['diferencia_deteccion_pp']:+.1f} pp)"
+            )
     except ErrorDeEvaluacion as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"evaluación: {escritos} archivos de resultados escritos en {raiz / 'salidas'}")
     return 0
 
 

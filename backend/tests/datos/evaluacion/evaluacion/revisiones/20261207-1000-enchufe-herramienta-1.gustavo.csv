@@ -1,0 +1,6 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_VER_001,test_VER_001,si,si,si,
+REQ-002,test_VER_002,test_VER_002,si,si,na,
+REQ-003,test_VER_003,test_VER_003,si,si,na,
+REQ-004,test_VER_004,test_VER_004,si,si,na,
+REQ-005,,,,,
