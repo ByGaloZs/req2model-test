@@ -1,0 +1,82 @@
+[
+  {
+    "prueba": "test_VER_001",
+    "verifica": "REQ-001",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_002",
+    "verifica": "REQ-002",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_VER_003",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_004",
+    "verifica": "REQ-005",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_005",
+    "verifica": "REQ-006",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_006",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_007",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_008",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_009",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_010",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_011",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_012",
+    "verifica": "REQ-011",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_013",
+    "verifica": "REQ-012",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_014",
+    "verifica": "REQ-013",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_015",
+    "verifica": "REQ-018",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_VER_016",
+    "verifica": "REQ-018",
+    "resultado": "pasa"
+  }
+]

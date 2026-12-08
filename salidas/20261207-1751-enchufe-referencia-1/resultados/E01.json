@@ -1,0 +1,72 @@
+[
+  {
+    "prueba": "test_enciende_y_confirma_en_menos_de_un_segundo",
+    "verifica": "REQ-001",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_publica_telemetria_con_el_periodo_configurado",
+    "verifica": "REQ-002",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_cliente_anonimo_no_puede_conectarse",
+    "verifica": "REQ-020",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_apaga_y_confirma_off",
+    "verifica": "REQ-005",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_toggle_cambia_al_estado_contrario",
+    "verifica": "REQ-006",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_acepta_1_y_0_como_on_y_off",
+    "verifica": "REQ-007",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_publica_resultado_json_tras_orden_de_potencia",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_carga_vacia_consulta_sin_cambiar_el_estado",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_configura_y_confirma_teleperiod",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_telemetria_incluye_hora_y_tiempos_de_marcha",
+    "verifica": "REQ-011",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_lwt_online_es_retenido",
+    "verifica": "REQ-012",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_lwt_publica_offline_ante_desconexion_inesperada",
+    "verifica": "REQ-013",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_power_no_se_publica_retenido",
+    "verifica": "REQ-014",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_cliente_pruebas_no_puede_publicar_en_temas_de_salida",
+    "verifica": "REQ-018",
+    "resultado": "pasa"
+  }
+]
