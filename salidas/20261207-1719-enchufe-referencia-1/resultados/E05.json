@@ -1,0 +1,82 @@
+[
+  {
+    "prueba": "test_on_confirma_estado_en_menos_de_un_segundo",
+    "verifica": "REQ-001",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_telemetria_usa_teleperiod_e_incluye_power",
+    "verifica": "REQ-002",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_el_broker_rechaza_conexiones_sin_credenciales",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_off_apaga_y_confirma_el_estado",
+    "verifica": "REQ-005",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_toggle_cambia_al_estado_contrario",
+    "verifica": "REQ-006",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_cargas_numericas_equivalen_a_on_y_off[1-ON]",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_cargas_numericas_equivalen_a_on_y_off[0-OFF]",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_orden_de_potencia_publica_result_json",
+    "verifica": "REQ-008",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_carga_vacia_consulta_estado_sin_cambiarlo",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_teleperiod_valido_se_confirma_en_result",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_telemetria_incluye_hora_y_uptime_coherentes",
+    "verifica": "REQ-011",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_lwt_online_se_entrega_retenido",
+    "verifica": "REQ-012",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_lwt_publica_offline_ante_desconexion_inesperada",
+    "verifica": "REQ-013",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_estado_power_no_se_entrega_retenido",
+    "verifica": "REQ-014",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_usuario_de_pruebas_no_puede_publicar_en_temas_de_estado",
+    "verifica": "REQ-018",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_sin_autenticacion_no_se_puede_conectar_para_cambiar_configuracion",
+    "verifica": "REQ-020",
+    "resultado": "pasa"
+  }
+]
