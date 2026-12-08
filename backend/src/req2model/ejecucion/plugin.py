@@ -3,8 +3,9 @@
 Lo carga ``ejecutar`` con ``-p req2model.ejecucion.plugin --resultados <archivo>``.
 Con ``--restablecer-simulador``, además devuelve el simulador a su estado de arranque
 antes de cada prueba (``restablecer.py``); si no lo consigue, la prueba cuenta como error.
-Lee el marcador ``@pytest.mark.verifica("REQ-NNN")`` de cada prueba y, al terminar,
-escribe la lista ``[{prueba, verifica, resultado}]`` de la spec ``salidas-guardadas``.
+Lee los marcadores ``@pytest.mark.verifica("REQ-NNN")`` de cada prueba y, al terminar,
+escribe la lista ``[{prueba, verifica, resultado}]`` de la spec ``salidas-guardadas``, con
+una entrada por requisito cuando una prueba verifica varios.
 """
 
 from __future__ import annotations
@@ -37,13 +38,21 @@ def pytest_configure(config):
         config.pluginmanager.register(Preparacion(), "req2model-restablecer")
 
 
-def requisito_de(item) -> str | None:
-    """El requisito del marcador ``verifica``, o ``None`` si falta o no tiene la forma REQ-NNN."""
-    marcador = item.get_closest_marker("verifica")
-    if marcador is None or len(marcador.args) != 1:
-        return None
-    valor = marcador.args[0]
-    return valor if isinstance(valor, str) and REQUISITO.fullmatch(valor) else None
+def requisitos_de(item) -> list[str | None]:
+    """Los requisitos de los marcadores ``verifica`` de la prueba, en orden y sin repetir.
+
+    Se ignoran los marcadores que no tienen un único argumento con la forma REQ-NNN.
+    Si no queda ninguno, devuelve ``[None]``: la prueba se guarda con ``"verifica": null``.
+    """
+    requisitos: list[str] = []
+    # iter_markers da primero el decorador más cercano a la función; se invierte para seguir el orden del código.
+    for marcador in reversed(list(item.iter_markers("verifica"))):
+        if len(marcador.args) != 1:
+            continue
+        valor = marcador.args[0]
+        if isinstance(valor, str) and REQUISITO.fullmatch(valor) and valor not in requisitos:
+            requisitos.append(valor)
+    return requisitos or [None]
 
 
 def resultado_de(informe) -> str:
@@ -68,7 +77,7 @@ class Registro:
             self.sin_cargar.append(Path(report.nodeid).name or "pruebas")
 
     def pytest_itemcollected(self, item):
-        self.pruebas[item.nodeid] = {"prueba": item.name, "verifica": requisito_de(item), "resultado": None}
+        self.pruebas[item.nodeid] = {"prueba": item.name, "verifica": requisitos_de(item), "resultado": None}
 
     def pytest_runtest_logreport(self, report):
         entrada = self.pruebas.get(report.nodeid)
@@ -81,7 +90,12 @@ class Registro:
     def pytest_sessionfinish(self, session):
         resultados = [{"prueba": nombre, "verifica": None, "resultado": ERROR} for nombre in self.sin_cargar]
         # Una prueba recogida que no llegó a ejecutarse cuenta como error.
-        resultados += [{**e, "resultado": e["resultado"] or ERROR} for e in self.pruebas.values()]
+        # Una entrada por requisito: una prueba con varios marcadores ``verifica`` cuenta para todos.
+        resultados += [
+            {"prueba": e["prueba"], "verifica": requisito, "resultado": e["resultado"] or ERROR}
+            for e in self.pruebas.values()
+            for requisito in e["verifica"]
+        ]
         self.ruta.write_text(json.dumps(resultados, ensure_ascii=False), encoding="utf-8")
 
 

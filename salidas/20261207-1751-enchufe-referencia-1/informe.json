@@ -20,9 +20,11 @@
     },
     {
       "id": "REQ-003",
-      "veredicto": "sin_prueba",
+      "veredicto": "cumple",
       "elemento_modelo": null,
-      "pruebas": []
+      "pruebas": [
+        "test_cliente_anonimo_no_puede_conectarse"
+      ]
     },
     {
       "id": "REQ-004",
@@ -160,20 +162,20 @@
   "cobertura": {
     "requisitos": 21,
     "con_prueba": {
-      "numero": 14,
-      "porcentaje": 66.7
+      "numero": 15,
+      "porcentaje": 71.4
     },
     "cumple": {
-      "numero": 14,
-      "porcentaje": 66.7
+      "numero": 15,
+      "porcentaje": 71.4
     },
     "falla": {
       "numero": 0,
       "porcentaje": 0.0
     },
     "sin_prueba": {
-      "numero": 7,
-      "porcentaje": 33.3
+      "numero": 6,
+      "porcentaje": 28.6
     }
   },
   "pruebas_sin_requisito": []
