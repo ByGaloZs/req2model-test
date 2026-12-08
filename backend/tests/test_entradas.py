@@ -125,3 +125,30 @@ def test_enchufe_funcional_cita_la_documentacion_de_tasmota():
             assert "https://tasmota.github.io/docs/" in requisito["fuente"], (
                 f"{requisito['id']}: la fuente debe indicar la página de la documentación de Tasmota"
             )
+
+
+# --- Requisitos de la cerradura (spec requisitos-cerradura del cambio cerradura-evaluacion) ---
+
+CERRADURA = RAIZ / "entradas" / "cerradura" / "requisitos.json"
+
+
+def test_cerradura_recuento_y_seguridad():
+    requisitos = json.loads(CERRADURA.read_text(encoding="utf-8"))
+    assert 8 <= len(requisitos) <= 12, f"hay {len(requisitos)} requisitos de la cerradura; deben ser entre 8 y 12"
+    seguridad = [r for r in requisitos if r["tipo"] == "seguridad"]
+    assert len(seguridad) >= 2, f"solo {len(seguridad)} requisitos de seguridad; deben ser al menos 2"
+
+
+def test_cerradura_cita_home_assistant_o_etsi():
+    for requisito in json.loads(CERRADURA.read_text(encoding="utf-8")):
+        fuente = requisito["fuente"]
+        if requisito["tipo"] == "funcional":
+            assert "https://www.home-assistant.io/integrations/lock.mqtt/" in fuente, requisito["id"]
+        else:
+            assert re.search(r"ETSI EN 303 645 V2\.1\.1, cláusula 5\.\d", fuente), requisito["id"]
+
+
+def test_cerradura_sin_errores_inyectados_en_las_entradas():
+    for archivo in (RAIZ / "entradas" / "cerradura").iterdir():
+        texto = archivo.read_text(encoding="utf-8")
+        assert "CERRADURA_ERRORES" not in texto and not re.search(r"\bE0\d\b", texto), archivo.name
