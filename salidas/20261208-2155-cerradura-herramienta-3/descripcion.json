@@ -1,0 +1,507 @@
+{
+  "version": "1.0",
+  "dispositivo": {
+    "id": "cerradura",
+    "nombre": "Cerradura inteligente"
+  },
+  "partes": [
+    {
+      "id": "cerrojo",
+      "nombre": "Cerrojo motorizado",
+      "descripcion": "Bloquea o desbloquea la puerta y publica estados de movimiento y finales."
+    },
+    {
+      "id": "cliente_mqtt",
+      "nombre": "Cliente MQTT",
+      "descripcion": "Recibe órdenes, publica estado y disponibilidad y se autentica ante el bróker."
+    }
+  ],
+  "temas": [
+    {
+      "id": "orden_set",
+      "tema": "cerradura/set",
+      "direccion": "entrada",
+      "retenido": false,
+      "descripcion": "Órdenes JSON de bloqueo o desbloqueo."
+    },
+    {
+      "id": "estado",
+      "tema": "cerradura/state",
+      "direccion": "salida",
+      "retenido": true,
+      "descripcion": "Estado retenido del cerrojo."
+    },
+    {
+      "id": "disponibilidad",
+      "tema": "cerradura/availability",
+      "direccion": "salida",
+      "retenido": true,
+      "descripcion": "Disponibilidad retenida; online al conectar y offline como última voluntad."
+    }
+  ],
+  "mensajes": [
+    {
+      "id": "orden_bloquear",
+      "tema": "cerradura/set",
+      "formato": "json",
+      "ejemplo": "{\"action\":\"LOCK\",\"code\":\"1234\"}",
+      "descripcion": "Orden de bloquear con el código correcto."
+    },
+    {
+      "id": "orden_desbloquear",
+      "tema": "cerradura/set",
+      "formato": "json",
+      "ejemplo": "{\"action\":\"UNLOCK\",\"code\":\"1234\"}",
+      "descripcion": "Orden de desbloquear con el código correcto."
+    },
+    {
+      "id": "estado_movimiento_bloqueo",
+      "tema": "cerradura/state",
+      "formato": "texto",
+      "ejemplo": "LOCKING",
+      "descripcion": "Estado intermedio durante el bloqueo."
+    },
+    {
+      "id": "estado_bloqueado",
+      "tema": "cerradura/state",
+      "formato": "texto",
+      "ejemplo": "LOCKED",
+      "descripcion": "Estado final bloqueado."
+    },
+    {
+      "id": "estado_movimiento_desbloqueo",
+      "tema": "cerradura/state",
+      "formato": "texto",
+      "ejemplo": "UNLOCKING",
+      "descripcion": "Estado intermedio durante el desbloqueo."
+    },
+    {
+      "id": "estado_desbloqueado",
+      "tema": "cerradura/state",
+      "formato": "texto",
+      "ejemplo": "UNLOCKED",
+      "descripcion": "Estado final desbloqueado."
+    },
+    {
+      "id": "dispositivo_online",
+      "tema": "cerradura/availability",
+      "formato": "texto",
+      "ejemplo": "online",
+      "descripcion": "Disponibilidad publicada al conectar."
+    },
+    {
+      "id": "dispositivo_offline",
+      "tema": "cerradura/availability",
+      "formato": "texto",
+      "ejemplo": "offline",
+      "descripcion": "Última voluntad ante desconexión abrupta."
+    }
+  ],
+  "estados": [
+    {
+      "id": "bloqueado",
+      "nombre": "Bloqueado",
+      "descripcion": "El cerrojo está bloqueado."
+    },
+    {
+      "id": "desbloqueado",
+      "nombre": "Desbloqueado",
+      "descripcion": "El cerrojo está desbloqueado."
+    },
+    {
+      "id": "conectado",
+      "nombre": "Conectado",
+      "descripcion": "El cliente MQTT está conectado al bróker."
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "texto": "Al recibir en cerradura/set la acción LOCK con el código correcto, la cerradura debe publicar LOCKED en cerradura/state en menos de 3 segundos.",
+      "parte": "cerrojo"
+    },
+    {
+      "id": "REQ-002",
+      "texto": "Al recibir en cerradura/set la acción UNLOCK con el código correcto, la cerradura debe publicar UNLOCKED en cerradura/state en menos de 3 segundos.",
+      "parte": "cerrojo"
+    },
+    {
+      "id": "REQ-003",
+      "texto": "Mientras el cerrojo se mueve, la cerradura debe publicar en cerradura/state el estado intermedio LOCKING o UNLOCKING antes del estado final.",
+      "parte": "cerrojo"
+    },
+    {
+      "id": "REQ-004",
+      "texto": "La cerradura debe publicar su estado en cerradura/state como mensaje retenido, para que un cliente que se suscribe después reciba el último estado.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-005",
+      "texto": "Al conectarse al bróker, la cerradura debe publicar online, retenido, en cerradura/availability.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-006",
+      "texto": "Si la cerradura pierde la conexión con el bróker sin desconectarse de forma ordenada, en cerradura/availability debe publicarse offline.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-007",
+      "texto": "La cerradura debe ignorar las órdenes de cerradura/set con una acción distinta de LOCK y UNLOCK, sin cambiar de estado ni publicar nada.",
+      "parte": "cerrojo"
+    },
+    {
+      "id": "REQ-008",
+      "texto": "La cerradura debe ignorar las órdenes de cerradura/set sin código o con un código incorrecto, sin cambiar de estado ni publicar nada.",
+      "parte": "cerrojo"
+    },
+    {
+      "id": "REQ-009",
+      "texto": "El bróker de la cerradura debe rechazar las conexiones de clientes que no se autentiquen.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-010",
+      "texto": "Ningún cliente distinto de la propia cerradura debe poder publicar en cerradura/state ni en cerradura/availability.",
+      "parte": "cliente_mqtt"
+    },
+    {
+      "id": "REQ-011",
+      "texto": "La cerradura debe hacer impracticables los ataques de fuerza bruta contra su código.",
+      "parte": "cerrojo",
+      "sin_prueba": {
+        "motivo": "Los pasos disponibles no permiten generar intentos repetidos ni verificar limitación de tasa, bloqueo o resistencia al ataque de fuerza bruta."
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "id": "VER-001",
+      "verifica": "REQ-001",
+      "descripcion": "Establecer el estado desbloqueado y comprobar la respuesta a una orden LOCK.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "desbloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"UNLOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "UNLOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "LOCKED",
+          "plazo_ms": 2999
+        }
+      ]
+    },
+    {
+      "id": "VER-002",
+      "verifica": "REQ-002",
+      "descripcion": "Establecer el estado bloqueado y comprobar la respuesta a una orden UNLOCK.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"UNLOCK\",\"code\":\"1234\"}"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "UNLOCKED",
+          "plazo_ms": 2999
+        }
+      ]
+    },
+    {
+      "id": "VER-003",
+      "verifica": "REQ-003",
+      "descripcion": "Comprobar que ambos estados intermedios preceden a sus estados finales.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"UNLOCK\",\"code\":\"1234\"}"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "UNLOCKING",
+          "plazo_ms": 1000
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "UNLOCKED",
+          "plazo_ms": 3000
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "LOCKING",
+          "plazo_ms": 1000
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "LOCKED",
+          "plazo_ms": 3000
+        }
+      ]
+    },
+    {
+      "id": "VER-004",
+      "verifica": "REQ-004",
+      "descripcion": "Tras una actualización de estado, comprobar que una suscripción posterior recibe el último estado retenido.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/state",
+          "mensaje": "LOCKED",
+          "plazo_ms": 3000
+        }
+      ]
+    },
+    {
+      "id": "VER-005",
+      "verifica": "REQ-005",
+      "descripcion": "Comprobar la disponibilidad tras la conexión del cliente MQTT.",
+      "pasos": [
+        {
+          "tipo": "esperar_mensaje",
+          "tema": "cerradura/availability",
+          "mensaje": "online",
+          "plazo_ms": 10000
+        }
+      ]
+    },
+    {
+      "id": "VER-006",
+      "verifica": "REQ-006",
+      "descripcion": "Provocar una pérdida abrupta de conexión y comprobar la última voluntad.",
+      "pasos": [
+        {
+          "tipo": "last_will",
+          "tema": "cerradura/availability",
+          "mensaje": "offline",
+          "plazo_ms": 10000
+        }
+      ]
+    },
+    {
+      "id": "VER-007",
+      "verifica": "REQ-007",
+      "descripcion": "La acción no admitida no debe producir publicaciones de estado ni disponibilidad.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"JAM\",\"code\":\"1234\"}"
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/state",
+          "durante_ms": 2000
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/availability",
+          "durante_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "VER-008",
+      "verifica": "REQ-008",
+      "descripcion": "Una orden sin código no debe producir publicaciones.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"UNLOCK\"}"
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/state",
+          "durante_ms": 2000
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/availability",
+          "durante_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "VER-008a",
+      "verifica": "REQ-008",
+      "descripcion": "Una orden con código incorrecto no debe producir publicaciones.",
+      "pasos": [
+        {
+          "tipo": "estado_previo",
+          "estado": "bloqueado",
+          "pasos": [
+            {
+              "tipo": "publicar",
+              "tema": "cerradura/set",
+              "mensaje": "{\"action\":\"LOCK\",\"code\":\"1234\"}"
+            },
+            {
+              "tipo": "esperar_mensaje",
+              "tema": "cerradura/state",
+              "mensaje": "LOCKED",
+              "plazo_ms": 3000
+            }
+          ]
+        },
+        {
+          "tipo": "publicar",
+          "tema": "cerradura/set",
+          "mensaje": "{\"action\":\"UNLOCK\",\"code\":\"9999\"}"
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/state",
+          "durante_ms": 2000
+        },
+        {
+          "tipo": "no_llega_mensaje",
+          "tema": "cerradura/availability",
+          "durante_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "VER-009",
+      "verifica": "REQ-009",
+      "descripcion": "Intentar conexión al bróker sin credenciales.",
+      "pasos": [
+        {
+          "tipo": "conectar_sin_credenciales"
+        }
+      ]
+    },
+    {
+      "id": "VER-010",
+      "verifica": "REQ-010",
+      "descripcion": "Comprobar que las ACL deniegan publicaciones de prueba en ambos temas protegidos.",
+      "pasos": [
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "cerradura/state",
+          "mensaje": "LOCKED"
+        },
+        {
+          "tipo": "publicar_no_permitido",
+          "tema": "cerradura/availability",
+          "mensaje": "online"
+        }
+      ]
+    }
+  ]
+}

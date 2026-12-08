@@ -1,0 +1,22 @@
+{
+  "corrida": "20261208-2155-cerradura-herramienta-2",
+  "rama": "herramienta",
+  "dispositivo": "cerradura",
+  "fecha": "2026-12-08T21:55:06+01:00",
+  "llm": {
+    "modelo": "gpt-6-luna",
+    "version": "gpt-6-luna"
+  },
+  "sdk": {
+    "nombre": "microsoft-copilot-sdk",
+    "version": "2.0.7"
+  },
+  "entradas": {
+    "requisitos": "entradas/cerradura/requisitos.json",
+    "contexto": "entradas/cerradura/contexto.md"
+  },
+  "intentos": 1,
+  "valida": true,
+  "max_intentos": 3,
+  "validador": "completo"
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "intento": 1,
+    "errores": [
+      {
+        "ruta": "/verificaciones/0/pasos/3/comprobaciones/0",
+        "codigo": "schema",
+        "mensaje": "No cumple el schema (minProperties): {'igual': 'LOCKED'} does not have enough properties"
+      },
+      {
+        "ruta": "/verificaciones/1/pasos/3/comprobaciones/0",
+        "codigo": "schema",
+        "mensaje": "No cumple el schema (minProperties): {'igual': 'UNLOCKED'} does not have enough properties"
+      },
+      {
+        "ruta": "/verificaciones/2/pasos/3/comprobaciones/0",
+        "codigo": "schema",
+        "mensaje": "No cumple el schema (minProperties): {'igual': 'LOCKING'} does not have enough properties"
+      },
+      {
+        "ruta": "/verificaciones/2/pasos/5/comprobaciones/0",
+        "codigo": "schema",
+        "mensaje": "No cumple el schema (minProperties): {'igual': 'LOCKED'} does not have enough properties"
+      }
+    ]
+  },
+  {
+    "intento": 2,
+    "errores": [
+      {
+        "ruta": "/verificaciones/6/pasos/0/pasos/1",
+        "codigo": "schema",
+        "mensaje": "El elemento no encaja en ninguna de las formas permitidas (revisa el campo 'tipo' y los campos obligatorios de ese tipo): {'tipo': 'no_llega_mensaje', 'tema': 'cerradura/state', 'durante_ms': 2000} is not valid under any of the given schemas"
+      },
+      {
+        "ruta": "/verificaciones/6/pasos/0/pasos/2",
+        "codigo": "schema",
+        "mensaje": "El elemento no encaja en ninguna de las formas permitidas (revisa el campo 'tipo' y los campos obligatorios de ese tipo): {'tipo': 'no_llega_mensaje', 'tema': 'cerradura/availability', 'durante_ms': 2000} is not valid under any of the given schemas"
+      }
+    ]
+  },
+  {
+    "intento": 3,
+    "errores": []
+  }
+]

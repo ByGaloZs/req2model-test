@@ -1,0 +1,24 @@
+{
+  "corrida": "20261208-2158-cerradura-referencia-1",
+  "rama": "referencia",
+  "dispositivo": "cerradura",
+  "fecha": "2026-12-08T21:58:10+01:00",
+  "llm": {
+    "modelo": "gpt-6-luna",
+    "version": "gpt-6-luna"
+  },
+  "sdk": {
+    "nombre": "microsoft-copilot-sdk",
+    "version": "2.0.7"
+  },
+  "entradas": {
+    "requisitos": "entradas/cerradura/requisitos.json",
+    "contexto": "entradas/cerradura/contexto.md"
+  },
+  "intentos": 1,
+  "valida": null,
+  "extraccion": {
+    "modelo": true,
+    "pruebas": true
+  }
+}
