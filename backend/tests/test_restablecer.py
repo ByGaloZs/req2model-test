@@ -2,12 +2,16 @@
 
 Las pruebas apuntan a un puerto donde no hay bróker: si la ejecución intenta restablecer el
 simulador, no lo consigue y cada prueba cuenta como ``error``. Así se comprueba cuándo se
-activa y que un fallo al restablecer no se confunde con una prueba que falla. El
+activa y que un fallo al restablecer no se confunde con una prueba que falla. Al final, con un
+cliente y un simulador falsos, se comprueba cómo se confirma el restablecimiento. El
 restablecimiento real contra el bróker lo comprueban las pruebas del simulador y la
 ejecución de las corridas guardadas.
 """
 
+import queue
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from datos_ejemplo import HERRAMIENTA, copiar_datos
@@ -15,6 +19,8 @@ from datos_ejemplo import HERRAMIENTA, copiar_datos
 from req2model.ejecucion.__main__ import main
 from req2model.ejecucion.corridas import carpeta_de
 from req2model.ejecucion.ejecutar import VARIABLE_RESTABLECER, ejecutar
+from req2model.ejecucion import restablecer
+from req2model.ejecucion.restablecer import Restablecedor
 
 SIN_BROKER = {"MQTT_HOST": "127.0.0.1", "MQTT_PUERTO": "9"}
 DESACTIVADO = ["pasa", "pasa", "falla"]
@@ -60,3 +66,81 @@ def test_el_parametro_manda_sobre_la_variable(raiz, monkeypatch):
 def test_la_orden_con_restablecer(raiz, capsys):
     assert main([HERRAMIENTA, "--raiz", str(raiz), "--restablecer"]) == 0
     assert "3 error" in capsys.readouterr().out
+
+
+# --- Confirmación del restablecimiento, sin red -----------------------------------------
+
+
+class SimuladorFalso:
+    """Lo mínimo del enchufe para restablecer: relé, ``TelePeriod`` y, si se pide, E06."""
+
+    def __init__(self, errores=(), responde=True):
+        self.errores, self.responde = set(errores), responde
+        self.encendido, self.teleperiod = True, 30
+        self.recibidos: list[tuple[str, str]] = []
+
+    def recibir(self, tema: str, carga: str) -> list[tuple[str, str]]:
+        self.recibidos.append((tema, carga))
+        if not self.responde:
+            return []
+        if tema == "sim/enchufe/control" and carga == "restablecer":
+            self.encendido, self.teleperiod = False, 10
+        elif tema == "cmnd/enchufe/POWER" and carga == "":
+            if "E06" in self.errores:
+                self.encendido = not self.encendido
+            estado = "ON" if self.encendido else "OFF"
+            return [("stat/enchufe/RESULT", f'{{"POWER":"{estado}"}}'), ("stat/enchufe/POWER", estado)]
+        elif tema == "cmnd/enchufe/TelePeriod" and carga == "":
+            return [("stat/enchufe/RESULT", f'{{"TelePeriod":{self.teleperiod}}}')]
+        return []
+
+
+class ClienteFalso:
+    """Sustituye al cliente paho: entrega al ``Restablecedor`` lo que respondería el simulador."""
+
+    def __init__(self, simulador: SimuladorFalso):
+        self.simulador, self.restablecedor = simulador, None
+
+    def publish(self, tema, carga, qos=0):
+        for tema_respuesta, respuesta in self.simulador.recibir(tema, carga):
+            mensaje = SimpleNamespace(topic=tema_respuesta, payload=respuesta.encode())
+            self.restablecedor._al_recibir(None, None, mensaje)
+        return SimpleNamespace(wait_for_publish=lambda _plazo: None)
+
+
+def restablecedor_con(simulador: SimuladorFalso) -> Restablecedor:
+    """Un ``Restablecedor`` sin bróker, con el simulador ya ``Online``."""
+    restablecedor = Restablecedor.__new__(Restablecedor)
+    restablecedor.lwt = "Online"
+    restablecedor._cambio_lwt = threading.Condition()
+    restablecedor._resultado = queue.Queue()
+    restablecedor.cliente = ClienteFalso(simulador)
+    restablecedor.cliente.restablecedor = restablecedor
+    return restablecedor
+
+
+@pytest.mark.parametrize("errores", [(), ("E06",)], ids=["correcto", "E06"])
+def test_restablece_sin_consultar_power(errores):
+    """Con E06 la consulta de POWER conmuta el relé: la confirmación no puede depender de ella."""
+    simulador = SimuladorFalso(errores)
+    restablecedor_con(simulador).restablecer()
+    assert simulador.encendido is False and simulador.teleperiod == 10
+    assert ("cmnd/enchufe/POWER", "") not in simulador.recibidos
+    assert simulador.recibidos == [("sim/enchufe/control", "restablecer"), ("cmnd/enchufe/TelePeriod", "")]
+
+
+def test_sin_confirmacion_no_se_restablece(monkeypatch):
+    monkeypatch.setattr(restablecer, "PLAZO_RESPUESTA_S", 0.05)
+    simulador = SimuladorFalso(responde=False)
+    with pytest.raises(restablecer.SimuladorNoRestablecido):
+        restablecedor_con(simulador).restablecer()
+    assert len(simulador.recibidos) == 2 * restablecer.INTENTOS
+
+
+@pytest.mark.parametrize(
+    ("carga", "esperado"),
+    [('{"TelePeriod":10}', True), ('{"TelePeriod": 10}', True), ('{"TelePeriod":30}', False),
+     ('{"POWER":"OFF"}', False), ("OFF", False), ("", False)],
+)
+def test_es_arranque(carga, esperado):
+    assert restablecer.es_arranque(carga) is esperado

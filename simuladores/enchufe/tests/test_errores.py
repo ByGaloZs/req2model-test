@@ -236,3 +236,16 @@ def test_e10_sin_ultima_voluntad(arrancar_simulador, pruebas):
     pruebas.publicar("sim/enchufe/control", "desconectar")
     assert pruebas.esperar(LWT, "Offline", plazo=1.5) is None, "con E10 el bróker no debe publicar Offline"
     assert pruebas.esperar(LWT, "Online", plazo=5), "tras reconectarse vuelve a publicar Online"
+
+
+@pytest.mark.broker
+@pytest.mark.parametrize("error", [f"E{n:02d}" for n in range(1, 11)])
+def test_restablecer_se_confirma_igual_con_cada_error(arrancar_simulador, pruebas, error):
+    """La ejecución confirma ``restablecer`` con la consulta de TelePeriod: ningún error la cambia."""
+    arrancar_simulador(error)
+    pruebas.suscribir(RESULT)
+    pruebas.publicar("cmnd/enchufe/TelePeriod", "30")
+    assert pruebas.esperar(RESULT, '{"TelePeriod":30}', plazo=1)
+    pruebas.publicar("sim/enchufe/control", "restablecer")
+    pruebas.publicar("cmnd/enchufe/TelePeriod", "")
+    assert pruebas.esperar(RESULT, '{"TelePeriod":10}', plazo=1), f"con {error} no se confirma restablecer"
