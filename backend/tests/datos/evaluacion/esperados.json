@@ -1,0 +1,27 @@
+{
+  "herramienta": {
+    "deteccion_errores": {"media": 87.5, "desviacion_tipica": 17.68},
+    "requisitos_verificados": {"media": 80.0, "desviacion_tipica": 0.0, "gustavo": 80.0, "javier": 80.0, "acuerdo": 100.0},
+    "cobertura_estructural": {"media": 90.0, "desviacion_tipica": 14.14},
+    "cumplimiento_correcto": {"media": 90.0, "desviacion_tipica": 14.14},
+    "validez_primera": 50.0,
+    "validez_tras_correcciones": 100.0,
+    "validez_modelo_sysml": {"media": 100.0, "desviacion_tipica": 0.0},
+    "expresabilidad": {"media": 90.0, "desviacion_tipica": 14.14}
+  },
+  "referencia": {
+    "deteccion_errores": {"media": 37.5, "desviacion_tipica": 17.68},
+    "requisitos_verificados": {"media": 50.0, "desviacion_tipica": 0.0, "gustavo": 60.0, "javier": 40.0, "acuerdo": 80.0},
+    "cobertura_estructural": {"media": 70.0, "desviacion_tipica": 14.14},
+    "cumplimiento_correcto": {"media": 60.0, "desviacion_tipica": 0.0},
+    "validez_primera": "no aplica",
+    "validez_tras_correcciones": "no aplica",
+    "validez_modelo_sysml": {"media": 50.0, "desviacion_tipica": 70.71},
+    "expresabilidad": "no aplica"
+  },
+  "diferencias": {
+    "deteccion_errores": 50.0,
+    "requisitos_verificados": 30.0
+  },
+  "veredicto": "hipótesis aceptada"
+}

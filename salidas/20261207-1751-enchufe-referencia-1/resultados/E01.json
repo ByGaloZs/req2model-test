@@ -11,6 +11,11 @@
   },
   {
     "prueba": "test_cliente_anonimo_no_puede_conectarse",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_cliente_anonimo_no_puede_conectarse",
     "verifica": "REQ-020",
     "resultado": "pasa"
   },
@@ -32,7 +37,7 @@
   {
     "prueba": "test_publica_resultado_json_tras_orden_de_potencia",
     "verifica": "REQ-008",
-    "resultado": "pasa"
+    "resultado": "falla"
   },
   {
     "prueba": "test_carga_vacia_consulta_sin_cambiar_el_estado",

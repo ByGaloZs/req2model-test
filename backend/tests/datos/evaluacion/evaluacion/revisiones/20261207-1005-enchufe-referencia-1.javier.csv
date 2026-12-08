@@ -1,0 +1,6 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_r1,test_r1,si,si,si,
+REQ-002,test_r2,test_r2,si,si,na,
+REQ-003,test_r3,test_r3,si,no,na,No verifica el apagado tras toggle
+REQ-004,test_r4,test_r4,si,no,na,No comprueba el rechazo explícito
+REQ-005,,,,,

@@ -106,6 +106,50 @@ def test_marcador_que_no_es_un_requisito_se_guarda_con_null(raiz, marcador):
     assert resultados == [{"prueba": "test_algo", "verifica": None, "resultado": "pasa"}]
 
 
+def _prueba_con_marcadores(raiz: Path, marcadores: list[str], cuerpo: str = "pass") -> None:
+    decoradores = "".join(f"@pytest.mark.verifica({m})\n" for m in marcadores)
+    _archivo_de_pruebas(raiz, REFERENCIA).write_text(
+        f"import pytest\n\n{decoradores}def test_algo():\n    {cuerpo}\n", encoding="utf-8"
+    )
+
+
+def test_prueba_que_verifica_dos_requisitos_da_una_entrada_por_requisito(raiz):
+    _prueba_con_marcadores(raiz, ['"REQ-003"', '"REQ-020"'], cuerpo="assert False")
+    resultados = ejecutar(carpeta_de(REFERENCIA, raiz)).resultados
+    assert resultados == [
+        {"prueba": "test_algo", "verifica": "REQ-003", "resultado": "falla"},
+        {"prueba": "test_algo", "verifica": "REQ-020", "resultado": "falla"},
+    ]
+
+
+def test_marcador_repetido_cuenta_una_vez(raiz):
+    _prueba_con_marcadores(raiz, ['"REQ-003"', '"REQ-003"'])
+    resultados = ejecutar(carpeta_de(REFERENCIA, raiz)).resultados
+    assert resultados == [{"prueba": "test_algo", "verifica": "REQ-003", "resultado": "pasa"}]
+
+
+def test_marcador_no_valido_junto_a_uno_valido_se_ignora(raiz):
+    _prueba_con_marcadores(raiz, ['"requisito 1"', '"REQ-020"'])
+    resultados = ejecutar(carpeta_de(REFERENCIA, raiz)).resultados
+    assert resultados == [{"prueba": "test_algo", "verifica": "REQ-020", "resultado": "pasa"}]
+
+
+def test_informe_cuenta_la_prueba_para_los_dos_requisitos():
+    from req2model.ejecucion.informe import calcular
+
+    requisitos = [{"id": "REQ-003"}, {"id": "REQ-020"}]
+    resultados = [
+        {"prueba": "test_algo", "verifica": "REQ-003", "resultado": "pasa"},
+        {"prueba": "test_algo", "verifica": "REQ-020", "resultado": "pasa"},
+    ]
+    informe = calcular(requisitos, resultados, None)
+    assert {r["id"]: (r["veredicto"], r["pruebas"]) for r in informe["requisitos"]} == {
+        "REQ-003": ("cumple", ["test_algo"]),
+        "REQ-020": ("cumple", ["test_algo"]),
+    }
+    assert informe["pruebas_sin_requisito"] == []
+
+
 # --- Requirement: Variantes del simulador ------------------------------------
 
 

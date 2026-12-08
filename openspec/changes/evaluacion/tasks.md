@@ -2,10 +2,10 @@
 
 ## 1. Cálculo de métricas (B, Gustavo Lucca; desde que esté archivado `validador-y-transformacion`)
 
-- [ ] 1.1 Crear el **doble** de datos: corridas sintéticas en `backend/tests/datos/evaluacion/` (dos por rama, con `resultados/` de varias variantes y revisiones CSV) con los valores esperados calculados a mano; verificar con una prueba de estructura.
-- [ ] 1.2 Implementar la detección de errores, la cobertura, la validez y la expresabilidad; verificar con pytest contra los valores calculados a mano, incluido el caso de la prueba que ya fallaba.
-- [ ] 1.3 Implementar la métrica de los revisores y su acuerdo, con la plantilla `evaluacion/revisiones/plantilla.csv`; verificar con pytest el caso de desacuerdo.
-- [ ] 1.4 Implementar la media, la desviación típica, la decisión de la hipótesis y la generación de `evaluacion/resultados.json` y `docs/resultados.md` (en `nav` de `mkdocs.yml`); verificar con pytest los dos casos de decisión, la reproducibilidad y `mkdocs build --strict`.
+- [x] 1.1 Crear el **doble** de datos: corridas sintéticas en `backend/tests/datos/evaluacion/` (dos por rama, con `resultados/` de varias variantes y revisiones CSV) con los valores esperados calculados a mano; verificar con una prueba de estructura.
+- [x] 1.2 Implementar la detección de errores, la cobertura, la validez y la expresabilidad; verificar con pytest contra los valores calculados a mano, incluido el caso de la prueba que ya fallaba.
+- [x] 1.3 Implementar la métrica de los revisores y su acuerdo, con la plantilla `evaluacion/revisiones/plantilla.csv`; verificar con pytest el caso de desacuerdo.
+- [x] 1.4 Implementar la media, la desviación típica, la decisión de la hipótesis y la generación de `evaluacion/resultados.json` y `docs/resultados.md` (en `nav` de `mkdocs.yml`); verificar con pytest los dos casos de decisión, la reproducibilidad y `mkdocs build --strict`.
 
 ## 2. Ejecución de la evaluación (D, Matteo Davidhi)
 

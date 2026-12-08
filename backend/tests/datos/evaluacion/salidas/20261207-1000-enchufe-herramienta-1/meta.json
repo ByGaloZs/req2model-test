@@ -1,0 +1,21 @@
+{
+  "corrida": "20261207-1000-enchufe-herramienta-1",
+  "rama": "herramienta",
+  "dispositivo": "enchufe",
+  "fecha": "2026-12-07T10:00:00+01:00",
+  "llm": {
+    "modelo": "m",
+    "version": "m"
+  },
+  "sdk": {
+    "nombre": "microsoft-copilot-sdk",
+    "version": "2.0.7"
+  },
+  "entradas": {
+    "requisitos": "entradas/enchufe/requisitos.json",
+    "contexto": "entradas/enchufe/contexto.md"
+  },
+  "intentos": 1,
+  "valida": true,
+  "validador": "completo"
+}

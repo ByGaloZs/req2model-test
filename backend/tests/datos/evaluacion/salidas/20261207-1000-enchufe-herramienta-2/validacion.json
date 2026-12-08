@@ -1,0 +1,16 @@
+[
+  {
+    "intento": 1,
+    "errores": [
+      {
+        "ruta": "/temas",
+        "codigo": "tema_no_declarado",
+        "mensaje": "x"
+      }
+    ]
+  },
+  {
+    "intento": 2,
+    "errores": []
+  }
+]
