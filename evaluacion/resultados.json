@@ -1,0 +1,412 @@
+{
+  "dispositivo": "enchufe",
+  "modelos_llm": [
+    "gpt-6-luna"
+  ],
+  "total_requisitos": 21,
+  "errores": [
+    {
+      "id": "E01",
+      "requisito": "REQ-001 (confirmar `POWER` en menos de 1 s)",
+      "comportamiento": "Tras una orden de potencia válida (`ON`, `OFF`, `TOGGLE`, `1`, `0`, `2`), `stat/enchufe/RESULT` y `stat/enchufe/POWER` llegan 2 segundos tarde. La consulta vacía y las órdenes desconocidas no cambian."
+    },
+    {
+      "id": "E02",
+      "requisito": "REQ-005 (apagar con `OFF`)",
+      "comportamiento": "La orden `OFF` no cambia el relé: confirma el estado que tenía (`ON` si estaba encendido). La carga `0` sigue apagando."
+    },
+    {
+      "id": "E03",
+      "requisito": "REQ-006 (`TOGGLE` conmuta)",
+      "comportamiento": "`TOGGLE` y `2` siempre encienden: desde `OFF` funcionan bien, pero desde `ON` confirman `ON` en lugar de apagar."
+    },
+    {
+      "id": "E04",
+      "requisito": "REQ-007 (`1` y `0` equivalen a `ON` y `OFF`)",
+      "comportamiento": "Las cargas `1` y `0` se tratan como órdenes desconocidas: no cambian el estado ni publican nada. `ON`, `OFF`, `TOGGLE` y `2` no cambian."
+    },
+    {
+      "id": "E05",
+      "requisito": "REQ-008 (`RESULT` con el campo `POWER`)",
+      "comportamiento": "Tras las órdenes de potencia y la consulta no se publica `stat/enchufe/RESULT`; `stat/enchufe/POWER` sí. La confirmación de `TelePeriod` en `RESULT` no cambia."
+    },
+    {
+      "id": "E06",
+      "requisito": "REQ-009 (la consulta vacía no cambia el estado)",
+      "comportamiento": "La carga vacía en `cmnd/enchufe/POWER` conmuta el relé, como `TOGGLE`, y confirma el estado nuevo."
+    },
+    {
+      "id": "E07",
+      "requisito": "REQ-014 (`stat/enchufe/POWER` no retenido)",
+      "comportamiento": "`stat/enchufe/POWER` se publica retenido; `RESULT` no. Al arrancar sin `E07`, el simulador borra ese mensaje retenido antes de darse por sano, para no contaminar la variante siguiente."
+    },
+    {
+      "id": "E08",
+      "requisito": "REQ-010 (adoptar el `TelePeriod` recibido)",
+      "comportamiento": "Un `TelePeriod` válido se confirma en `RESULT` (y en las consultas), pero `tele/enchufe/STATE` sigue publicándose con el periodo anterior."
+    },
+    {
+      "id": "E09",
+      "requisito": "REQ-002 (`STATE` con el campo `POWER`)",
+      "comportamiento": "`tele/enchufe/STATE` se publica con su periodo, `Time`, `Uptime` y `UptimeSec`, pero sin el campo `POWER`."
+    },
+    {
+      "id": "E10",
+      "requisito": "REQ-013 (`Offline` al perder la conexión)",
+      "comportamiento": "El simulador se conecta sin última voluntad: si pierde la conexión (por ejemplo, con `desconectar` en `sim/enchufe/control`), el bróker no publica `Offline`. Sigue publicando `Online` al conectarse y `Offline` al parar de forma ordenada."
+    }
+  ],
+  "ramas": {
+    "herramienta": {
+      "num_corridas": 5,
+      "deteccion_errores": {
+        "media": 80.0,
+        "desviacion_tipica": 12.25,
+        "valores": [
+          90.0,
+          80.0,
+          90.0,
+          80.0,
+          60.0
+        ]
+      },
+      "requisitos_verificados": {
+        "disponible": false,
+        "valor": "no evaluada"
+      },
+      "cobertura_estructural": {
+        "media": 60.0,
+        "desviacion_tipica": 2.61,
+        "valores": [
+          61.9,
+          57.14,
+          57.14,
+          61.9,
+          61.9
+        ]
+      },
+      "cumplimiento_correcto": {
+        "media": 60.0,
+        "desviacion_tipica": 2.61,
+        "valores": [
+          61.9,
+          57.14,
+          57.14,
+          61.9,
+          61.9
+        ]
+      },
+      "validez_modelo_sysml": {
+        "media": 100.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "validez_primera": {
+        "media": 100.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "validez_tras_correcciones": {
+        "media": 100.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "expresabilidad": {
+        "media": 60.0,
+        "desviacion_tipica": 2.61,
+        "valores": [
+          61.9,
+          57.14,
+          57.14,
+          61.9,
+          61.9
+        ]
+      },
+      "deteccion_por_error": {
+        "E01": 5,
+        "E02": 4,
+        "E03": 4,
+        "E04": 5,
+        "E05": 5,
+        "E06": 5,
+        "E07": 0,
+        "E08": 2,
+        "E09": 5,
+        "E10": 5
+      },
+      "corridas": [
+        {
+          "corrida": "20261207-1718-enchufe-herramienta-1",
+          "deteccion_errores": 90.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E08",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 61.9,
+          "cumplimiento_correcto": 61.9,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 61.9
+        },
+        {
+          "corrida": "20261207-1748-enchufe-herramienta-1",
+          "deteccion_errores": 80.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 57.14,
+          "cumplimiento_correcto": 57.14,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 57.14
+        },
+        {
+          "corrida": "20261207-1748-enchufe-herramienta-2",
+          "deteccion_errores": 90.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E08",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 57.14,
+          "cumplimiento_correcto": 57.14,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 57.14
+        },
+        {
+          "corrida": "20261207-1748-enchufe-herramienta-3",
+          "deteccion_errores": 80.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 61.9,
+          "cumplimiento_correcto": 61.9,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 61.9
+        },
+        {
+          "corrida": "20261207-1748-enchufe-herramienta-4",
+          "deteccion_errores": 60.0,
+          "errores_detectados": [
+            "E01",
+            "E04",
+            "E05",
+            "E06",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 61.9,
+          "cumplimiento_correcto": 61.9,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 61.9
+        }
+      ]
+    },
+    "referencia": {
+      "num_corridas": 5,
+      "deteccion_errores": {
+        "media": 46.0,
+        "desviacion_tipica": 26.08,
+        "valores": [
+          60.0,
+          60.0,
+          60.0,
+          0.0,
+          50.0
+        ]
+      },
+      "requisitos_verificados": {
+        "disponible": false,
+        "valor": "no evaluada"
+      },
+      "cobertura_estructural": {
+        "media": 69.52,
+        "desviacion_tipica": 2.61,
+        "valores": [
+          71.43,
+          66.67,
+          66.67,
+          71.43,
+          71.43
+        ]
+      },
+      "cumplimiento_correcto": {
+        "media": 54.29,
+        "desviacion_tipica": 25.11,
+        "valores": [
+          66.67,
+          66.67,
+          66.67,
+          9.52,
+          61.9
+        ]
+      },
+      "validez_modelo_sysml": {
+        "media": 20.0,
+        "desviacion_tipica": 44.72,
+        "valores": [
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "validez_primera": "no aplica",
+      "validez_tras_correcciones": "no aplica",
+      "expresabilidad": "no aplica",
+      "deteccion_por_error": {
+        "E01": 4,
+        "E02": 1,
+        "E03": 0,
+        "E04": 4,
+        "E05": 4,
+        "E06": 3,
+        "E07": 2,
+        "E08": 0,
+        "E09": 3,
+        "E10": 2
+      },
+      "corridas": [
+        {
+          "corrida": "20261207-1719-enchufe-referencia-1",
+          "deteccion_errores": 60.0,
+          "errores_detectados": [
+            "E01",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E09"
+          ],
+          "cobertura_estructural": 71.43,
+          "cumplimiento_correcto": 66.67,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261207-1751-enchufe-referencia-1",
+          "deteccion_errores": 60.0,
+          "errores_detectados": [
+            "E01",
+            "E04",
+            "E05",
+            "E06",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 66.67,
+          "cumplimiento_correcto": 66.67,
+          "modelo_sysml_valido": true,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261207-1751-enchufe-referencia-2",
+          "deteccion_errores": 60.0,
+          "errores_detectados": [
+            "E01",
+            "E04",
+            "E05",
+            "E07",
+            "E09",
+            "E10"
+          ],
+          "cobertura_estructural": 66.67,
+          "cumplimiento_correcto": 66.67,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261207-1751-enchufe-referencia-3",
+          "deteccion_errores": 0.0,
+          "errores_detectados": [],
+          "cobertura_estructural": 71.43,
+          "cumplimiento_correcto": 9.52,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261207-1751-enchufe-referencia-4",
+          "deteccion_errores": 50.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 71.43,
+          "cumplimiento_correcto": 61.9,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        }
+      ]
+    }
+  },
+  "decision": {
+    "umbral_pp": 15.0,
+    "diferencia_deteccion_pp": 34.0,
+    "diferencia_requisitos_verificados_pp": null,
+    "aceptada": true,
+    "veredicto": "hipótesis aceptada",
+    "criterio": "deteccion_errores (>= 15.0 pp; sin revisiones manuales CSV)"
+  }
+}
