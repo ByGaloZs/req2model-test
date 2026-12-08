@@ -1,8 +1,8 @@
 """Plugin de pytest que apunta el resultado de cada prueba y el requisito que verifica.
 
 Lo carga ``ejecutar`` con ``-p req2model.ejecucion.plugin --resultados <archivo>``.
-Con ``--restablecer-simulador``, además devuelve el simulador a su estado de arranque
-antes de cada prueba (``restablecer.py``); si no lo consigue, la prueba cuenta como error.
+Con ``--restablecer-simulador``, además devuelve el simulador de ``--dispositivo`` (por
+defecto, el enchufe) a su estado de arranque antes de cada prueba (``restablecer.py``); si no lo consigue, la prueba cuenta como error.
 Lee el marcador ``@pytest.mark.verifica("REQ-NNN")`` de cada prueba y, al terminar,
 escribe la lista ``[{prueba, verifica, resultado}]`` de la spec ``salidas-guardadas``.
 """
@@ -24,7 +24,10 @@ def pytest_addoption(parser):
     parser.addoption(
         "--restablecer-simulador",
         action="store_true",
-        help="restablece el simulador (sim/enchufe/control) antes de cada prueba",
+        help="restablece el simulador (sim/<dispositivo>/control) antes de cada prueba",
+    )
+    parser.addoption(
+        "--dispositivo", default="enchufe", help="dispositivo del simulador que se restablece (por defecto, enchufe)"
     )
 
 
@@ -34,7 +37,7 @@ def pytest_configure(config):
     if ruta:
         config.pluginmanager.register(Registro(Path(ruta)), "req2model-registro")
     if config.getoption("--restablecer-simulador"):
-        config.pluginmanager.register(Preparacion(), "req2model-restablecer")
+        config.pluginmanager.register(Preparacion(config.getoption("--dispositivo")), "req2model-restablecer")
 
 
 def requisito_de(item) -> str | None:
@@ -88,7 +91,8 @@ class Registro:
 class Preparacion:
     """Restablece el simulador antes de cada prueba con un único cliente MQTT por sesión."""
 
-    def __init__(self) -> None:
+    def __init__(self, dispositivo: str = "enchufe") -> None:
+        self.dispositivo = dispositivo
         self.restablecedor = None
 
     def pytest_runtest_setup(self, item):
@@ -96,7 +100,7 @@ class Preparacion:
         from .restablecer import Restablecedor
 
         if self.restablecedor is None:
-            self.restablecedor = Restablecedor()
+            self.restablecedor = Restablecedor(self.dispositivo)
         self.restablecedor.restablecer()
 
     def pytest_sessionfinish(self, session):

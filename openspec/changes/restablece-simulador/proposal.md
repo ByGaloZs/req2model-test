@@ -16,6 +16,8 @@ El veredicto de una prueba no puede depender de qué prueba se ejecutó antes: f
 - **Simulador (`simuladores/enchufe/`):** implementa `restablecer`.
 - **Ejecución (`backend/src/req2model/ejecucion/`):** antes de cada prueba espera a que el simulador esté conectado (`Online` en `tele/enchufe/LWT`), publica `restablecer` y confirma con una consulta vacía de `TelePeriod` que lo ha procesado (no con la de `POWER`, porque el error inyectado E06 convierte esa consulta en `TOGGLE`). Lo hace el plugin de pytest de la ejecución, así que vale igual para las pruebas de la herramienta y para las de la referencia. Se activa con `REQ2MODEL_RESTABLECER=1`, que pone el comando único en `docker-compose.yml`, o con `--restablecer` en `python -m req2model.ejecucion`; sin ellos la ejecución no cambia, y las pruebas unitarias de la ejecución siguen sin necesitar bróker.
 
+- **Cerradura (ampliación del 8-12):** la ejecución restablece el simulador del dispositivo de la corrida, según su `meta.json`. El simulador de la cerradura ya atiende `restablecer` en `sim/cerradura/control`: vuelve a bloqueada y publica `LOCKED` en `cerradura/state`, y ningún error inyectado lo cambia. Como la cerradura no tiene consultas, la ejecución publica `restablecer` dos veces y espera dos `LOCKED`: un estado final de una orden anterior puede llegar justo antes del primero, pero el segundo solo llega si el primero ya se procesó. Sin esto, la ejecución de la cerradura (cambio `cerradura-evaluacion`) restablecería el enchufe y no la cerradura, y el veredicto dependería del orden de las pruebas.
+
 `restablecer` es del banco de pruebas, como `desconectar`: no se añade a `entradas/enchufe/contexto.md` ni lo usan las pruebas generadas, para no cambiar lo que recibe la IA.
 
 ## Capacidades
@@ -32,7 +34,8 @@ Ninguna.
 ## Fuera de alcance
 
 - Cambiar las pruebas generadas, las plantillas o los prompts.
-- La ACL del bróker: el usuario `pruebas` ya escribe en `sim/enchufe/control` y `restablecer` no publica en ningún tema nuevo.
+- La ACL del bróker: el usuario `pruebas` ya escribe en `sim/enchufe/control` y `sim/cerradura/control`, y `restablecer` no publica en ningún tema nuevo.
+- El simulador de la cerradura: su `restablecer` ya existe (`simuladores/cerradura/README.md`, cambio `cerradura-evaluacion`).
 
 ## Dependencias
 

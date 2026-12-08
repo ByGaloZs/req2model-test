@@ -10,6 +10,8 @@
 - [x] 2.2 Volver a ejecutar las corridas del enchufe guardadas; verificar que REQ-011 de `20261207-1718-enchufe-herramienta-1` pasa con el simulador correcto (comprobado en local con las corridas del PR #31: 15 pruebas pasan y REQ-011 sale *cumple*).
 - [x] 2.3 Confirmar el restablecimiento con la consulta de `TelePeriod` en lugar de la de `POWER`, que E06 convierte en `TOGGLE`; verificar con una prueba sin red de `Restablecedor` ante un simulador con E06 y con una prueba del simulador que restablece con cada error inyectado.
 
+- [x] 2.4 Restablecer el simulador del dispositivo de cada corrida (`meta.json`), con el banco de pruebas de la cerradura (`online` en `cerradura/availability`, dos `restablecer` en `sim/cerradura/control` y dos `LOCKED` en `cerradura/state`); verificar con pruebas sin red de `Restablecedor` (cerradura, estado atrasado, sin confirmación, dispositivo desconocido) y contra el bróker con las corridas de la cerradura y cada error E01–E06, sin ningún `error` (comprobado en local en una copia: con el simulador correcto el restablecimiento evita 5 fallos que dependían del orden; las corridas del enchufe dan lo mismo que antes).
+
 ## Seguimiento del flujo
 
 - Archivar después de `informe-web` y `simulador-enchufe`, con `main` actualizado.
