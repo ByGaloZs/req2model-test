@@ -4,7 +4,7 @@ La generación es la única etapa con IA. Lanza el LLM a través del Copilot SDK
 
 Solo hace falta seguir esta página para lanzar corridas nuevas, por ejemplo las de la cerradura o más repeticiones del enchufe. Para levantar el sistema con las corridas que ya están en el repositorio basta con `docker compose up --build`.
 
-El diseño y sus decisiones están en el [`design.md` de `generador-copilot`](https://github.com/ByGaloZs/req2model-test/blob/main/openspec/changes/generador-copilot/design.md).
+El diseño y sus decisiones están en el [`design.md` de `generador-copilot`](https://github.com/ByGaloZs/req2model-test/blob/main/openspec/changes/archive/2026-12-08-generador-copilot/design.md).
 
 ## Qué necesitas
 
