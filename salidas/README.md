@@ -37,6 +37,8 @@ salidas/<corrida>/
 │   └── E01.json …          ejecución contra cada error inyectado
 │                           lista de {prueba, verifica (REQ-NNN o null),
 │                           resultado (pasa, falla o error)}
+│                           (una entrada por requisito si la prueba
+│                           lleva varios marcadores verifica)
 └── informe.json            por requisito: id, veredicto (cumple, falla o sin_prueba),
                             elemento_modelo (o null) y pruebas
 ```

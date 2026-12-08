@@ -11,6 +11,11 @@
   },
   {
     "prueba": "test_cliente_anonimo_no_puede_conectarse",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_cliente_anonimo_no_puede_conectarse",
     "verifica": "REQ-020",
     "resultado": "pasa"
   },
