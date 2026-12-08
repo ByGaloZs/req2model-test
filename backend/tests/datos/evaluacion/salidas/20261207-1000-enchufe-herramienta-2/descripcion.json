@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "dispositivo": {
+    "id": "enchufe",
+    "nombre": "Enchufe"
+  },
+  "partes": [
+    {
+      "id": "rele",
+      "nombre": "Rele"
+    }
+  ],
+  "temas": [
+    {
+      "id": "t",
+      "tema": "cmnd/enchufe/POWER",
+      "direccion": "entrada"
+    }
+  ],
+  "mensajes": [],
+  "estados": [],
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "texto": "Req 1"
+    },
+    {
+      "id": "REQ-002",
+      "texto": "Req 2"
+    },
+    {
+      "id": "REQ-003",
+      "texto": "Req 3"
+    },
+    {
+      "id": "REQ-004",
+      "texto": "Req 4"
+    },
+    {
+      "id": "REQ-005",
+      "texto": "Req 5"
+    }
+  ],
+  "verificaciones": []
+}

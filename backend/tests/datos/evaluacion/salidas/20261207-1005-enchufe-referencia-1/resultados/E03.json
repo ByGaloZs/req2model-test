@@ -1,0 +1,22 @@
+[
+  {
+    "prueba": "test_r1",
+    "verifica": "REQ-001",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_r2",
+    "verifica": "REQ-002",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_r3",
+    "verifica": "REQ-003",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_r4",
+    "verifica": "REQ-004",
+    "resultado": "pasa"
+  }
+]
