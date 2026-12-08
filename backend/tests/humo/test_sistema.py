@@ -23,6 +23,7 @@ BROKER_PUERTO = int(os.environ.get("HUMO_BROKER_PUERTO", "1883"))
 USUARIO = os.environ.get("MQTT_USUARIO", "req2model")
 CONTRASENA = os.environ.get("MQTT_CONTRASENA", "req2model-prueba-local")
 PRUEBAS_CONTRASENA = os.environ.get("MQTT_PRUEBAS_CONTRASENA", "pruebas-prueba-local")
+CERRADURA_CONTRASENA = os.environ.get("MQTT_CERRADURA_CONTRASENA", "cerradura-prueba-local")
 # Carpeta de las corridas guardadas que el Compose monta en el backend y en el servicio flujo.
 SALIDAS = Path(os.environ.get("HUMO_SALIDAS", Path(__file__).resolve().parents[3] / "salidas"))
 PLAZO = 5
@@ -145,6 +146,26 @@ def test_pruebas_no_puede_suplantar_al_enchufe() -> None:
         assert not codigo.is_failure
         codigo_pub = publicar_y_confirmar(cliente, "stat/enchufe/POWER", "ON")
         assert codigo_pub.getName() == "Not authorized", "el usuario pruebas publicó como el enchufe"
+    finally:
+        cerrar(cliente)
+
+
+def test_pruebas_publica_ordenes_a_la_cerradura_y_no_la_suplanta() -> None:
+    """Usuario y permisos de la cerradura en el bróker (cambio cerradura-evaluacion, tarea 1.2)."""
+    cliente, codigo = conectar("pruebas", PRUEBAS_CONTRASENA)
+    try:
+        assert not codigo.is_failure
+        assert not publicar_y_confirmar(cliente, "cerradura/set", "{}").is_failure
+        assert publicar_y_confirmar(cliente, "cerradura/state", "UNLOCKED").getName() == "Not authorized"
+        assert publicar_y_confirmar(cliente, "cerradura/availability", "online").getName() == "Not authorized"
+    finally:
+        cerrar(cliente)
+
+
+def test_el_broker_acepta_al_usuario_cerradura() -> None:
+    cliente, codigo = conectar("cerradura", CERRADURA_CONTRASENA)
+    try:
+        assert not codigo.is_failure, f"el bróker rechazó al usuario cerradura ({codigo})"
     finally:
         cerrar(cliente)
 

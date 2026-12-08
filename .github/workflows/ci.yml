@@ -46,22 +46,26 @@ jobs:
 
   simuladores:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: simuladores/enchufe
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r simuladores/enchufe/requirements-dev.txt -r simuladores/cerradura/requirements-dev.txt
       # Solo el bróker: cada prueba arranca su propio simulador, con o sin errores inyectados.
       - run: docker compose up --build --wait broker
       - run: pytest
+        working-directory: simuladores/enchufe
+      - run: pytest
+        working-directory: simuladores/cerradura
+      # El comando único no arranca la cerradura; con el perfil evaluacion queda sana.
+      - run: |
+          docker compose config --services | grep -qx cerradura && exit 1 || true
+          docker compose --profile evaluacion up --build --wait cerradura
       - if: failure()
-        run: docker compose logs
+        run: docker compose --profile evaluacion logs
       - if: always()
-        run: docker compose down
+        run: docker compose --profile evaluacion down
 
   humo:
     needs: [backend, web, simuladores]
