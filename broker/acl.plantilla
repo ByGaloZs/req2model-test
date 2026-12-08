@@ -19,3 +19,15 @@ topic write cmnd/enchufe/#
 topic write sim/enchufe/control
 topic read stat/enchufe/#
 topic read tele/enchufe/#
+topic write cerradura/set
+topic write sim/cerradura/control
+topic read cerradura/state
+topic read cerradura/availability
+
+# Cerradura simulada (cambio cerradura-evaluacion, Home Assistant MQTT Lock): publica
+# estado y disponibilidad, recibe órdenes y el control del banco de pruebas.
+user cerradura
+topic write cerradura/state
+topic write cerradura/availability
+topic read cerradura/set
+topic read sim/cerradura/control

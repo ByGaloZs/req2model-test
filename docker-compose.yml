@@ -33,6 +33,7 @@ services:
       MQTT_CONTRASENA: ${MQTT_CONTRASENA:-req2model-prueba-local}
       MQTT_ENCHUFE_CONTRASENA: ${MQTT_ENCHUFE_CONTRASENA:-enchufe-prueba-local}
       MQTT_PRUEBAS_CONTRASENA: ${MQTT_PRUEBAS_CONTRASENA:-pruebas-prueba-local}
+      MQTT_CERRADURA_CONTRASENA: ${MQTT_CERRADURA_CONTRASENA:-cerradura-prueba-local}
     ports:
       - "1883:1883"
 
@@ -44,6 +45,21 @@ services:
       MQTT_ENCHUFE_CONTRASENA: ${MQTT_ENCHUFE_CONTRASENA:-enchufe-prueba-local}
       # Errores inyectados (simuladores/enchufe/errores.md); vacío = simulador correcto.
       ENCHUFE_ERRORES: ${ENCHUFE_ERRORES:-}
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  # Solo para la evaluación de generalización (cambio cerradura-evaluacion): el comando único
+  # no la arranca. docker compose --profile evaluacion up --build --wait cerradura
+  cerradura:
+    build: ./simuladores/cerradura
+    profiles: [evaluacion]
+    environment:
+      MQTT_HOST: broker
+      MQTT_PUERTO: "1883"
+      MQTT_CERRADURA_CONTRASENA: ${MQTT_CERRADURA_CONTRASENA:-cerradura-prueba-local}
+      # Errores inyectados (simuladores/cerradura/errores.md); vacío = simulador correcto.
+      CERRADURA_ERRORES: ${CERRADURA_ERRORES:-}
     depends_on:
       broker:
         condition: service_healthy

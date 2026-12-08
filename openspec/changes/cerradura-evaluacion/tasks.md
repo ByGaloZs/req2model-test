@@ -2,10 +2,10 @@
 
 ## 1. Requisitos y simulador (C, Javier Lopez; desde el lunes 8)
 
-- [ ] 1.1 Escribir `entradas/cerradura/requisitos.json` (8–12 requisitos con `tipo` y `fuente`) y `contexto.md` a partir de la documentación MQTT Lock de Home Assistant y ETSI EN 303 645; verificar con la prueba de formato de entradas.
-- [ ] 1.2 Añadir el usuario `cerradura` y los permisos de `pruebas` sobre sus temas al bróker; verificar con una prueba de humo con perfil `evaluacion`.
-- [ ] 1.3 Implementar `simuladores/cerradura/` con su Dockerfile y el servicio `cerradura` en el perfil `evaluacion`; verificar con pytest contra el bróker usando como **doble** de las pruebas generadas un cliente paho escrito a mano, y que `docker compose up --build` sin perfil no lo arranca.
-- [ ] 1.4 Implementar entre 3 y 6 errores con `CERRADURA_ERRORES` y documentarlos en `simuladores/cerradura/errores.md`; verificar con una prueba por error.
+- [x] 1.1 Escribir `entradas/cerradura/requisitos.json` (8–12 requisitos con `tipo` y `fuente`) y `contexto.md` a partir de la documentación MQTT Lock de Home Assistant y ETSI EN 303 645; verificar con la prueba de formato de entradas.
+- [x] 1.2 Añadir el usuario `cerradura` y los permisos de `pruebas` sobre sus temas al bróker; verificar con una prueba de humo con perfil `evaluacion`.
+- [x] 1.3 Implementar `simuladores/cerradura/` con su Dockerfile y el servicio `cerradura` en el perfil `evaluacion`; verificar con pytest contra el bróker usando como **doble** de las pruebas generadas un cliente paho escrito a mano, y que `docker compose up --build` sin perfil no lo arranca.
+- [x] 1.4 Implementar entre 3 y 6 errores con `CERRADURA_ERRORES` y documentarlos en `simuladores/cerradura/errores.md`; verificar con una prueba por error.
 
 ## 2. Corridas (A, Mario Padilla)
 
