@@ -9,7 +9,7 @@
 
 ## 2. Corridas (A, Mario Padilla)
 
-- [ ] 2.1 Lanzar las repeticiones de ambas ramas para la cerradura con el mismo modelo que en el enchufe y guardarlas en `salidas/`; verificar que pasan la prueba de estructura de corridas y que `meta.json` tiene el mismo `llm.modelo`.
+- [x] 2.1 Lanzar las repeticiones de ambas ramas para la cerradura con el mismo modelo que en el enchufe y guardarlas en `salidas/`; verificar que pasan la prueba de estructura de corridas y que `meta.json` tiene el mismo `llm.modelo`.
 
 ## 3. Métricas de generalización (B, Gustavo Lucca, y D, Matteo Davidhi)
 
