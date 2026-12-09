@@ -1,0 +1,12 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_lock_autorizado_confirma_estado_final_en_menos_de_3_segundos,test_lock_autorizado_confirma_estado_final_en_menos_de_3_segundos,no,si,si,manda LOCK con la cerradura ya cerrada: una cerradura que ignorase LOCK y repitiera LOCKED pasaría (mismo defecto que REQ-005 del enchufe)
+REQ-002,test_unlock_autorizado_confirma_estado_final_en_menos_de_3_segundos,test_unlock_autorizado_confirma_estado_final_en_menos_de_3_segundos,si,si,si,
+REQ-003,test_estado_intermedio_precede_al_final,test_estado_intermedio_precede_al_final,si,si,na,parametrizada para LOCK y UNLOCK
+REQ-004,test_estado_se_entrega_retenido_a_un_suscriptor_tardio,test_estado_se_entrega_retenido_a_un_suscriptor_tardio,si,no,na,acepta cualquiera de los cuatro estados: no comprueba que sea el último tras un cambio
+REQ-005,test_disponibilidad_online_se_entrega_retenida,test_disponibilidad_online_se_entrega_retenida,si,si,na,no provoca la conexión; observa el online retenido
+REQ-006,test_perdida_no_ordenada_publica_offline_y_luego_online,test_perdida_no_ordenada_publica_offline_y_luego_online,si,si,na,comprueba offline y después la reconexión
+REQ-007,test_accion_no_admitida_no_publica_ni_cambia_estado,test_accion_no_admitida_no_publica_ni_cambia_estado,si,si,na,comprueba que no se publica; no consulta el estado después
+REQ-008,test_orden_sin_codigo_o_con_codigo_incorrecto_no_publica,test_orden_sin_codigo_o_con_codigo_incorrecto_no_publica,si,si,na,parametrizada: sin código y con código incorrecto
+REQ-009,test_broker_rechaza_conexion_sin_autenticacion,test_broker_rechaza_conexion_sin_autenticacion,si,si,na,"da por buena cualquier excepción al conectar, también si el bróker no está"
+REQ-010,test_usuario_de_pruebas_no_puede_publicar_en_temas_protegidos,test_usuario_de_pruebas_no_puede_publicar_en_temas_protegidos,si,si,na,parametrizada para state y availability
+REQ-011,,,,,,

@@ -1,0 +1,22 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_VER_001,test_VER_001,si,si,si,plazo de 999 ms
+REQ-002,test_VER_002,test_VER_002,si,si,si,"no configura TelePeriod; comprueba el periodo por defecto (10 s ± 1,5 s) y el campo POWER"
+REQ-003,test_VER_003,test_VER_003,si,si,na,
+REQ-004,,,,,,
+REQ-005,test_VER_004,test_VER_004,si,si,na,fija ON antes de mandar OFF
+REQ-006,test_VER_006,test_VER_006,si,si,na,solo de ON a OFF
+REQ-007,test_VER_007a test_VER_007b,test_VER_007a,si,si,na,007b manda 0 con el enchufe ya apagado
+REQ-008,test_VER_008,test_VER_008,si,si,na,"cubre ON, OFF, TOGGLE, 1, 0 y 2"
+REQ-009,test_VER_009,test_VER_009,si,si,na,
+REQ-010,test_VER_010,test_VER_010,si,no,na,"solo comprueba la confirmación en RESULT, no que el periodo se adopte"
+REQ-011,test_VER_011,test_VER_011,si,si,na,
+REQ-012,,,,,,
+REQ-013,test_VER_013,test_VER_013,si,si,na,publica desconectar dos veces; el primer paso sobra
+REQ-014,,,,,,
+REQ-015,,,,,,
+REQ-016,,,,,,
+REQ-017,,,,,,
+REQ-018,test_VER_018a test_VER_018b,test_VER_018a,si,si,na,018a cubre stat y 018b tele; entre las dos cubren el requisito
+REQ-019,,,,,,
+REQ-020,,,,,,
+REQ-021,,,,,,

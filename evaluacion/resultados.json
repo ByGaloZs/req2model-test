@@ -71,8 +71,27 @@
         ]
       },
       "requisitos_verificados": {
-        "disponible": false,
-        "valor": "no evaluada"
+        "disponible": true,
+        "media": 47.62,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          47.62
+        ],
+        "por_revisor": {
+          "gustavo": 52.38,
+          "javier": 42.86
+        },
+        "acuerdo_medio": 90.48,
+        "por_corrida": {
+          "20261207-1748-enchufe-herramienta-1": {
+            "por_revisor": {
+              "gustavo": 52.38,
+              "javier": 42.86
+            },
+            "media": 47.62,
+            "acuerdo": 90.48
+          }
+        }
       },
       "cobertura_estructural": {
         "media": 60.0,
@@ -269,26 +288,45 @@
         ]
       },
       "requisitos_verificados": {
-        "disponible": false,
-        "valor": "no evaluada"
+        "disponible": true,
+        "media": 47.62,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          47.62
+        ],
+        "por_revisor": {
+          "gustavo": 57.14,
+          "javier": 38.1
+        },
+        "acuerdo_medio": 80.95,
+        "por_corrida": {
+          "20261207-1751-enchufe-referencia-1": {
+            "por_revisor": {
+              "gustavo": 57.14,
+              "javier": 38.1
+            },
+            "media": 47.62,
+            "acuerdo": 80.95
+          }
+        }
       },
       "cobertura_estructural": {
-        "media": 69.52,
-        "desviacion_tipica": 2.61,
+        "media": 70.48,
+        "desviacion_tipica": 2.13,
         "valores": [
           71.43,
-          66.67,
+          71.43,
           66.67,
           71.43,
           71.43
         ]
       },
       "cumplimiento_correcto": {
-        "media": 54.29,
-        "desviacion_tipica": 25.11,
+        "media": 55.24,
+        "desviacion_tipica": 25.78,
         "valores": [
           66.67,
-          66.67,
+          71.43,
           66.67,
           9.52,
           61.9
@@ -349,8 +387,8 @@
             "E09",
             "E10"
           ],
-          "cobertura_estructural": 66.67,
-          "cumplimiento_correcto": 66.67,
+          "cobertura_estructural": 71.43,
+          "cumplimiento_correcto": 71.43,
           "modelo_sysml_valido": true,
           "valida": "no aplica",
           "expresabilidad": "no aplica"
@@ -404,9 +442,9 @@
   "decision": {
     "umbral_pp": 15.0,
     "diferencia_deteccion_pp": 34.0,
-    "diferencia_requisitos_verificados_pp": null,
-    "aceptada": true,
-    "veredicto": "hipótesis aceptada",
-    "criterio": "deteccion_errores (>= 15.0 pp; sin revisiones manuales CSV)"
+    "diferencia_requisitos_verificados_pp": 0.0,
+    "aceptada": false,
+    "veredicto": "hipótesis rechazada",
+    "criterio": "deteccion_errores y requisitos_verificados (>= 15.0 pp en ambas métricas principales)"
   }
 }
