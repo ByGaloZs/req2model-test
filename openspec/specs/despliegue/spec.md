@@ -42,3 +42,10 @@ Cada servicio DEBE (MUST) declarar una comprobación de salud, y los servicios q
 #### Scenario: Backend espera al bróker
 - **WHEN** se levanta el sistema
 - **THEN** el servicio `backend` no arranca hasta que el servicio `broker` informa de que está sano
+
+### Requirement: Flujo con el comando único
+`docker compose up --build` DEBE (MUST), además de levantar los servicios, transformar, ejecutar contra la variante `correcto` e informar las corridas guardadas de la rama herramienta que no tengan `informe.json`, sin credenciales de Copilot.
+
+#### Scenario: Clon nuevo
+- **WHEN** se clona el repositorio y se ejecuta `docker compose up --build`
+- **THEN** al terminar el servicio `flujo`, la web muestra el informe de al menos una corrida del enchufe
