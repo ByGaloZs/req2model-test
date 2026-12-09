@@ -18,7 +18,7 @@ from datos_ejemplo import HERRAMIENTA, copiar_datos
 
 from req2model.ejecucion.__main__ import main
 from req2model.ejecucion.corridas import carpeta_de
-from req2model.ejecucion.ejecutar import VARIABLE_RESTABLECER, ejecutar
+from req2model.ejecucion.ejecutar import VARIABLE_RESTABLECER, dispositivo_de, ejecutar
 from req2model.ejecucion import restablecer
 from req2model.ejecucion.restablecer import Restablecedor
 
@@ -108,10 +108,11 @@ class ClienteFalso:
         return SimpleNamespace(wait_for_publish=lambda _plazo: None)
 
 
-def restablecedor_con(simulador: SimuladorFalso) -> Restablecedor:
-    """Un ``Restablecedor`` sin bróker, con el simulador ya ``Online``."""
+def restablecedor_con(simulador, dispositivo: str = "enchufe") -> Restablecedor:
+    """Un ``Restablecedor`` sin bróker, con el simulador ya conectado."""
     restablecedor = Restablecedor.__new__(Restablecedor)
-    restablecedor.lwt = "Online"
+    restablecedor.banco = restablecer.BANCOS[dispositivo]
+    restablecedor.lwt = restablecedor.banco.conectado
     restablecedor._cambio_lwt = threading.Condition()
     restablecedor._resultado = queue.Queue()
     restablecedor.cliente = ClienteFalso(simulador)
@@ -144,3 +145,78 @@ def test_sin_confirmacion_no_se_restablece(monkeypatch):
 )
 def test_es_arranque(carga, esperado):
     assert restablecer.es_arranque(carga) is esperado
+
+
+# --- Restablecimiento de la cerradura, sin red -------------------------------------------
+
+
+class CerraduraFalsa:
+    """Lo mínimo de la cerradura: ``restablecer`` la bloquea y publica ``LOCKED``."""
+
+    def __init__(self, responde=True, atrasado=None):
+        self.responde, self.bloqueada = responde, False
+        # Un estado final de una orden anterior que llega justo antes de restablecer.
+        self.atrasado = atrasado
+        self.recibidos: list[tuple[str, str]] = []
+
+    def recibir(self, tema: str, carga: str) -> list[tuple[str, str]]:
+        self.recibidos.append((tema, carga))
+        respuestas = []
+        if self.atrasado:
+            respuestas.append(("cerradura/state", self.atrasado))
+            self.atrasado = None
+        if self.responde and tema == "sim/cerradura/control" and carga == "restablecer":
+            self.bloqueada = True
+            respuestas.append(("cerradura/state", "LOCKED"))
+        return respuestas
+
+
+def test_restablece_la_cerradura():
+    cerradura = CerraduraFalsa()
+    restablecedor_con(cerradura, "cerradura").restablecer()
+    assert cerradura.bloqueada is True
+    assert cerradura.recibidos == [("sim/cerradura/control", "restablecer")] * 2
+
+
+@pytest.mark.parametrize("atrasado", ["LOCKED", "UNLOCKED", "LOCKING"])
+def test_un_estado_atrasado_no_confirma_la_cerradura(atrasado):
+    """Con un estado de una orden anterior en vuelo, se sigue esperando el de ``restablecer``."""
+    cerradura = CerraduraFalsa(atrasado=atrasado)
+    restablecedor = restablecedor_con(cerradura, "cerradura")
+    restablecedor.restablecer()
+    assert cerradura.bloqueada is True
+    # Se han consumido las dos confirmaciones que pide el banco; sobra a lo sumo una.
+    assert restablecedor._resultado.qsize() <= 1
+
+
+def test_sin_confirmacion_no_se_restablece_la_cerradura(monkeypatch):
+    monkeypatch.setattr(restablecer, "PLAZO_RESPUESTA_S", 0.05)
+    cerradura = CerraduraFalsa(responde=False)
+    with pytest.raises(restablecer.SimuladorNoRestablecido):
+        restablecedor_con(cerradura, "cerradura").restablecer()
+    assert len(cerradura.recibidos) == 2 * restablecer.INTENTOS
+
+
+def test_dispositivo_desconocido():
+    with pytest.raises(restablecer.SimuladorNoRestablecido, match="tostadora"):
+        Restablecedor("tostadora")
+
+
+def test_el_dispositivo_sale_de_meta_json(raiz):
+    carpeta = carpeta_de(HERRAMIENTA, raiz)
+    assert dispositivo_de(carpeta) == "enchufe"
+    meta = carpeta / "meta.json"
+    meta.write_text(meta.read_text(encoding="utf-8").replace('"enchufe"', '"cerradura"', 1), encoding="utf-8")
+    assert dispositivo_de(carpeta) == "cerradura"
+    meta.unlink()
+    assert dispositivo_de(carpeta) == "enchufe"
+
+
+def test_la_ejecucion_pasa_el_dispositivo_al_plugin(raiz):
+    """Sin bróker no se restablece, pero el registro dice qué simulador se intentó."""
+    carpeta = carpeta_de(HERRAMIENTA, raiz)
+    meta = carpeta / "meta.json"
+    meta.write_text(meta.read_text(encoding="utf-8").replace('"enchufe"', '"tostadora"', 1), encoding="utf-8")
+    ejecucion = ejecutar(carpeta, restablecer=True)
+    assert _resultados(ejecucion) == SIN_RESTABLECER
+    assert "tostadora" in ejecucion.registro

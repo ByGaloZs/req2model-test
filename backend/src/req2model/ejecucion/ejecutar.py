@@ -36,6 +36,12 @@ def restablecer_por_defecto() -> bool:
     return os.environ.get(VARIABLE_RESTABLECER) == "1"
 
 
+def dispositivo_de(carpeta: Path) -> str:
+    """El dispositivo de la corrida según su ``meta.json``; el enchufe si no lo dice."""
+    meta = Path(carpeta) / "meta.json"
+    return (leer_json(meta).get("dispositivo") if meta.is_file() else None) or "enchufe"
+
+
 def ejecutar(
     carpeta: Path,
     variante: str = CORRECTO,
@@ -45,7 +51,8 @@ def ejecutar(
     """Ejecuta ``<carpeta>/pruebas/`` y escribe ``<carpeta>/resultados/<variante>.json``.
 
     Con ``restablecer`` (por defecto, si ``REQ2MODEL_RESTABLECER=1``), el plugin devuelve el
-    simulador a su estado de arranque antes de cada prueba.
+    simulador del dispositivo de la corrida (``meta.json``) a su estado de arranque antes de
+    cada prueba.
 
     No arranca ni reinicia el simulador: las pruebas hablan con el bróker que diga el
     entorno (``MQTT_HOST``…) y ``variante`` solo pone nombre al archivo de resultados.
@@ -72,7 +79,7 @@ def ejecutar(
             "-p", "no:cacheprovider", "-q", "--no-header",
         ]  # fmt: skip
         if restablecer_por_defecto() if restablecer is None else restablecer:
-            orden.append("--restablecer-simulador")
+            orden += ["--restablecer-simulador", "--dispositivo", dispositivo_de(carpeta)]
         # Sin .pyc ni caché: la corrida guardada solo recibe su archivo de resultados.
         proceso = subprocess.run(
             orden,

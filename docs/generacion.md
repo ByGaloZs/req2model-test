@@ -94,7 +94,9 @@ backend/.venv/bin/python -m req2model.transformacion <corrida>
 backend/.venv/bin/python -m req2model.ejecucion <corrida> --restablecer
 ```
 
-La transformación solo hace falta en la rama herramienta: en la referencia, el modelo y las pruebas los escribió la IA. `--restablecer` devuelve el simulador a su estado de arranque antes de cada prueba; sin él, el resultado de una prueba puede depender de la anterior.
+La transformación solo hace falta en la rama herramienta: en la referencia, el modelo y las pruebas los escribió la IA. `--restablecer` devuelve el simulador del dispositivo de la corrida (el de su `meta.json`) a su estado de arranque antes de cada prueba; sin él, el resultado de una prueba puede depender de la anterior.
+
+Para la cerradura, el simulador se levanta con su perfil: `docker compose --profile evaluacion up -d --build --wait broker cerradura`.
 
 ## Qué queda en cada corrida
 
