@@ -1,0 +1,12 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_VER_001,test_VER_001,si,no,si,compara el primer mensaje tras LOCK (LOCKING) con LOCKED; falla contra el simulador correcto
+REQ-002,test_VER_002,test_VER_002,si,no,si,compara el primer mensaje tras UNLOCK (UNLOCKING) con UNLOCKED; falla contra el simulador correcto
+REQ-003,test_VER_003,test_VER_003,si,si,na,solo la transición LOCK
+REQ-004,,,,,,
+REQ-005,,,,,,
+REQ-006,test_VER_006,test_VER_006,si,si,na,
+REQ-007,test_VER_007,test_VER_007,si,si,na,el LOCK previo con la cerradura ya cerrada puede colar mensajes en la ventana (inestable)
+REQ-008,test_VER_008a test_VER_008b,test_VER_008b,si,si,na,008a sin código y 008b con código incorrecto
+REQ-009,test_VER_009,test_VER_009,si,si,na,
+REQ-010,test_VER_010a test_VER_010b,test_VER_010a,si,si,na,010a cubre state y 010b availability
+REQ-011,,,,,,

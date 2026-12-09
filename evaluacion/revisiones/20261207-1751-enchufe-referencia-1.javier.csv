@@ -1,0 +1,22 @@
+requisito,pruebas,prueba_revisada,condicion,resultado,plazo,comentario
+REQ-001,test_enciende_y_confirma_en_menos_de_un_segundo,test_enciende_y_confirma_en_menos_de_un_segundo,si,si,si,también comprueba RESULT
+REQ-002,test_publica_telemetria_con_el_periodo_configurado,test_publica_telemetria_con_el_periodo_configurado,si,si,no,configura 10 s pero acepta cualquier intervalo entre 7 y 14 s (-30 %/+40 %)
+REQ-003,test_cliente_anonimo_no_puede_conectarse,test_cliente_anonimo_no_puede_conectarse,si,si,na,
+REQ-004,,,,,,
+REQ-005,test_apaga_y_confirma_off,test_apaga_y_confirma_off,no,si,na,manda OFF con el enchufe ya apagado: un OFF ignorado pasaría (no detecta E02)
+REQ-006,test_toggle_cambia_al_estado_contrario,test_toggle_cambia_al_estado_contrario,no,si,na,parte siempre de OFF tras restablecer: un TOGGLE que siempre encienda pasaría (no detecta E03)
+REQ-007,test_acepta_1_y_0_como_on_y_off,test_acepta_1_y_0_como_on_y_off,si,si,na,1 desde OFF y 0 desde ON: las dos cargas cambian el estado
+REQ-008,test_publica_resultado_json_tras_orden_de_potencia,test_publica_resultado_json_tras_orden_de_potencia,no,si,na,solo con la orden ON; el requisito pide RESULT tras cada orden
+REQ-009,test_carga_vacia_consulta_sin_cambiar_el_estado,test_carga_vacia_consulta_sin_cambiar_el_estado,si,si,na,
+REQ-010,test_configura_y_confirma_teleperiod,test_configura_y_confirma_teleperiod,si,no,na,"solo comprueba la confirmación en RESULT, no que el periodo se adopte"
+REQ-011,test_telemetria_incluye_hora_y_tiempos_de_marcha,test_telemetria_incluye_hora_y_tiempos_de_marcha,si,si,na,comprueba también que UptimeSec coincide con Uptime
+REQ-012,test_lwt_online_es_retenido,test_lwt_online_es_retenido,si,si,na,no provoca la conexión; observa el Online retenido que deja
+REQ-013,test_lwt_publica_offline_ante_desconexion_inesperada,test_lwt_publica_offline_ante_desconexion_inesperada,si,si,na,
+REQ-014,test_power_no_se_publica_retenido,test_power_no_se_publica_retenido,si,no,na,tras restablecer no queda POWER retenido y en vivo el bróker entrega sin retain: no detecta E07
+REQ-015,,,,,,
+REQ-016,,,,,,
+REQ-017,,,,,,
+REQ-018,test_cliente_pruebas_no_puede_publicar_en_temas_de_salida,test_cliente_pruebas_no_puede_publicar_en_temas_de_salida,si,si,na,comprueba con un marcador que no llega nada a stat ni a tele
+REQ-019,,,,,,
+REQ-020,test_cliente_anonimo_no_puede_conectarse,test_cliente_anonimo_no_puede_conectarse,no,si,na,no intenta ningún cambio de configuración; reutiliza la prueba de REQ-003
+REQ-021,,,,,,
