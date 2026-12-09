@@ -28,6 +28,8 @@ from ..ejecucion.informe import generar
 _FILA_DE_ERROR = re.compile(r"^\|\s*`(E\d{2})`\s*\|", re.MULTILINE)
 # Segundos que se espera a que el simulador reiniciado esté sano.
 ESPERA_REINICIO_S = 60
+# Perfil de Compose de los simuladores que el comando único no arranca (la cerradura).
+PERFIL = "evaluacion"
 
 
 class ErrorDeEvaluacion(RuntimeError):
@@ -59,11 +61,14 @@ def reiniciar(raiz: Path, dispositivo: str, variante: str, lanzar: Callable = su
     """Deja en marcha el simulador del dispositivo con la variante pedida y espera a que esté sano.
 
     El servicio de Compose se llama como el dispositivo y su variable de errores es
-    ``<DISPOSITIVO>_ERRORES``; vacía, es el simulador correcto. Compose recrea el contenedor
-    cuando la variable cambia, así que cada variante empieza con un simulador recién arrancado.
+    ``<DISPOSITIVO>_ERRORES`` (``ENCHUFE_ERRORES``, ``CERRADURA_ERRORES``); vacía, es el
+    simulador correcto. Compose recrea el contenedor cuando la variable cambia, así que cada
+    variante empieza con un simulador recién arrancado. El perfil ``evaluacion`` hace falta
+    para la cerradura y no cambia nada en el enchufe: solo se arranca el servicio pedido.
     """
     entorno = {**os.environ, f"{dispositivo.upper()}_ERRORES": "" if variante == CORRECTO else variante}
-    orden = ["docker", "compose", "up", "-d", "--build", "--wait", "--wait-timeout", str(ESPERA_REINICIO_S), dispositivo]
+    orden = ["docker", "compose", "--profile", PERFIL, "up", "-d", "--build", "--wait"]
+    orden += ["--wait-timeout", str(ESPERA_REINICIO_S), dispositivo]
     try:
         lanzar(orden, cwd=raiz, env=entorno, check=True)
     except (OSError, subprocess.CalledProcessError) as e:
