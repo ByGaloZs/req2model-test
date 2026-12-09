@@ -2,7 +2,7 @@
 
 ## 1. Contrato
 
-- [ ] 1.1 Revisar la propuesta con B y D; verificar con la aprobación de la PR.
+- [x] 1.1 Revisar la propuesta con B y D; verificar con la aprobación de la PR.
 - [x] 1.2 Actualizar `salidas/README.md`; verificar que coincide con la spec modificada.
 
 ## 2. Ejecución
