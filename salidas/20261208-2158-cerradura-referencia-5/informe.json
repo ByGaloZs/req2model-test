@@ -1,0 +1,112 @@
+{
+  "corrida": "20261208-2158-cerradura-referencia-5",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lock_publica_locked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_unlock_publica_unlocked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_publica_estado_intermedio_antes_del_final_en_ambos_sentidos"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_estado_se_entrega_retenido_a_un_suscriptor_tardio"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_al_reconectar_publica_online_retenido"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_desconexion_inesperada_publica_offline_retenido"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_ignora_accion_distinta_de_lock_y_unlock"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_ignora_orden_sin_codigo_o_con_codigo_incorrecto"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_el_broker_rechaza_conexiones_sin_credenciales"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_pruebas_no_puede_publicar_en_state_ni_availability"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 11,
+    "con_prueba": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "cumple": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "falla": {
+      "numero": 0,
+      "porcentaje": 0.0
+    },
+    "sin_prueba": {
+      "numero": 1,
+      "porcentaje": 9.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}

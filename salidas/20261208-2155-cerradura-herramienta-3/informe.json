@@ -1,0 +1,113 @@
+{
+  "corrida": "20261208-2155-cerradura-herramienta-3",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_001",
+      "pruebas": [
+        "test_VER_001"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_002",
+      "pruebas": [
+        "test_VER_002"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_003",
+      "pruebas": [
+        "test_VER_003"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "falla",
+      "elemento_modelo": "VER_004",
+      "pruebas": [
+        "test_VER_004"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_005",
+      "pruebas": [
+        "test_VER_005"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_006",
+      "pruebas": [
+        "test_VER_006"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "falla",
+      "elemento_modelo": "VER_007",
+      "pruebas": [
+        "test_VER_007"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_008",
+      "pruebas": [
+        "test_VER_008",
+        "test_VER_008a"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_009",
+      "pruebas": [
+        "test_VER_009"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": "VER_010",
+      "pruebas": [
+        "test_VER_010"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_011",
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 11,
+    "con_prueba": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "cumple": {
+      "numero": 8,
+      "porcentaje": 72.7
+    },
+    "falla": {
+      "numero": 2,
+      "porcentaje": 18.2
+    },
+    "sin_prueba": {
+      "numero": 1,
+      "porcentaje": 9.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "prueba": "test_lock_autorizado_confirma_estado_final_en_menos_de_3_segundos",
+    "verifica": "REQ-001",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_unlock_autorizado_confirma_estado_final_en_menos_de_3_segundos",
+    "verifica": "REQ-002",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_estado_intermedio_precede_al_final[LOCK-LOCKING-LOCKED]",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_estado_intermedio_precede_al_final[UNLOCK-UNLOCKING-UNLOCKED]",
+    "verifica": "REQ-003",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_estado_se_entrega_retenido_a_un_suscriptor_tardio",
+    "verifica": "REQ-004",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_disponibilidad_online_se_entrega_retenida",
+    "verifica": "REQ-005",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_perdida_no_ordenada_publica_offline_y_luego_online",
+    "verifica": "REQ-006",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_accion_no_admitida_no_publica_ni_cambia_estado",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_orden_sin_codigo_o_con_codigo_incorrecto_no_publica[orden0]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_orden_sin_codigo_o_con_codigo_incorrecto_no_publica[orden1]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_broker_rechaza_conexion_sin_autenticacion",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_usuario_de_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/state]",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_usuario_de_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/availability]",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  }
+]
