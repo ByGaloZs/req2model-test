@@ -1,0 +1,72 @@
+[
+  {
+    "prueba": "test_lock_publica_locked_en_menos_de_3_segundos",
+    "verifica": "REQ-001",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_unlock_publica_unlocked_en_menos_de_3_segundos",
+    "verifica": "REQ-002",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_publica_estados_intermedios_antes_de_los_finales",
+    "verifica": "REQ-003",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_estado_se_entrega_retenido_a_un_suscriptor_nuevo",
+    "verifica": "REQ-004",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_disponibilidad_online_se_entrega_retenida",
+    "verifica": "REQ-005",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_desconexion_inesperada_publica_offline_por_lwt",
+    "verifica": "REQ-006",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_accion_desconocida_no_publica_ni_cambia_el_estado",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[LOCK-None]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[UNLOCK-None]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[LOCK-0000]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[UNLOCK-0000]",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_broker_rechaza_conexion_sin_credenciales",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/state]",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/availability]",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  }
+]

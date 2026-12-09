@@ -1,0 +1,114 @@
+{
+  "corrida": "20261208-2158-cerradura-referencia-2",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_001",
+      "pruebas": [
+        "test_lock_autorizado_publica_locked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_002",
+      "pruebas": [
+        "test_unlock_autorizado_publica_unlocked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_003",
+      "pruebas": [
+        "test_publica_estados_intermedios_antes_de_los_finales"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_004",
+      "pruebas": [
+        "test_state_se_entrega_retenido_a_un_suscriptor_tardio"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_005",
+      "pruebas": [
+        "test_availability_entrega_online_retenido"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_006",
+      "pruebas": [
+        "test_desconexion_abrupta_publica_offline_y_luego_online"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_007",
+      "pruebas": [
+        "test_accion_desconocida_no_publica_ni_cambia_el_estado"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_008",
+      "pruebas": [
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[orden0]",
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[orden1]"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_009",
+      "pruebas": [
+        "test_broker_rechaza_conexion_sin_credenciales"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": "REQ_010",
+      "pruebas": [
+        "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/state]",
+        "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/availability]"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": "REQ_011",
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 11,
+    "con_prueba": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "cumple": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "falla": {
+      "numero": 0,
+      "porcentaje": 0.0
+    },
+    "sin_prueba": {
+      "numero": 1,
+      "porcentaje": 9.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}

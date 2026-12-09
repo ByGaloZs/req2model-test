@@ -1,0 +1,116 @@
+{
+  "corrida": "20261208-2158-cerradura-referencia-4",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "falla",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lock_publica_locked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_unlock_publica_unlocked_en_menos_de_3_segundos"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_publica_estados_intermedios_antes_de_los_finales"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_estado_se_entrega_retenido_a_un_suscriptor_nuevo"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_disponibilidad_online_se_entrega_retenida"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_desconexion_inesperada_publica_offline_por_lwt"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_accion_desconocida_no_publica_ni_cambia_el_estado"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[LOCK-None]",
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[UNLOCK-None]",
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[LOCK-0000]",
+        "test_codigo_ausente_o_incorrecto_no_publica_ni_cambia_estado[UNLOCK-0000]"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_broker_rechaza_conexion_sin_credenciales"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/state]",
+        "test_usuario_pruebas_no_puede_publicar_en_temas_protegidos[cerradura/availability]"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 11,
+    "con_prueba": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "cumple": {
+      "numero": 9,
+      "porcentaje": 81.8
+    },
+    "falla": {
+      "numero": 1,
+      "porcentaje": 9.1
+    },
+    "sin_prueba": {
+      "numero": 1,
+      "porcentaje": 9.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}

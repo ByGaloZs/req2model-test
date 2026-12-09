@@ -1,0 +1,52 @@
+[
+  {
+    "prueba": "test_lock_publica_locked_en_menos_de_3_segundos",
+    "verifica": "REQ-001",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_unlock_publica_unlocked_en_menos_de_3_segundos",
+    "verifica": "REQ-002",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_publica_estado_intermedio_antes_del_final_en_ambos_sentidos",
+    "verifica": "REQ-003",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_estado_se_entrega_retenido_a_un_suscriptor_tardio",
+    "verifica": "REQ-004",
+    "resultado": "falla"
+  },
+  {
+    "prueba": "test_al_reconectar_publica_online_retenido",
+    "verifica": "REQ-005",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_desconexion_inesperada_publica_offline_retenido",
+    "verifica": "REQ-006",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_ignora_accion_distinta_de_lock_y_unlock",
+    "verifica": "REQ-007",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_ignora_orden_sin_codigo_o_con_codigo_incorrecto",
+    "verifica": "REQ-008",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_el_broker_rechaza_conexiones_sin_credenciales",
+    "verifica": "REQ-009",
+    "resultado": "pasa"
+  },
+  {
+    "prueba": "test_pruebas_no_puede_publicar_en_state_ni_availability",
+    "verifica": "REQ-010",
+    "resultado": "pasa"
+  }
+]

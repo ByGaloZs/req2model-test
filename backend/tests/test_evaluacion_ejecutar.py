@@ -50,8 +50,10 @@ class Banco:
     def lanzar(self, orden, *, cwd, env, check):
         assert check and (Path(cwd) / "salidas").is_dir()
         self.ordenes.append(orden)
-        self.pasos.append(("reinicio", env["ENCHUFE_ERRORES"] or "correcto"))
-        if env["ENCHUFE_ERRORES"] == self.falla_con:
+        # El servicio es lo último de la orden y su variable de errores lleva su nombre.
+        errores = env[f"{orden[-1].upper()}_ERRORES"]
+        self.pasos.append(("reinicio", errores or "correcto"))
+        if errores == self.falla_con:
             raise subprocess.CalledProcessError(1, orden)
 
     def ejecutar(self, carpeta, variante, restablecer):
@@ -102,8 +104,8 @@ def test_reinicia_una_vez_por_variante_y_ejecuta_todas_las_corridas(raiz):
     ]  # fmt: skip
     assert escritos == 6
     assert set(map(tuple, banco.ordenes)) == {
-        ("docker", "compose", "up", "-d", "--build", "--wait", "--wait-timeout", "60", "enchufe")
-    }
+        ("docker", "compose", "--profile", "evaluacion", "up", "-d", "--build", "--wait", "--wait-timeout", "60", "enchufe")
+    }  # fmt: skip
     assert f"[E01] {HERRAMIENTA}: 1 pasa, 0 falla, 0 error" in avisos
 
 
@@ -225,10 +227,65 @@ def test_omite_la_corrida_que_no_se_puede_transformar(raiz, monkeypatch):
     assert f"{HERRAMIENTA}: se omite, la descripción no es válida" in avisos
 
 
-def test_usa_el_servicio_y_la_variable_de_errores_del_dispositivo(raiz):
-    ordenes = []
-    modulo.reiniciar(raiz, "cerradura", "E02", lambda orden, **k: ordenes.append((orden[-1], k["env"]["CERRADURA_ERRORES"])))
-    assert ordenes == [("cerradura", "E02")]
+def _corrida_de_la_cerradura(raiz: Path, corrida: str, nombre: str) -> None:
+    """Copia una corrida de ejemplo y la presenta como corrida de la cerradura."""
+    carpeta = raiz / "salidas" / nombre
+    shutil.copytree(raiz / "salidas" / corrida, carpeta)
+    meta = json.loads((carpeta / "meta.json").read_text(encoding="utf-8"))
+    (carpeta / "meta.json").write_text(json.dumps({**meta, "corrida": nombre, "dispositivo": "cerradura"}), encoding="utf-8")
+
+
+def test_la_cerradura_usa_su_servicio_su_variable_y_solo_sus_corridas(raiz):
+    _errores_md(raiz, ["E01", "E02", "E03"], "cerradura")
+    _corrida_de_la_cerradura(raiz, HERRAMIENTA, "20261208-2155-cerradura-herramienta-1")
+    _corrida_de_la_cerradura(raiz, REFERENCIA, "20261208-2158-cerradura-referencia-1")
+    entornos = []
+    banco = Banco()
+
+    def lanzar(orden, **k):
+        entornos.append({v: k["env"].get(v) for v in ("CERRADURA_ERRORES", "ENCHUFE_ERRORES")})
+        banco.lanzar(orden, **k)
+
+    escritos = evaluar(raiz, "cerradura", lanzar=lanzar, ejecutar_pruebas=banco.ejecutar, avisar=lambda _: None)
+
+    h, r = "20261208-2155-cerradura-herramienta-1", "20261208-2158-cerradura-referencia-1"
+    assert banco.pasos == [
+        ("reinicio", "correcto"), ("correcto", h), ("correcto", r),
+        ("reinicio", "E01"), ("E01", h), ("E01", r),
+        ("reinicio", "E02"), ("E02", h), ("E02", r),
+        ("reinicio", "E03"), ("E03", h), ("E03", r),
+        ("reinicio", "correcto"),
+    ]  # fmt: skip
+    assert escritos == 8
+    # Solo se toca la variable de la cerradura, y el servicio que se reinicia es el suyo.
+    assert [e["CERRADURA_ERRORES"] for e in entornos] == ["", "E01", "E02", "E03", ""]
+    assert {e["ENCHUFE_ERRORES"] for e in entornos} == {None}
+    assert {tuple(o[:4]) + (o[-1],) for o in banco.ordenes} == {("docker", "compose", "--profile", "evaluacion", "cerradura")}
+    # Las corridas del enchufe no se tocan.
+    assert not (raiz / "salidas" / HERRAMIENTA / "resultados").exists()
+
+
+def test_el_enchufe_da_lo_mismo_haya_o_no_corridas_de_la_cerradura(raiz, tmp_path_factory):
+    def resultados_del_enchufe(carpeta: Path) -> dict[str, list]:
+        evaluar(carpeta, lanzar=Banco().lanzar, ejecutar_pruebas=_sin_restablecer, avisar=lambda _: None)
+        return {
+            f"{corrida}/{archivo.name}": json.loads(archivo.read_text(encoding="utf-8"))
+            for corrida in (HERRAMIENTA, REFERENCIA)
+            for archivo in sorted((carpeta / "salidas" / corrida / "resultados").iterdir())
+        }
+
+    solo = tmp_path_factory.mktemp("solo-enchufe")
+    copiar_datos(solo)
+    _errores_md(solo, ["E01", "E02"])
+    antes = resultados_del_enchufe(solo)
+
+    _errores_md(raiz, ["E01", "E02", "E03"], "cerradura")
+    _corrida_de_la_cerradura(raiz, HERRAMIENTA, "20261208-2155-cerradura-herramienta-1")
+    despues = resultados_del_enchufe(raiz)
+
+    assert sorted(antes) == [f"{c}/{v}.json" for c in (HERRAMIENTA, REFERENCIA) for v in ("E01", "E02", "correcto")]
+    assert despues == antes
+    assert not (raiz / "salidas" / "20261208-2155-cerradura-herramienta-1" / "resultados").exists()
 
 
 def test_corrida_o_dispositivo_que_no_existen(raiz):

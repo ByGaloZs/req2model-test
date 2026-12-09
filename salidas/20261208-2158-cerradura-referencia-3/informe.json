@@ -1,0 +1,113 @@
+{
+  "corrida": "20261208-2158-cerradura-referencia-3",
+  "variante": "correcto",
+  "requisitos": [
+    {
+      "id": "REQ-001",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lock_publica_transicion_final_y_estado_retenido"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_unlock_publica_transicion_y_estado_final"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lock_publica_transicion_final_y_estado_retenido",
+        "test_unlock_publica_transicion_y_estado_final"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_lock_publica_transicion_final_y_estado_retenido"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_availability_online_se_entrega_retenido"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_perdida_no_ordenada_publica_offline_retenido"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_accion_desconocida_no_publica_estado"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_orden_sin_codigo_o_con_codigo_incorrecto_no_publica_estado"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_broker_rechaza_conexion_sin_credenciales"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "veredicto": "cumple",
+      "elemento_modelo": null,
+      "pruebas": [
+        "test_usuario_pruebas_no_puede_publicar_en_temas_de_salida"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "veredicto": "sin_prueba",
+      "elemento_modelo": null,
+      "pruebas": []
+    }
+  ],
+  "cobertura": {
+    "requisitos": 11,
+    "con_prueba": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "cumple": {
+      "numero": 10,
+      "porcentaje": 90.9
+    },
+    "falla": {
+      "numero": 0,
+      "porcentaje": 0.0
+    },
+    "sin_prueba": {
+      "numero": 1,
+      "porcentaje": 9.1
+    }
+  },
+  "pruebas_sin_requisito": []
+}
