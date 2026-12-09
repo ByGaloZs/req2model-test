@@ -76,10 +76,19 @@ def main(argv: list[str] | None = None) -> int:
                 raiz, args.dispositivo, salida_json=args.salida_json, salida_md=args.salida_md
             )
             dec = res["decision"]
-            print(
-                f"evaluación ({args.dispositivo}): {dec['veredicto']} "
-                f"(diferencia detección: {dec['diferencia_deteccion_pp']:+.1f} pp)"
-            )
+            if args.dispositivo == "enchufe":
+                print(
+                    f"evaluación ({args.dispositivo}): {dec['veredicto']} "
+                    f"(diferencia detección: {dec['diferencia_deteccion_pp']:+.1f} pp)"
+                )
+            else:
+                media_h = res["ramas"]["herramienta"]["deteccion_errores"]["media"]
+                media_r = res["ramas"]["referencia"]["deteccion_errores"]["media"]
+                print(
+                    f"evaluación ({args.dispositivo}): detección herramienta {media_h:.1f} % "
+                    f"vs referencia {media_r:.1f} % "
+                    f"(diferencia: {dec['diferencia_deteccion_pp']:+.1f} pp; la hipótesis se decide solo con el enchufe)"
+                )
     except ErrorDeEvaluacion as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

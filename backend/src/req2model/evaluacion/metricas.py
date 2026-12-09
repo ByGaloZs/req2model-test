@@ -324,6 +324,78 @@ def calcular_metricas(raiz: Path, dispositivo: str = "enchufe") -> dict[str, Any
     }
 
 
+def _hay_corridas_ejecutadas(raiz: Path, dispositivo: str) -> bool:
+    """Comprueba si ``dispositivo`` tiene entradas, errores y al menos una corrida real ejecutada."""
+    raiz = Path(raiz)
+    if not (raiz / "entradas" / dispositivo / "requisitos.json").is_file():
+        return False
+    if not (raiz / "simuladores" / dispositivo / "errores.md").is_file():
+        return False
+    return any(
+        _es_corrida_real(leer_json(c / "meta.json")) and (c / "resultados" / f"{CORRECTO}.json").is_file()
+        for c in corridas_de(raiz, dispositivo)
+    )
+
+
+def _dif_metrica(sec_bloque: Any, base_bloque: Any) -> float | None:
+    if isinstance(sec_bloque, dict) and isinstance(base_bloque, dict):
+        if sec_bloque.get("disponible") is False or base_bloque.get("disponible") is False:
+            return None
+        if "media" in sec_bloque and "media" in base_bloque:
+            return round(sec_bloque["media"] - base_bloque["media"], 2)
+    return None
+
+
+def construir_generalizacion(base: dict[str, Any], secundario: dict[str, Any]) -> dict[str, Any]:
+    """Compara un dispositivo secundario (``cerradura``) frente al base (``enchufe``) sin alterar la hipótesis."""
+    diferencias_vs_base: dict[str, dict[str, float | None]] = {}
+    for rama in ("herramienta", "referencia"):
+        b_rama = base["ramas"][rama]
+        s_rama = secundario["ramas"][rama]
+        diferencias_vs_base[rama] = {
+            "deteccion_errores": _dif_metrica(s_rama["deteccion_errores"], b_rama["deteccion_errores"]),
+            "requisitos_verificados": _dif_metrica(s_rama["requisitos_verificados"], b_rama["requisitos_verificados"]),
+            "cobertura_estructural": _dif_metrica(s_rama["cobertura_estructural"], b_rama["cobertura_estructural"]),
+            "cumplimiento_correcto": _dif_metrica(s_rama["cumplimiento_correcto"], b_rama["cumplimiento_correcto"]),
+            "validez_modelo_sysml": _dif_metrica(s_rama["validez_modelo_sysml"], b_rama["validez_modelo_sysml"]),
+        }
+
+    disp_base = base["dispositivo"]
+    disp_sec = secundario["dispositivo"]
+    det_h_sec = secundario["ramas"]["herramienta"]["deteccion_errores"]["media"]
+    det_r_sec = secundario["ramas"]["referencia"]["deteccion_errores"]["media"]
+    dif_det_h = diferencias_vs_base["herramienta"]["deteccion_errores"] or 0.0
+    dif_ramas_sec = round(det_h_sec - det_r_sec, 2)
+
+    hallazgos: list[str] = []
+    if dif_det_h < 0:
+        hallazgos.append(
+            f"Caída de generalización en detección de errores: en `{disp_sec}`, la herramienta pasa a "
+            f"{det_h_sec:.1f} % frente al {base['ramas']['herramienta']['deteccion_errores']['media']:.1f} % "
+            f"de `{disp_base}` ({abs(dif_det_h):.1f} puntos porcentuales menos)."
+        )
+    else:
+        hallazgos.append(
+            f"Generalización en detección de errores: en `{disp_sec}`, la herramienta alcanza "
+            f"{det_h_sec:.1f} % ({dif_det_h:+.1f} pp respecto a `{disp_base}`)."
+        )
+    hallazgos.append(
+        f"Diferencia entre ramas en `{disp_sec}`: herramienta ({det_h_sec:.1f} %) frente a referencia "
+        f"({det_r_sec:.1f} %): {dif_ramas_sec:+.1f} pp."
+    )
+    hallazgos.append(
+        f"La decisión sobre la hipótesis ({base['decision']['veredicto']}) no cambia: se toma únicamente "
+        f"con `{disp_base}`."
+    )
+
+    return {
+        "dispositivo": disp_sec,
+        "resultados": secundario,
+        "diferencias_vs_base": diferencias_vs_base,
+        "hallazgos": hallazgos,
+    }
+
+
 def _fmt_metrica(bloque: Any) -> str:
     if isinstance(bloque, str):
         return bloque
@@ -332,6 +404,120 @@ def _fmt_metrica(bloque: Any) -> str:
     if bloque.get("disponible") is False:
         return bloque.get("valor", "no evaluada")
     return f"{bloque['media']:.1f} % (± {bloque['desviacion_tipica']:.1f})"
+
+
+def _texto_revisores(rev_h_obj: dict[str, Any], rev_r_obj: dict[str, Any]) -> str:
+    partes: list[str] = []
+    por_h = rev_h_obj.get("por_revisor") or {}
+    por_r = rev_r_obj.get("por_revisor") or {}
+    revisores = sorted(set(por_h) | set(por_r))
+    if revisores:
+        detalle = ", ".join(
+            f"{rev}: H {por_h[rev]:.1f} % / R {por_r[rev]:.1f} %"
+            for rev in revisores
+            if rev in por_h and rev in por_r
+        )
+        if detalle:
+            partes.append(detalle)
+    if rev_h_obj.get("acuerdo_medio") is not None and rev_r_obj.get("acuerdo_medio") is not None:
+        partes.append(
+            f"acuerdo: H {rev_h_obj['acuerdo_medio']:.1f} %, R {rev_r_obj['acuerdo_medio']:.1f} %"
+        )
+    return f" ({'; '.join(partes)})" if partes else ""
+
+
+def _renderizar_generalizacion(resultados: dict[str, Any], gen: dict[str, Any]) -> list[str]:
+    disp_base = resultados["dispositivo"]
+    sec = gen["resultados"]
+    disp_sec = sec["dispositivo"]
+    bh = resultados["ramas"]["herramienta"]
+    br = resultados["ramas"]["referencia"]
+    sh = sec["ramas"]["herramienta"]
+    sr = sec["ramas"]["referencia"]
+    n_sh = sh["num_corridas"]
+    n_sr = sr["num_corridas"]
+    n_err_sec = len(sec["errores"])
+    modelos_sec = ", ".join(f"`{m}`" for m in sec["modelos_llm"]) or "sin especificar"
+    cap_base = disp_base.capitalize()
+    cap_sec = disp_sec.capitalize()
+
+    se_ids = [e["id"] for e in sec["errores"]]
+    se_h = [str(sh["deteccion_por_error"][eid]) for eid in se_ids]
+    se_r = [str(sr["deteccion_por_error"][eid]) for eid in se_ids]
+
+    lineas: list[str] = [
+        "",
+        f"## Generalización: comparación {disp_base} vs. {disp_sec}",
+        "",
+        f"- **Dispositivo de generalización:** `{disp_sec}` ({sec['total_requisitos']} requisitos en `entradas/{disp_sec}/requisitos.json` y {n_err_sec} errores inyectados `E01`–`E{n_err_sec:02d}`).",
+        f"- **Modelo y repeticiones (`{disp_sec}`):** {modelos_sec} — {n_sh} corridas de `herramienta` y {n_sr} de `referencia` ({(n_sh + n_sr) * (n_err_sec + 1)} ejecuciones en total).",
+        "",
+        "```mermaid",
+        "xychart-beta",
+        f'    title "Generalización {cap_base} vs. {cap_sec} (%)"',
+        '    x-axis ["Detección (H)", "Detección (R)", "SysML v2 (H)", "SysML v2 (R)"]',
+        '    y-axis "Porcentaje (%)" 0 --> 100',
+        f"    bar [{bh['deteccion_errores']['media']:.1f}, {br['deteccion_errores']['media']:.1f}, {bh['validez_modelo_sysml']['media']:.1f}, {br['validez_modelo_sysml']['media']:.1f}]",
+        f"    bar [{sh['deteccion_errores']['media']:.1f}, {sr['deteccion_errores']['media']:.1f}, {sh['validez_modelo_sysml']['media']:.1f}, {sr['validez_modelo_sysml']['media']:.1f}]",
+        "```",
+        "",
+        f"| Métrica | Tipo | {cap_base} (Herramienta) | {cap_base} (Referencia) | {cap_sec} (Herramienta) | {cap_sec} (Referencia) |",
+        "|---|---|---|---|---|---|",
+        f"| **Detección de errores inyectados** | Principal | {_fmt_metrica(bh['deteccion_errores'])} | {_fmt_metrica(br['deteccion_errores'])} | {_fmt_metrica(sh['deteccion_errores'])} | {_fmt_metrica(sr['deteccion_errores'])} |",
+        f"| **Requisitos verificados (revisión)** | Principal | {_fmt_metrica(bh['requisitos_verificados'])} | {_fmt_metrica(br['requisitos_verificados'])} | {_fmt_metrica(sh['requisitos_verificados'])} | {_fmt_metrica(sr['requisitos_verificados'])} |",
+        f"| Cobertura estructural | Control | {_fmt_metrica(bh['cobertura_estructural'])} | {_fmt_metrica(br['cobertura_estructural'])} | {_fmt_metrica(sh['cobertura_estructural'])} | {_fmt_metrica(sr['cobertura_estructural'])} |",
+        f"| Requisitos que cumplen en `correcto` | Control | {_fmt_metrica(bh['cumplimiento_correcto'])} | {_fmt_metrica(br['cumplimiento_correcto'])} | {_fmt_metrica(sh['cumplimiento_correcto'])} | {_fmt_metrica(sr['cumplimiento_correcto'])} |",
+        f"| Validez del modelo SysML v2 (`sysmlpy`) | Control | {_fmt_metrica(bh['validez_modelo_sysml'])} | {_fmt_metrica(br['validez_modelo_sysml'])} | {_fmt_metrica(sh['validez_modelo_sysml'])} | {_fmt_metrica(sr['validez_modelo_sysml'])} |",
+        f"| Validez generación (1.er intento) | Control | {_fmt_metrica(bh['validez_primera'])} | {br['validez_primera']} | {_fmt_metrica(sh['validez_primera'])} | {sr['validez_primera']} |",
+        f"| Validez generación (tras correcciones) | Control | {_fmt_metrica(bh['validez_tras_correcciones'])} | {br['validez_tras_correcciones']} | {_fmt_metrica(sh['validez_tras_correcciones'])} | {sr['validez_tras_correcciones']} |",
+        f"| Expresabilidad (`sin_prueba` excluidos) | Control | {_fmt_metrica(bh['expresabilidad'])} | {br['expresabilidad']} | {_fmt_metrica(sh['expresabilidad'])} | {sr['expresabilidad']} |",
+    ]
+    rev_sec_txt = _texto_revisores(sh["requisitos_verificados"], sr["requisitos_verificados"]).strip()
+    if rev_sec_txt:
+        lineas.extend(["", f"> Revisores (`{disp_sec}`): {rev_sec_txt.removeprefix('(').removesuffix(')')}."])
+    lineas.extend(
+        [
+            "",
+            f"### Detección por error inyectado ({disp_sec})",
+        "",
+        "```mermaid",
+        "xychart-beta",
+        f'    title "Corridas de {disp_sec} que detectan cada error (sobre {max(n_sh, n_sr)})"',
+        f"    x-axis [{', '.join(json.dumps(eid) for eid in se_ids)}]",
+        f'    y-axis "Corridas que lo detectan" 0 --> {max(n_sh, n_sr)}',
+        f"    bar [{', '.join(se_h)}]",
+        f"    bar [{', '.join(se_r)}]",
+        "```",
+        "",
+        "| Error | Requisito afectado | Herramienta | Referencia |",
+        "|---|---|---|---|",
+        ]
+    )
+    for err in sec["errores"]:
+        eid = err["id"]
+        lineas.append(
+            f"| `{eid}` | {err['requisito']} | {sh['deteccion_por_error'][eid]} / {n_sh} | {sr['deteccion_por_error'][eid]} / {n_sr} |"
+        )
+    lineas.extend(
+        [
+            "",
+            f"### Resultados por corrida ({disp_sec})",
+            "",
+            "| Corrida | Rama | Detección | Cobertura | Cumple (`correcto`) | SysML v2 (`sysmlpy`) |",
+            "|---|---|---|---|---|---|",
+        ]
+    )
+    for rama_nombre in ("herramienta", "referencia"):
+        for c in sec["ramas"][rama_nombre]["corridas"]:
+            sysml_txt = "sí" if c["modelo_sysml_valido"] else "no"
+            lineas.append(
+                f"| `{c['corrida']}` | {rama_nombre} | {c['deteccion_errores']:.1f} % | "
+                f"{c['cobertura_estructural']:.1f} % | {c['cumplimiento_correcto']:.1f} % | {sysml_txt} |"
+            )
+    lineas.extend(["", "### Hallazgos de generalización", ""])
+    for hallazgo in gen["hallazgos"]:
+        lineas.append(f"- {hallazgo}")
+    return lineas
 
 
 def renderizar_markdown(resultados: dict[str, Any]) -> str:
@@ -362,12 +548,7 @@ def renderizar_markdown(resultados: dict[str, Any]) -> str:
 
     rev_h_obj = h["requisitos_verificados"]
     rev_r_obj = r["requisitos_verificados"]
-    acuerdo_txt = (
-        f" (acuerdo entre revisores: herramienta {rev_h_obj['acuerdo_medio']:.1f} %, "
-        f"referencia {rev_r_obj['acuerdo_medio']:.1f} %)"
-        if rev_h_obj.get("disponible") and rev_r_obj.get("disponible") and rev_h_obj.get("acuerdo_medio") is not None
-        else ""
-    )
+    acuerdo_txt = _texto_revisores(rev_h_obj, rev_r_obj)
 
     admonition = "success" if dec["aceptada"] else "failure"
     titulo_veredicto = "Hipótesis aceptada" if dec["aceptada"] else "Hipótesis rechazada"
@@ -425,6 +606,14 @@ def renderizar_markdown(resultados: dict[str, Any]) -> str:
             f"| `{eid}` | {err['requisito']} | {h['deteccion_por_error'][eid]} / {n_h} | {r['deteccion_por_error'][eid]} / {n_r} |"
         )
 
+    if dispositivo == "enchufe" and "E01" in e_ids:
+        lineas.extend(
+            [
+                "",
+                "> Nota: en la rama `referencia`, la prueba asociada a `REQ-008` usa un tiempo de espera de 2 s que coincide justo con el retardo introducido por `E01` (2 s), por lo que esa prueba concreta resulta inestable frente a `E01` sin alterar la detección global del error.",
+            ]
+        )
+
     lineas.extend(
         [
             "",
@@ -442,21 +631,41 @@ def renderizar_markdown(resultados: dict[str, Any]) -> str:
                 f"{c['cobertura_estructural']:.1f} % | {c['cumplimiento_correcto']:.1f} % | {sysml_txt} |"
             )
 
+    if "generalizacion" in resultados:
+        lineas.extend(_renderizar_generalizacion(resultados, resultados["generalizacion"]))
+
+    cumple_det = dec["diferencia_deteccion_pp"] >= dec["umbral_pp"]
+    estado_det = (
+        f"cumple el umbral de +{dec['umbral_pp']:.0f} pp"
+        if cumple_det
+        else f"queda por debajo del umbral de +{dec['umbral_pp']:.0f} pp"
+    )
     lineas.extend(
         [
             "",
             "## Veredicto sobre la hipótesis",
             "",
             f'!!! {admonition} "{titulo_veredicto}"',
-            f"    **Decisión oficial:** **{dec['veredicto'].capitalize()}** ({dec['criterio']}).",
+            f"    **Decisión oficial (`{dispositivo}`):** **{dec['veredicto'].capitalize()}** ({dec['criterio']}).",
             "",
-            f"    - En **detección de errores inyectados**, la herramienta alcanza **{h['deteccion_errores']['media']:.1f} % (± {h['deteccion_errores']['desviacion_tipica']:.1f})** frente a **{r['deteccion_errores']['media']:.1f} % (± {r['deteccion_errores']['desviacion_tipica']:.1f})** de la IA directa: una ventaja de **{dif_det}**, superando ampliamente el umbral de +{dec['umbral_pp']:.0f} pp con menos de la mitad de dispersión entre repeticiones.",
+            f"    - En **detección de errores inyectados**, la herramienta alcanza **{h['deteccion_errores']['media']:.1f} % (± {h['deteccion_errores']['desviacion_tipica']:.1f})** frente a **{r['deteccion_errores']['media']:.1f} % (± {r['deteccion_errores']['desviacion_tipica']:.1f})** de la IA directa: diferencia de **{dif_det}** ({estado_det}).",
             f"    - En **validez formal del modelo SysML v2 (`sysmlpy`)**, las plantillas deterministas logran un **{h['validez_modelo_sysml']['media']:.1f} %** frente al **{r['validez_modelo_sysml']['media']:.1f} %** de la referencia.",
         ]
     )
     if dec["diferencia_requisitos_verificados_pp"] is not None:
+        cumple_rev = dec["diferencia_requisitos_verificados_pp"] >= dec["umbral_pp"]
+        estado_rev = (
+            f"alcanza el umbral de +{dec['umbral_pp']:.0f} pp"
+            if cumple_rev
+            else f"queda por debajo del umbral de +{dec['umbral_pp']:.0f} pp"
+        )
+        provisional = (
+            " (provisional con un solo revisor; pendiente del segundo revisor para el acuerdo y el cierre definitivo)"
+            if rev_h_obj.get("acuerdo_medio") is None or rev_r_obj.get("acuerdo_medio") is None
+            else ""
+        )
         lineas.append(
-            f"    - En **requisitos verificados por una prueba correcta**, la herramienta obtiene **{rev_h_obj['media']:.1f} %** frente a **{rev_r_obj['media']:.1f} %** (**{dif_rev}**)."
+            f"    - En **requisitos verificados por una prueba correcta**, la herramienta obtiene **{rev_h_obj['media']:.1f} % (± {rev_h_obj['desviacion_tipica']:.1f})** frente a **{rev_r_obj['media']:.1f} % (± {rev_r_obj['desviacion_tipica']:.1f})**: diferencia de **{dif_rev}** ({estado_rev}){provisional}."
         )
     lineas.append("")
     return "\n".join(lineas)
@@ -470,11 +679,32 @@ def calcular_y_guardar(
 ) -> dict[str, Any]:
     """Calcula las métricas y escribe ``evaluacion/resultados.json`` y ``docs/resultados.md``."""
     raiz = Path(raiz)
-    resultados = calcular_metricas(raiz, dispositivo=dispositivo)
-    ruta_json = salida_json or (raiz / "evaluacion" / "resultados.json")
-    ruta_md = salida_md or (raiz / "docs" / "resultados.md")
+    if dispositivo == "enchufe":
+        resultados = calcular_metricas(raiz, dispositivo="enchufe")
+        if _hay_corridas_ejecutadas(raiz, "cerradura"):
+            res_sec = calcular_metricas(raiz, dispositivo="cerradura")
+            resultados["generalizacion"] = construir_generalizacion(resultados, res_sec)
+        ruta_json = salida_json or (raiz / "evaluacion" / "resultados.json")
+        ruta_md = salida_md or (raiz / "docs" / "resultados.md")
+        escribir_json(ruta_json, resultados)
+        ruta_md.parent.mkdir(parents=True, exist_ok=True)
+        ruta_md.write_text(renderizar_markdown(resultados), encoding="utf-8")
+        return resultados
 
-    escribir_json(ruta_json, resultados)
-    ruta_md.parent.mkdir(parents=True, exist_ok=True)
-    ruta_md.write_text(renderizar_markdown(resultados), encoding="utf-8")
-    return resultados
+    res_disp = calcular_metricas(raiz, dispositivo=dispositivo)
+    ruta_json = salida_json or (raiz / "evaluacion" / f"resultados-{dispositivo}.json")
+    escribir_json(ruta_json, res_disp)
+
+    if salida_md is None and _hay_corridas_ejecutadas(raiz, "enchufe"):
+        base = calcular_metricas(raiz, dispositivo="enchufe")
+        base["generalizacion"] = construir_generalizacion(base, res_disp)
+        if salida_json is None:
+            escribir_json(raiz / "evaluacion" / "resultados.json", base)
+        ruta_md = raiz / "docs" / "resultados.md"
+        ruta_md.parent.mkdir(parents=True, exist_ok=True)
+        ruta_md.write_text(renderizar_markdown(base), encoding="utf-8")
+    else:
+        ruta_md = salida_md or (raiz / "docs" / "resultados.md")
+        ruta_md.parent.mkdir(parents=True, exist_ok=True)
+        ruta_md.write_text(renderizar_markdown(res_disp), encoding="utf-8")
+    return res_disp
