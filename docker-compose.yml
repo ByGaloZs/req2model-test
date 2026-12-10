@@ -29,7 +29,7 @@ x-flujo: &flujo
 services:
   broker:
     build: ./broker
-    environment:
+    environment: &entorno-broker
       # Credenciales de PRUEBA, solo para el entorno local y el CI (ver .env.example).
       MQTT_USUARIO: ${MQTT_USUARIO:-req2model}
       MQTT_CONTRASENA: ${MQTT_CONTRASENA:-req2model-prueba-local}
@@ -49,6 +49,25 @@ services:
       ENCHUFE_ERRORES: ${ENCHUFE_ERRORES:-}
     depends_on:
       broker:
+        condition: service_healthy
+
+  # Demo (cambio errores-en-la-web): el mismo enchufe con un error inyectado, en su propio
+  # bróker para que sus pruebas no alteren al enchufe correcto. Desde la web, "Ejecutar con
+  # E03" ejecuta contra él las pruebas de una corrida de la demo. Otro error:
+  #   DEMO_ERROR=E05 docker compose up -d --build
+  broker-con-error:
+    build: ./broker
+    environment: *entorno-broker
+
+  enchufe-con-error:
+    build: ./simuladores/enchufe
+    environment:
+      MQTT_HOST: broker-con-error
+      MQTT_PUERTO: "1883"
+      MQTT_ENCHUFE_CONTRASENA: ${MQTT_ENCHUFE_CONTRASENA:-enchufe-prueba-local}
+      ENCHUFE_ERRORES: ${DEMO_ERROR:-E03}
+    depends_on:
+      broker-con-error:
         condition: service_healthy
 
   # Solo para la evaluación de generalización (cambio cerradura-evaluacion): el comando único
@@ -76,12 +95,17 @@ services:
       COPILOT_GITHUB_TOKEN: ${COPILOT_GITHUB_TOKEN:-}
       # Hora local en el nombre y la fecha de las corridas generadas en la demo.
       TZ: Europe/Madrid
+      # El enchufe con error de la demo (cambio errores-en-la-web).
+      REQ2MODEL_DEMO_ERROR: ${DEMO_ERROR:-E03}
+      REQ2MODEL_DEMO_MQTT_HOST: broker-con-error
     volumes:
       - ./schemas:/datos/schemas:ro
       - ./entradas:/datos/entradas:ro
       - ./salidas:/datos/salidas
       # La demo (demo/): lo que se genera y se ejecuta desde la web para la presentación.
       - ./demo:/datos/demo
+      # Los errores inyectados de cada simulador (errores.md), para decir qué detecta cada corrida.
+      - ./simuladores:/datos/simuladores:ro
     ports:
       - "8000:8000"
     depends_on:

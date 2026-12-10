@@ -66,11 +66,11 @@ nav a.active { color: #fff; border-bottom-color: var(--ambar); }
 .estado.error { color: #ffa8a8; }
 .estado.error::before { background: #ff6b6b; }
 
-main { max-width: 76rem; padding: 2.25rem 2rem 4rem; }
+main { padding: 2.25rem 2rem 4rem; }
 h1 { margin: 0 0 0.5rem; font: 700 2.25rem/1.1 var(--titulos); letter-spacing: -0.01em; }
 h2 { margin: 2.25rem 0 0.75rem; font: 600 1.25rem/1.25 var(--titulos); }
 h2 small { font-family: var(--texto); font-weight: 400; color: var(--grafito); }
-.entradilla { max-width: 66ch; color: var(--grafito); margin: 0 0 2rem; }
+.entradilla { color: var(--grafito); margin: 0 0 2rem; }
 .entradilla code { color: var(--tinta); }
 
 button {
@@ -122,6 +122,11 @@ tbody th { font-weight: 500; }
 .generacion.en_curso { color: var(--curso); font-weight: 600; font-variant-numeric: tabular-nums; }
 .generacion.terminado { color: var(--cumple); }
 .generacion.error { color: var(--falla); }
+.enchufe-con-error { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--falla); background: var(--falla-suave); font-size: 0.9375rem; }
+.con-error { display: block; margin-top: 0.2rem; font-weight: 600; }
+.con-error.detectado { color: var(--cumple); }
+.con-error.no_detectado, .con-error.error { color: var(--falla); }
+.con-error.en_curso { color: var(--curso); }
 .pie-demo { display: flex; justify-content: flex-end; padding: 0.75rem 1.25rem; border-top: 1px solid var(--regla); }
 button.secundario { background: var(--superficie); color: var(--tinta); }
 button.secundario:hover { background: var(--ambar-suave); border-color: var(--tinta); }
@@ -133,11 +138,21 @@ button.secundario:disabled { color: var(--sin); border-color: var(--regla); back
 .acciones { white-space: nowrap; text-align: right; }
 /* Tabla de corridas: el nombre a la izquierda y el resto de columnas centradas bajo su título */
 .corridas thead th + th, .corridas td { text-align: center; }
-.corridas .progreso .tramos { margin-inline: auto; }
-.acciones > * + * { margin-left: 0.85rem; }
+/* Botones en una línea y enlaces debajo, para que la tabla quepa con «Ejecutar con E03» */
+/* Botones y enlaces en una línea si caben; si no, los enlaces bajan a la siguiente */
+.acciones { white-space: normal; }
+.acciones > span { display: inline-block; vertical-align: middle; margin: 0.25rem 0.6rem; white-space: nowrap; }
+.acciones > span > * + * { margin-left: 0.85rem; }
+/* Reparto del ancho de la tabla de corridas: lo que sobra va al estado y a las acciones */
+.corridas tbody th { width: 20%; }
+.corridas .rama { width: 9%; }
+.corridas .fecha { width: 12%; }
+.corridas .progreso { width: 22%; min-width: 13rem; }
+.corridas .acciones { width: 37%; }
+.corridas .tramos { max-width: 18rem; margin-inline: auto; }
 
 /* Progreso de una corrida: tres tramos = transformación, ejecución de las pruebas, informe */
-.progreso { width: 13rem; font-size: 0.875rem; color: var(--grafito); }
+.progreso { font-size: 0.875rem; color: var(--grafito); }
 .tramos { display: flex; gap: 3px; margin-bottom: 0.35rem; }
 .tramos i { flex: 1; height: 4px; background: var(--regla); }
 .progreso.sin_ejecutar .tramos i { background: var(--rayado); opacity: 0.6; }
@@ -243,13 +258,16 @@ button.secundario:disabled { color: var(--sin); border-color: var(--regla); back
 .tabla-informe caption { padding-left: 0; }
 .tabla-informe { margin-top: 0; }
 .tabla-informe tbody th { position: relative; width: 46%; }
+/* El texto del requisito a la izquierda; veredicto, elemento y pruebas centrados bajo su título */
+.tabla-informe thead th + th, .tabla-informe td { text-align: center; }
+.tabla-informe .prueba:last-child { margin-right: 0; }
 .tabla-informe tbody th::before { content: ''; position: absolute; left: 0; top: -1px; bottom: 0; width: 5px; }
 .tabla-informe tbody tr.cumple th::before { background: var(--cumple); }
 .tabla-informe tbody tr.falla th::before { background: var(--falla); }
 .tabla-informe tbody tr.sin_prueba th::before { background: var(--rayado), var(--sin-suave); }
 .tabla-informe tbody tr:target > * { background: var(--ambar-suave); }
 .id-requisito { font: 700 1rem var(--titulos); }
-.texto-requisito { margin: 0.15rem 0 0; max-width: 60ch; font-weight: 400; font-size: 0.9375rem; color: var(--grafito); }
+.texto-requisito { margin: 0.15rem 0 0; max-width: 90ch; font-weight: 400; font-size: 0.9375rem; color: var(--grafito); }
 .veredicto { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 2px; font-weight: 600; font-size: 0.8125rem; }
 .veredicto.cumple { background: var(--cumple-suave); color: var(--cumple); }
 .veredicto.falla { background: var(--falla-suave); color: var(--falla); }
@@ -257,6 +275,16 @@ button.secundario:disabled { color: var(--sin); border-color: var(--regla); back
 .prueba { display: inline-block; margin-right: 0.75rem; }
 .sin-traza { color: var(--sin); font-size: 0.875rem; }
 .prueba-suelta { margin-top: 1.5rem; }
+
+/* Errores inyectados: la métrica principal de la evaluación, debajo de la tabla de requisitos */
+.errores-inyectados { margin-top: 3rem; }
+.errores-inyectados > h2 { margin: 0 0 0.35rem; font: 700 1.625rem/1.15 var(--titulos); }
+.errores-inyectados > .explicacion { margin: 0 0 1rem; max-width: 70ch; color: var(--grafito); }
+.total-detectados { margin: 0 0 1rem; font-size: 1.0625rem; }
+.total-detectados strong { font: 700 1.75rem var(--titulos); }
+.total-detectados small { font-size: 0.875rem; color: var(--grafito); }
+.tabla-errores tbody th { width: 40%; }
+.tabla-errores td:nth-child(2) { width: 22%; font-size: 0.9375rem; }
 
 /* Pantallas medianas: cada corrida pasa a ser una ficha */
 @media (max-width: 1120px) {
@@ -271,6 +299,9 @@ button.secundario:disabled { color: var(--sin); border-color: var(--regla); back
     gap: 0.5rem 0.85rem; white-space: normal;
   }
   .corridas .acciones > * + * { margin-left: 0; }
+  .corridas .acciones > span { margin: 0; }
+  .corridas tbody th, .corridas .rama, .corridas .fecha, .corridas .progreso, .corridas .acciones { width: auto; min-width: 0; }
+  .corridas .tramos { max-width: none; margin-inline: 0; }
 }
 
 /* Móvil */
@@ -293,7 +324,7 @@ button.secundario:disabled { color: var(--sin); border-color: var(--regla); back
   .cinta-numeros { display: none; }
   .tabla-informe tr { position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.5rem 1rem; padding: 0.9rem 1rem 0.9rem 1.25rem; }
   .tabla-informe tbody tr + tr { border-top: 1px solid var(--regla); }
-  .tabla-informe th, .tabla-informe td { padding: 0; border: 0 !important; }
+  .tabla-informe th, .tabla-informe td { padding: 0; border: 0 !important; text-align: left; }
   .tabla-informe tbody th { position: static; grid-column: 1 / -1; width: auto; }
   .tabla-informe tbody th::before { top: 0; }
 }

@@ -400,6 +400,89 @@ describe('pantalla Informe', () => {
   })
 })
 
+// Escenarios que el cambio errores-en-la-web añade a la spec interfaz-web.
+describe('errores inyectados', () => {
+  const error = (id, estado, pruebas = []) => ({
+    id,
+    requisito: `REQ-0${id.slice(1)} (algo)`,
+    comportamiento: `Comportamiento de \`${id}\``,
+    estado,
+    pruebas,
+  })
+
+  it('el informe dice qué errores detecta la corrida y con qué pruebas', async () => {
+    montar(`/informe?corrida=${HERRAMIENTA}`, {
+      [`/api/corridas/${HERRAMIENTA}/errores`]: {
+        errores: [error('E01', 'detectado', ['test_VER_001']), error('E02', 'no_detectado'), error('E03', 'sin_ejecutar')],
+        ejecutados: 2,
+        detectados: 1,
+      },
+    })
+    const seccion = await screen.findByRole('region', { name: 'Errores inyectados' })
+    expect(seccion.querySelector('.total-detectados').textContent).toBe('Detecta 1 de 2 errores ejecutados · 1 sin ejecutar con esta corrida')
+    const filas = within(seccion).getAllByRole('row').slice(1)
+    expect(filas.map((f) => within(f).getByRole('rowheader').querySelector('.id-requisito').textContent)).toEqual(['E01', 'E02'])
+    expect(within(filas[0]).getByText('Detectado')).toBeTruthy()
+    expect(within(filas[0]).getByRole('link', { name: 'test_VER_001' }).getAttribute('href')).toBe(
+      `/resultado?corrida=${encodeURIComponent(HERRAMIENTA)}&prueba=test_VER_001`,
+    )
+    expect(within(filas[1]).getByText('No detectado')).toBeTruthy()
+    expect(within(filas[1]).getByText('Ninguna prueba lo nota')).toBeTruthy()
+    // Las comillas invertidas de errores.md se ven como código.
+    expect(within(filas[0]).getByText('E01', { selector: 'code' })).toBeTruthy()
+  })
+
+  it('avisa si la corrida no se ha ejecutado contra ningún enchufe con errores', async () => {
+    montar(`/informe?corrida=${HERRAMIENTA}`, {
+      [`/api/corridas/${HERRAMIENTA}/errores`]: { errores: [error('E01', 'sin_ejecutar')], ejecutados: 0, detectados: 0 },
+    })
+    expect(await screen.findByText(/no se ha ejecutado contra ningún enchufe con errores/)).toBeTruthy()
+  })
+
+  it('en la demo, ejecuta con el enchufe con error después del correcto y dice si lo detecta', async () => {
+    const H = 'demo-20261210-1130-enchufe-herramienta-1'
+    const R = 'demo-20261210-1135-enchufe-referencia-1'
+    let ejecutada = false
+    const corrida = (nombre, rama, tiene_informe, con_error) => ({
+      corrida: nombre,
+      dispositivo: 'enchufe',
+      rama,
+      fecha: '2026-12-10T12:00:00+01:00',
+      tiene_informe,
+      con_error,
+    })
+    const estados = [
+      { corrida: H, variante: 'E03', estado: 'en_curso', paso: 'espera', mensaje: null },
+      { corrida: H, variante: 'E03', estado: 'terminado', paso: null, mensaje: null },
+    ]
+    montar('/', {
+      '/api/demo': () => ({
+        generacion_disponible: true,
+        motivo: null,
+        enchufe_con_error: { id: 'E03', requisito: 'REQ-006 (`TOGGLE` conmuta)', comportamiento: '`TOGGLE` siempre enciende.' },
+        corridas: [
+          corrida(H, 'herramienta', true, ejecutada ? 'detectado' : 'sin_ejecutar'),
+          corrida(R, 'referencia', false, 'sin_ejecutar'),
+        ],
+      }),
+      [`POST /api/corridas/${H}/ejecutar?variante=E03`]: () => {
+        ejecutada = true
+        return { corrida: H, variante: 'E03', estado: 'en_curso', paso: 'ejecucion', mensaje: null }
+      },
+      [`/api/corridas/${H}/estado?variante=E03`]: () => estados.shift() ?? estados.at(-1),
+    })
+    const bloque = await screen.findByRole('region', { name: 'Demo en vivo' })
+    await within(bloque).findByText(H)
+    expect((await within(bloque).findByText(/Enchufe con error: E03/)).closest('p').textContent).toMatch(/Rompe REQ-006/)
+    const filaH = within(within(bloque).getByText(H).closest('tr'))
+    const filaR = within(within(bloque).getByText(R).closest('tr'))
+    // La referencia aún no se ha probado con el enchufe correcto.
+    expect(filaR.getByRole('button', { name: 'Ejecutar con E03' }).disabled).toBe(true)
+    fireEvent.click(filaH.getByRole('button', { name: 'Ejecutar con E03' }))
+    await waitFor(() => expect(filaH.getByRole('status').textContent).toBe('TerminadoCon E03: lo detecta'))
+  })
+})
+
 // Escenarios que el cambio prompts-en-la-web añade a la spec interfaz-web.
 describe('pantalla Prompts', () => {
   it('va entre Resultado e Informe en la navegación', async () => {

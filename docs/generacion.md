@@ -121,6 +121,8 @@ Para la presentación, la web puede generar corridas del enchufe con el LLM y ej
     Sin el token, todo funciona igual, pero los botones "Generar" salen desactivados.
 
 2. En http://localhost:5173, pulsa "Generar con la herramienta" o "Generar con la IA directa". La herramienta tarda alrededor de un minuto por intento, y la IA directa algo menos. Al terminar, la corrida aparece en la tabla como "Sin ejecutar".
-3. Pulsa "Ejecutar" para ver la transformación, las pruebas contra el enchufe simulado y el informe. Ejecuta una corrida cada vez: las dos usan el mismo enchufe simulado y, a la vez, las pruebas de una alteran las de la otra. Después, "Ver resultado", "Prompts" y "Ver informe".
+3. Pulsa "Ejecutar" para ver la transformación, las pruebas contra el enchufe simulado correcto y el informe. Si lanzas varias, esperan su turno ("En espera"): todas usan el mismo enchufe simulado.
+4. Pulsa "Ejecutar con E03" para ejecutar las mismas pruebas contra el enchufe con error de la demo (`E03`: `TOGGLE` siempre enciende, rompe REQ-006). La fila dice si la corrida **lo detecta**: alguna prueba que pasaba con el enchufe correcto falla con el error. Hazlo con una corrida de la herramienta y otra de la IA directa para compararlas. Otro error: `DEMO_ERROR=E05 docker compose up -d --build`.
+5. "Ver resultado", "Ver prompts" y "Ver informe". El informe muestra, debajo de los requisitos, la sección "Errores inyectados". En las corridas de `salidas/` tiene los diez errores de la evaluación.
 
 "Reiniciar demo" borra todas las corridas de `demo/`, para ensayar las veces que haga falta.

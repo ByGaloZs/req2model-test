@@ -156,6 +156,7 @@
     },
     "/api/corridas/20261206-1030-enchufe-herramienta-1/estado": {
       "corrida": "20261206-1030-enchufe-herramienta-1",
+      "variante": "correcto",
       "estado": "terminado",
       "paso": null,
       "mensaje": null
@@ -223,6 +224,7 @@
     },
     "/api/corridas/20261206-1035-enchufe-referencia-1/estado": {
       "corrida": "20261206-1035-enchufe-referencia-1",
+      "variante": "correcto",
       "estado": "sin_ejecutar",
       "paso": null,
       "mensaje": null
@@ -292,6 +294,7 @@
     "/api/demo": {
       "generacion_disponible": false,
       "motivo": "Para generar en vivo, levanta el sistema con COPILOT_GITHUB_TOKEN en el entorno (source ~/.config/req2model/copilot.env && docker compose up -d --build).",
+      "enchufe_con_error": null,
       "corridas": []
     }
   }

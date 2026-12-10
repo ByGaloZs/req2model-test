@@ -107,6 +107,7 @@ def test_corrida_sin_ejecutar(cliente):
     assert "todavía no se ha ejecutado" in respuesta.json()["detail"]
     assert cliente.get(f"/api/corridas/{HERRAMIENTA}/estado").json() == {
         "corrida": HERRAMIENTA,
+        "variante": "correcto",
         "estado": "sin_ejecutar",
         "paso": None,
         "mensaje": None,
@@ -133,11 +134,17 @@ def test_ejecucion_sin_credenciales(cliente, raiz, monkeypatch):
 
     lanzada = cliente.post(f"/api/corridas/{HERRAMIENTA}/ejecutar")
     assert lanzada.status_code == 202
-    assert lanzada.json() == {"corrida": HERRAMIENTA, "estado": "en_curso", "paso": "transformacion", "mensaje": None}
+    assert lanzada.json() == {
+        "corrida": HERRAMIENTA,
+        "variante": "correcto",
+        "estado": "en_curso",
+        "paso": "transformacion",
+        "mensaje": None,
+    }
 
     # El cliente de pruebas espera a que acabe la tarea en segundo plano.
     estado = cliente.get(f"/api/corridas/{HERRAMIENTA}/estado").json()
-    assert estado == {"corrida": HERRAMIENTA, "estado": "terminado", "paso": None, "mensaje": None}
+    assert estado == {"corrida": HERRAMIENTA, "variante": "correcto", "estado": "terminado", "paso": None, "mensaje": None}
     assert (raiz / "salidas" / HERRAMIENTA / "informe.json").is_file()
     informe = cliente.get(f"/api/corridas/{HERRAMIENTA}/informe").json()
     assert [f["veredicto"] for f in informe["requisitos"]] == ["cumple", "cumple", "falla", "sin_prueba"]

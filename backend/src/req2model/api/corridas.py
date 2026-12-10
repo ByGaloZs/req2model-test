@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import threading
 from pathlib import Path
@@ -10,11 +11,32 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
-from req2model.ejecucion.corridas import CorridaNoEncontrada, carpeta_de, leer_json, listar
-from req2model.ejecucion.flujo import PASOS, flujo
+from req2model.ejecucion.corridas import (
+    CORRECTO,
+    PREFIJO_DEMO,
+    VARIANTE,
+    CorridaNoEncontrada,
+    carpeta_de,
+    leer_json,
+    listar,
+)
+from req2model.ejecucion.ejecutar import ejecutar as ejecutar_pruebas
+from req2model.ejecucion.flujo import EJECUCION, PASOS, flujo
 from req2model.ejecucion.informe import requisitos_de
+from req2model.ejecucion.plugin import ERROR as PRUEBA_CON_ERROR
+from req2model.ejecucion.plugin import FALLA, PASA
 
 SIN_EJECUTAR, EN_CURSO, TERMINADO, ERROR = "sin_ejecutar", "en_curso", "terminado", "error"
+# Paso mientras otra corrida usa el mismo simulador (cambio errores-en-la-web).
+ESPERA = "espera"
+DETECTADO, NO_DETECTADO = "detectado", "no_detectado"
+
+
+def error_de_la_demo() -> tuple[str | None, str | None]:
+    """El error del enchufe de la demo y el bróker donde está (``None`` si no se ha configurado)."""
+    error = os.environ.get("REQ2MODEL_DEMO_ERROR") or None
+    host = os.environ.get("REQ2MODEL_DEMO_MQTT_HOST") or None
+    return (error, host) if error and VARIANTE.fullmatch(error) and error != CORRECTO else (None, None)
 
 
 class Dispositivo(BaseModel):
@@ -89,63 +111,149 @@ def mensajes_de(carpeta: Path) -> list[Mensaje]:
     return sorted(mensajes, key=lambda m: m.numero)
 
 
+class ErrorInyectado(BaseModel):
+    id: str
+    requisito: str
+    """Requisito que rompe, tal como lo describe ``errores.md``."""
+    comportamiento: str
+    estado: str
+    """``detectado``, ``no_detectado`` o ``sin_ejecutar``."""
+    pruebas: list[str]
+    """Pruebas que pasan contra ``correcto`` y fallan con este error."""
+
+
+class Deteccion(BaseModel):
+    errores: list[ErrorInyectado]
+    ejecutados: int
+    detectados: int
+
+
+def deteccion_de(carpeta: Path, raiz: Path) -> Deteccion:
+    """Errores inyectados que detecta una corrida, con la regla de la evaluación (``metricas``)."""
+    from req2model.evaluacion.ejecutar import ErrorDeEvaluacion
+    from req2model.evaluacion.metricas import catalogo_errores
+
+    dispositivo = leer_json(carpeta / "meta.json").get("dispositivo", "enchufe")
+    try:
+        catalogo = catalogo_errores(raiz, dispositivo)
+    except ErrorDeEvaluacion:
+        catalogo = []
+    resultados = carpeta / "resultados"
+    correcto = resultados / f"{CORRECTO}.json"
+    pasan = {r["prueba"] for r in leer_json(correcto) if r.get("resultado") == PASA} if correcto.is_file() else None
+    errores = []
+    for error in catalogo:
+        archivo = resultados / f"{error['id']}.json"
+        if pasan is None or not archivo.is_file():
+            estado, pruebas = SIN_EJECUTAR, []
+        else:
+            pruebas = [
+                r["prueba"]
+                for r in leer_json(archivo)
+                if r.get("prueba") in pasan and r.get("resultado") in (FALLA, PRUEBA_CON_ERROR)
+            ]
+            estado = DETECTADO if pruebas else NO_DETECTADO
+        errores.append(ErrorInyectado(**error, estado=estado, pruebas=pruebas))
+    return Deteccion(
+        errores=errores,
+        ejecutados=sum(e.estado != SIN_EJECUTAR for e in errores),
+        detectados=sum(e.estado == DETECTADO for e in errores),
+    )
+
+
 class EstadoFlujo(BaseModel):
     corrida: str
+    variante: str = CORRECTO
+    """``correcto`` o el error de la demo (``E03``…)."""
     estado: str
     """``sin_ejecutar``, ``en_curso``, ``terminado`` o ``error``."""
     paso: str | None = None
-    """Paso en curso: ``transformacion``, ``ejecucion`` o ``informe``."""
+    """Paso en curso: ``espera`` (otra corrida usa el simulador), ``transformacion``, ``ejecucion`` o ``informe``."""
     mensaje: str | None = None
 
 
 class Flujos:
-    """Estado de los flujos lanzados desde la API. Vive en memoria: se pierde al reiniciar."""
+    """Estado de los flujos lanzados desde la API. Vive en memoria: se pierde al reiniciar.
+
+    Cada corrida tiene un estado por variante: ``correcto`` (transformar, ejecutar e
+    informar) y, en la demo, el error del enchufe con error (solo ejecutar). Las
+    ejecuciones contra un mismo simulador van de una en una (cambio errores-en-la-web).
+    """
 
     def __init__(self, raiz: Path):
         self.raiz = raiz
-        self._estados: dict[str, EstadoFlujo] = {}
+        self._estados: dict[tuple[str, str], EstadoFlujo] = {}
         self._cerrojo = threading.Lock()
+        self._simuladores: dict[str, threading.Lock] = {}
 
-    def estado(self, corrida: str) -> EstadoFlujo:
+    def estado(self, corrida: str, variante: str = CORRECTO) -> EstadoFlujo:
         with self._cerrojo:
-            lanzado = self._estados.get(corrida)
+            lanzado = self._estados.get((corrida, variante))
         if lanzado is not None:
             return lanzado
-        # Sin flujo lanzado en este arranque: el informe guardado dice si ya se ejecutó.
+        # Sin flujo lanzado en este arranque: lo guardado dice si ya se ejecutó.
         carpeta = carpeta_de(corrida, self.raiz)
-        return EstadoFlujo(corrida=corrida, estado=TERMINADO if (carpeta / "informe.json").is_file() else SIN_EJECUTAR)
+        hecho = carpeta / "informe.json" if variante == CORRECTO else carpeta / "resultados" / f"{variante}.json"
+        return EstadoFlujo(corrida=corrida, variante=variante, estado=TERMINADO if hecho.is_file() else SIN_EJECUTAR)
 
-    def reservar(self, corrida: str) -> bool:
+    def reservar(self, corrida: str, variante: str = CORRECTO) -> bool:
         """Marca la corrida como en curso. Devuelve ``False`` si ya lo estaba."""
         with self._cerrojo:
-            actual = self._estados.get(corrida)
+            actual = self._estados.get((corrida, variante))
             if actual is not None and actual.estado == EN_CURSO:
                 return False
-            self._estados[corrida] = EstadoFlujo(corrida=corrida, estado=EN_CURSO, paso=PASOS[0])
+            paso = PASOS[0] if variante == CORRECTO else EJECUCION
+            self._estados[(corrida, variante)] = EstadoFlujo(
+                corrida=corrida, variante=variante, estado=EN_CURSO, paso=paso
+            )
             return True
 
     def alguna_en_curso(self, corridas: list[str]) -> bool:
         with self._cerrojo:
-            return any(self._estados.get(c) is not None and self._estados[c].estado == EN_CURSO for c in corridas)
+            return any(e.estado == EN_CURSO for (c, _), e in self._estados.items() if c in corridas)
 
     def olvidar(self, corridas: list[str]) -> None:
-        """Olvida el estado en memoria de esas corridas (al reiniciar la demo)."""
+        """Olvida el estado en memoria de esas corridas, en todas sus variantes (al reiniciar la demo)."""
         with self._cerrojo:
-            for c in corridas:
-                self._estados.pop(c, None)
+            for clave in [k for k in self._estados if k[0] in corridas]:
+                del self._estados[clave]
 
-    def _anotar(self, corrida: str, estado: str, paso: str | None = None, mensaje: str | None = None) -> None:
+    def _anotar(
+        self, corrida: str, estado: str, paso: str | None = None, mensaje: str | None = None, variante: str = CORRECTO
+    ) -> None:
         with self._cerrojo:
-            self._estados[corrida] = EstadoFlujo(corrida=corrida, estado=estado, paso=paso, mensaje=mensaje)
+            self._estados[(corrida, variante)] = EstadoFlujo(
+                corrida=corrida, variante=variante, estado=estado, paso=paso, mensaje=mensaje
+            )
 
-    def ejecutar(self, corrida: str) -> None:
+    def _simulador(self, variante: str) -> threading.Lock:
+        with self._cerrojo:
+            return self._simuladores.setdefault(variante, threading.Lock())
+
+    def ejecutar(self, corrida: str, variante: str = CORRECTO, entorno: dict[str, str] | None = None) -> None:
         """Ejecuta el flujo de una corrida reservada. Nunca lanza: el fallo queda en el estado."""
+
+        def anotar(paso: str) -> None:
+            self._anotar(corrida, EN_CURSO, paso, variante=variante)
+
+        simulador = self._simulador(variante)
+        if not simulador.acquire(blocking=False):
+            # Otra corrida usa este simulador: sus pruebas alterarían las de esta.
+            anotar(ESPERA)
+            simulador.acquire()
         try:
-            flujo(carpeta_de(corrida, self.raiz), self.raiz, lambda paso: self._anotar(corrida, EN_CURSO, paso))
+            carpeta = carpeta_de(corrida, self.raiz)
+            if variante == CORRECTO:
+                flujo(carpeta, self.raiz, anotar)
+            else:
+                anotar(EJECUCION)
+                ejecutar_pruebas(carpeta, variante, entorno=entorno)
         except Exception as e:  # noqa: BLE001 - cualquier fallo se muestra en la web
-            self._anotar(corrida, ERROR, mensaje=str(e))
+            self._anotar(corrida, ERROR, mensaje=str(e), variante=variante)
         else:
-            self._anotar(corrida, TERMINADO)
+            self._anotar(corrida, TERMINADO, variante=variante)
+        finally:
+            simulador.release()
 
 
 def crear_router(raiz: Path) -> tuple[APIRouter, Flujos]:
@@ -223,16 +331,46 @@ def crear_router(raiz: Path) -> tuple[APIRouter, Flujos]:
         status_code=202,
         summary="Transforma, ejecuta e informa en segundo plano",
     )
-    def ejecutar(corrida: str, tareas: BackgroundTasks) -> EstadoFlujo:
-        carpeta(corrida)
-        if not flujos.reservar(corrida):
+    def ejecutar(corrida: str, tareas: BackgroundTasks, variante: str = CORRECTO) -> EstadoFlujo:
+        c = carpeta(corrida)
+        entorno = None
+        if variante != CORRECTO:
+            # Con error, solo la demo: las corridas de salidas/ son los datos de la evaluación.
+            error, host = error_de_la_demo()
+            if not corrida.startswith(PREFIJO_DEMO):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Solo las corridas de la demo se ejecutan con error desde la web; "
+                    "las de salidas/ se evalúan con python -m req2model.evaluacion ejecutar.",
+                )
+            if variante != error:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"El enchufe con error de la demo tiene {error}, no {variante}."
+                    if error
+                    else "El sistema no tiene enchufe con error para la demo.",
+                )
+            if not (c / "resultados" / f"{CORRECTO}.json").is_file():
+                raise HTTPException(
+                    status_code=409, detail="Ejecuta antes la corrida con el enchufe correcto: sin eso no se sabe qué detecta."
+                )
+            entorno = {"MQTT_HOST": host}
+        if not flujos.reservar(corrida, variante):
             raise HTTPException(status_code=409, detail=f"La corrida {corrida} ya se está ejecutando.")
-        tareas.add_task(flujos.ejecutar, corrida)
-        return flujos.estado(corrida)
+        tareas.add_task(flujos.ejecutar, corrida, variante, entorno)
+        return flujos.estado(corrida, variante)
 
     @router.get("/corridas/{corrida}/estado", response_model=EstadoFlujo, summary="Progreso del flujo")
-    def estado(corrida: str) -> EstadoFlujo:
+    def estado(corrida: str, variante: str = CORRECTO) -> EstadoFlujo:
         carpeta(corrida)
-        return flujos.estado(corrida)
+        if not VARIANTE.fullmatch(variante):
+            raise HTTPException(status_code=422, detail=f"Variante no válida: {variante!r}.")
+        return flujos.estado(corrida, variante)
+
+    @router.get(
+        "/corridas/{corrida}/errores", response_model=Deteccion, summary="Errores inyectados que detecta la corrida"
+    )
+    def errores(corrida: str) -> Deteccion:
+        return deteccion_de(carpeta(corrida), raiz)
 
     return router, flujos

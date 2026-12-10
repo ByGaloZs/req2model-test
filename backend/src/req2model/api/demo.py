@@ -23,7 +23,7 @@ from pydantic import BaseModel
 from req2model.ejecucion.corridas import PREFIJO_DEMO, leer_json, listar_demo
 from req2model.generacion.cliente import ClienteLLM
 
-from .corridas import EN_CURSO, ERROR, TERMINADO, Flujos, ResumenCorrida
+from .corridas import EN_CURSO, ERROR, SIN_EJECUTAR, TERMINADO, Flujos, ResumenCorrida, deteccion_de, error_de_la_demo
 
 SIN_GENERAR = "sin_generar"
 Rama = Literal["herramienta", "referencia"]
@@ -36,11 +36,24 @@ MOTIVO_SIN_TOKEN = (
 DISPOSITIVO_VALIDO = r"[a-z0-9_-]+"
 
 
+class ResumenDemo(ResumenCorrida):
+    con_error: str = SIN_EJECUTAR
+    """Si detecta el error de la demo: ``detectado``, ``no_detectado`` o ``sin_ejecutar``."""
+
+
+class ErrorDeLaDemo(BaseModel):
+    id: str
+    requisito: str
+    comportamiento: str
+
+
 class Demo(BaseModel):
     generacion_disponible: bool
     motivo: str | None = None
     """Por qué no se puede generar, si no se puede."""
-    corridas: list[ResumenCorrida]
+    enchufe_con_error: ErrorDeLaDemo | None = None
+    """Error del enchufe con error de la demo (cambio errores-en-la-web); ``null`` si no hay."""
+    corridas: list[ResumenDemo]
 
 
 class PeticionGenerar(BaseModel):
@@ -175,21 +188,41 @@ def crear_router_demo(
 
     @router.get("", response_model=Demo, summary="Corridas de la demo y si se puede generar")
     def demo() -> Demo:
+        id_error, _ = error_de_la_demo()
+        error = None
         corridas = []
         for c in listar_demo(raiz):
             meta = leer_json(c / "meta.json")
+            con_error = SIN_EJECUTAR
+            if id_error:
+                detectados = {e.id: e for e in deteccion_de(c, raiz).errores}
+                if id_error in detectados:
+                    con_error = detectados[id_error].estado
             corridas.append(
-                ResumenCorrida(
+                ResumenDemo(
                     corrida=PREFIJO_DEMO + c.name,
                     dispositivo=meta["dispositivo"],
                     rama=meta["rama"],
                     fecha=meta["fecha"],
                     tiene_informe=(c / "informe.json").is_file(),
+                    con_error=con_error,
                 )
             )
+        if id_error:
+            from req2model.evaluacion.ejecutar import ErrorDeEvaluacion
+            from req2model.evaluacion.metricas import catalogo_errores
+
+            try:
+                fila = next((e for e in catalogo_errores(raiz, "enchufe") if e["id"] == id_error), None)
+            except ErrorDeEvaluacion:
+                fila = None
+            error = ErrorDeLaDemo(**fila) if fila else ErrorDeLaDemo(id=id_error, requisito="", comportamiento="")
         disponible = hay_token()
         return Demo(
-            generacion_disponible=disponible, motivo=None if disponible else MOTIVO_SIN_TOKEN, corridas=corridas
+            generacion_disponible=disponible,
+            motivo=None if disponible else MOTIVO_SIN_TOKEN,
+            enchufe_con_error=error,
+            corridas=corridas,
         )
 
     @router.post(

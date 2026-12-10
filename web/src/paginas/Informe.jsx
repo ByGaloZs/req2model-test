@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { api, useCarga } from '../api.js'
 import { avisoDeCorridas, SelectorDeCorrida, useCorridaElegida } from '../corridas.jsx'
+import { ConCodigo } from '../texto.jsx'
 
 const VEREDICTOS = { cumple: 'Cumple', falla: 'Falla', sin_prueba: 'Sin prueba' }
 const METRICAS = [
@@ -15,13 +16,91 @@ const porcentaje = (p) => `${String(p).replace('.', ',').replace(/,0$/, '')} %`
 // El informe y, para el texto de cada requisito, el detalle de la corrida.
 async function cargar(corrida) {
   const detalle = await api.corrida(corrida)
+  // Los errores inyectados son un añadido: si no se pueden leer, el informe se muestra igual.
+  const errores = await api.errores(corrida).catch(() => null)
   try {
-    return { detalle, informe: await api.informe(corrida) }
+    return { detalle, informe: await api.informe(corrida), errores }
   } catch (e) {
     // 404: la corrida existe pero todavía no se ha ejecutado.
-    if (e.estado === 404) return { detalle, informe: null }
+    if (e.estado === 404) return { detalle, informe: null, errores }
     throw e
   }
+}
+
+// --- Errores inyectados (cambio errores-en-la-web) ------------------------------------
+const DETECCION = { detectado: 'Detectado', no_detectado: 'No detectado', sin_ejecutar: 'Sin ejecutar' }
+// El color de cada fila: detectar un error es el resultado bueno.
+const COLOR_DETECCION = { detectado: 'cumple', no_detectado: 'falla', sin_ejecutar: 'sin_prueba' }
+
+function ErroresInyectados({ corrida, deteccion }) {
+  const ejecutados = deteccion.errores.filter((e) => e.estado !== 'sin_ejecutar')
+  const sinEjecutar = deteccion.errores.length - ejecutados.length
+  const enResultado = (prueba) =>
+    `/resultado?corrida=${encodeURIComponent(corrida)}&prueba=${encodeURIComponent(prueba)}`
+  return (
+    <section className="errores-inyectados" aria-labelledby="titulo-errores">
+      <h2 id="titulo-errores">Errores inyectados</h2>
+      <p className="explicacion">
+        Las mismas pruebas, ejecutadas contra versiones del enchufe con un error cada una. Un error queda
+        detectado si alguna prueba que pasa con el enchufe correcto falla con el error.
+      </p>
+      {ejecutados.length ? (
+        <>
+          <p className="total-detectados">
+            Detecta <strong>{deteccion.detectados}</strong> de {ejecutados.length}{' '}
+            {ejecutados.length === 1 ? 'error ejecutado' : 'errores ejecutados'}
+            {sinEjecutar > 0 && (
+              <small>
+                {' '}
+                · {sinEjecutar} sin ejecutar con esta corrida
+              </small>
+            )}
+          </p>
+          <table className="bloque tabla-informe tabla-errores">
+            <thead>
+              <tr>
+                <th scope="col">Error</th>
+                <th scope="col">Requisito que rompe</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Pruebas que lo detectan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ejecutados.map((e) => (
+                <tr key={e.id} className={COLOR_DETECCION[e.estado]}>
+                  <th scope="row">
+                    <span className="id-requisito">{e.id}</span>
+                    <p className="texto-requisito">
+                      <ConCodigo texto={e.comportamiento} />
+                    </p>
+                  </th>
+                  <td>
+                    <ConCodigo texto={e.requisito} />
+                  </td>
+                  <td>
+                    <span className={`veredicto ${COLOR_DETECCION[e.estado]}`}>{DETECCION[e.estado]}</span>
+                  </td>
+                  <td>
+                    {e.pruebas.length ? (
+                      e.pruebas.map((prueba) => (
+                        <Link key={prueba} className="prueba" to={enResultado(prueba.split('[')[0])}>
+                          <code>{prueba}</code>
+                        </Link>
+                      ))
+                    ) : (
+                      <span className="sin-traza">Ninguna prueba lo nota</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p className="aviso">Esta corrida todavía no se ha ejecutado contra ningún enchufe con errores.</p>
+      )}
+    </section>
+  )
 }
 
 // Un segmento por requisito, del color de su veredicto; cada uno lleva a su fila de la tabla.
@@ -122,7 +201,7 @@ function InformeDeCorrida({ corrida }) {
   const { cargando, datos, error } = useCarga(() => cargar(corrida), corrida)
   if (cargando) return <p>Cargando el informe…</p>
   if (error) return <p className="aviso error">{error.message}</p>
-  const { detalle, informe } = datos
+  const { detalle, informe, errores } = datos
   if (informe === null)
     return (
       <p className="aviso">
@@ -149,6 +228,7 @@ function InformeDeCorrida({ corrida }) {
           ))}
         </p>
       )}
+      {errores?.errores.length > 0 && <ErroresInyectados corrida={corrida} deteccion={errores} />}
     </>
   )
 }

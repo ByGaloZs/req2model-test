@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ajustes, api, useCarga } from '../api.js'
+import { ConCodigo } from '../texto.jsx'
 
 const PASOS = {
   transformacion: 'transformación',
@@ -11,6 +12,7 @@ const PASOS = {
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms))
 
 function textoDelEstado({ estado, paso, mensaje }) {
+  if (estado === 'en_curso' && paso === 'espera') return 'En espera: otra corrida usa el enchufe simulado'
   if (estado === 'en_curso') {
     const numero = Object.keys(PASOS).indexOf(paso) + 1
     return numero ? `En curso (${numero} de 3): ${PASOS[paso]}` : 'En curso'
@@ -53,7 +55,17 @@ function Tramos({ estado, paso }) {
   )
 }
 
-function Corrida({ corrida, estado, alEjecutar }) {
+// Lo que pasó al ejecutar con el enchufe con error de la demo (cambio errores-en-la-web).
+function textoConError(conError) {
+  const { variante, estado, paso, mensaje, deteccion } = conError
+  if (estado === 'en_curso') return paso === 'espera' ? `Con ${variante}: en espera` : `Con ${variante}: ejecutando…`
+  if (estado === 'error') return `Con ${variante}: error: ${mensaje ?? 'la ejecución ha fallado'}`
+  if (deteccion === 'detectado') return `Con ${variante}: lo detecta`
+  if (deteccion === 'no_detectado') return `Con ${variante}: no lo detecta`
+  return null
+}
+
+function Corrida({ corrida, estado, alEjecutar, conError }) {
   const enlace = `?corrida=${encodeURIComponent(corrida.corrida)}`
   return (
     <tr>
@@ -65,20 +77,40 @@ function Corrida({ corrida, estado, alEjecutar }) {
       <td role="status" className={`progreso ${estado.estado}`}>
         <Tramos {...estado} />
         {textoDelEstado(estado)}
+        {conError && textoConError(conError) && (
+          <span className={`con-error ${conError.estado === 'en_curso' ? 'en_curso' : (conError.deteccion ?? conError.estado)}`}>
+            {textoConError(conError)}
+          </span>
+        )}
       </td>
       <td className="acciones">
-        <button type="button" onClick={alEjecutar} disabled={estado.estado === 'en_curso'}>
-          Ejecutar
-        </button>
-        <Link to={`/resultado${enlace}`}>Ver resultado</Link>
-        <Link to={`/prompts${enlace}`}>Ver prompts</Link>
-        {estado.estado === 'terminado' && <Link to={`/informe${enlace}`}>Ver informe</Link>}
+        <span className="botones">
+          <button type="button" onClick={alEjecutar} disabled={estado.estado === 'en_curso'}>
+            Ejecutar
+          </button>
+          {conError && (
+          <button
+            type="button"
+            className="secundario"
+            onClick={conError.alEjecutar}
+            disabled={estado.estado !== 'terminado' || conError.estado === 'en_curso'}
+            title={estado.estado === 'terminado' ? undefined : 'Ejecútala antes con el enchufe correcto'}
+          >
+            Ejecutar con {conError.variante}
+          </button>
+          )}
+        </span>
+        <span className="enlaces">
+          <Link to={`/resultado${enlace}`}>Ver resultado</Link>
+          <Link to={`/prompts${enlace}`}>Ver prompts</Link>
+          {estado.estado === 'terminado' && <Link to={`/informe${enlace}`}>Ver informe</Link>}
+        </span>
       </td>
     </tr>
   )
 }
 
-function TablaDeCorridas({ corridas, lanzadas, ejecutar }) {
+function TablaDeCorridas({ corridas, lanzadas, ejecutar, conErrorDe }) {
   return (
     <table className="corridas">
       <thead>
@@ -97,6 +129,7 @@ function TablaDeCorridas({ corridas, lanzadas, ejecutar }) {
             corrida={c}
             estado={lanzadas[c.corrida] ?? { estado: c.tiene_informe ? 'terminado' : 'sin_ejecutar' }}
             alEjecutar={() => ejecutar(c.corrida)}
+            conError={conErrorDe?.(c)}
           />
         ))}
       </tbody>
@@ -126,23 +159,53 @@ function textoDeGeneracion(generacion, ahora) {
 
 function Demo({ lanzadas, ejecutar, olvidar }) {
   const [demo, setDemo] = useState(null)
-  const [error, setError] = useState(null)
+  const [aviso, setAviso] = useState(null)
   const [generaciones, setGeneraciones] = useState({})
   const [ahora, setAhora] = useState(() => Date.now())
   const [reiniciando, setReiniciando] = useState(false)
+  // Ejecuciones con el enchufe con error lanzadas desde aquí, por corrida.
+  const [conErrores, setConErrores] = useState({})
   const montado = useRef(true)
 
   const anotar = (rama, estado) => montado.current && setGeneraciones((antes) => ({ ...antes, [rama]: estado }))
+  const anotarConError = (corrida, estado) =>
+    montado.current && setConErrores((antes) => ({ ...antes, [corrida]: estado }))
+
+  async function ejecutarConError(corrida, variante) {
+    anotarConError(corrida, { estado: 'en_curso', paso: 'ejecucion' })
+    try {
+      let estado
+      try {
+        estado = await api.ejecutar(corrida, variante)
+      } catch (e) {
+        if (e.estado !== 409) throw e
+        estado = await api.estado(corrida, variante)
+      }
+      anotarConError(corrida, estado)
+      while (estado.estado === 'en_curso' && montado.current) {
+        await esperar(ajustes.intervaloMs)
+        estado = await api.estado(corrida, variante)
+        anotarConError(corrida, estado)
+      }
+      // La detección la calcula el backend: se vuelve a pedir la demo para leerla.
+      if (estado.estado === 'terminado') {
+        await recargar()
+        anotarConError(corrida, null)
+      }
+    } catch (e) {
+      anotarConError(corrida, { estado: 'error', mensaje: e.message })
+    }
+  }
 
   async function recargar() {
     try {
       const datos = await api.demo()
       if (montado.current) {
         setDemo(datos)
-        setError(null)
+        setAviso(null)
       }
     } catch (e) {
-      if (montado.current) setError(e.message)
+      if (montado.current) setAviso(e.message)
     }
   }
 
@@ -198,7 +261,18 @@ function Demo({ lanzadas, ejecutar, olvidar }) {
 
   const corridas = porRama(demo?.corridas ?? [])
   const ids = corridas.map((c) => c.corrida)
-  const ejecutando = ids.some((id) => lanzadas[id]?.estado === 'en_curso')
+  const ejecutando = ids.some(
+    (id) => lanzadas[id]?.estado === 'en_curso' || conErrores[id]?.estado === 'en_curso',
+  )
+  const conError = demo?.enchufe_con_error
+  const conErrorDe = conError
+    ? (c) => ({
+        variante: conError.id,
+        ...(conErrores[c.corrida] ?? { estado: 'sin_ejecutar' }),
+        deteccion: conErrores[c.corrida] ? null : c.con_error,
+        alEjecutar: () => ejecutarConError(c.corrida, conError.id),
+      })
+    : undefined
 
   async function reiniciar() {
     const seguro = window.confirm(
@@ -210,9 +284,10 @@ function Demo({ lanzadas, ejecutar, olvidar }) {
       await api.reiniciarDemo()
       olvidar(ids)
       setGeneraciones({})
+      setConErrores({})
       await recargar()
     } catch (e) {
-      setError(e.message)
+      setAviso(e.message)
     } finally {
       if (montado.current) setReiniciando(false)
     }
@@ -250,12 +325,19 @@ function Demo({ lanzadas, ejecutar, olvidar }) {
           </div>
         )}
         {demo && !demo.generacion_disponible && <p className="aviso">{demo.motivo}</p>}
-        {error && <p className="aviso error">{error}</p>}
+        {conError && (
+          <p className="enchufe-con-error">
+            <strong>Enchufe con error: {conError.id}.</strong> <ConCodigo texto={conError.comportamiento} /> Rompe{' '}
+            <ConCodigo texto={conError.requisito} />. Ejecuta cada corrida primero con el enchufe correcto y después
+            con el error: si alguna prueba que pasaba ahora falla, la corrida lo detecta.
+          </p>
+        )}
+        {aviso && <p className="aviso error">{aviso}</p>}
       </div>
-      {!demo && !error && <p className="aviso">Cargando la demo…</p>}
+      {!demo && !aviso && <p className="aviso">Cargando la demo…</p>}
       {demo &&
         (corridas.length ? (
-          <TablaDeCorridas corridas={corridas} lanzadas={lanzadas} ejecutar={ejecutar} />
+          <TablaDeCorridas corridas={corridas} lanzadas={lanzadas} ejecutar={ejecutar} conErrorDe={conErrorDe} />
         ) : (
           <p className="aviso">Todavía no hay corridas en la demo. Pulsa «Generar» para crear una.</p>
         ))}

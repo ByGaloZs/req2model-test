@@ -33,6 +33,7 @@ async function pedir(ruta, opciones) {
 
 const lista = (dato) => (Array.isArray(dato) ? dato : [])
 const deCorrida = (corrida, resto = '') => `/api/corridas/${encodeURIComponent(corrida)}${resto}`
+const conVariante = (variante) => (variante ? `?variante=${encodeURIComponent(variante)}` : '')
 
 export const api = {
   dispositivos: async () => lista(await pedir('/api/dispositivos')),
@@ -40,8 +41,10 @@ export const api = {
   corrida: (nombre) => pedir(deCorrida(nombre)),
   informe: (nombre) => pedir(deCorrida(nombre, '/informe')),
   prompts: async (nombre) => lista(await pedir(deCorrida(nombre, '/prompts'))),
-  estado: (nombre) => pedir(deCorrida(nombre, '/estado')),
-  ejecutar: (nombre) => pedir(deCorrida(nombre, '/ejecutar'), { method: 'POST' }),
+  // Sin variante, contra el enchufe correcto; con ella (E03…), contra el enchufe con error de la demo.
+  estado: (nombre, variante) => pedir(deCorrida(nombre, '/estado') + conVariante(variante)),
+  ejecutar: (nombre, variante) => pedir(deCorrida(nombre, '/ejecutar') + conVariante(variante), { method: 'POST' }),
+  errores: (nombre) => pedir(deCorrida(nombre, '/errores')),
   // Demo en vivo (cambio demo-en-vivo): corridas de demo/, generar con el LLM y reiniciar.
   demo: () => pedir('/api/demo'),
   generar: (dispositivo, rama) =>

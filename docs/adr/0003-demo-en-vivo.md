@@ -15,6 +15,7 @@ Las corridas de `salidas/` son los datos de la evaluación. Las métricas de [Re
 1. **El backend puede generar, solo para la demo.** Si al levantar el sistema existe `COPILOT_GITHUB_TOKEN`, Compose se lo pasa únicamente al servicio `backend`, que puede lanzar una generación con el mismo código, modelo y SDK que la orden `python -m req2model.generacion`. Sin token, la generación aparece como no disponible y todo lo demás funciona igual: el arranque sigue sin necesitar credenciales.
 2. **La demo vive en `demo/`, fuera de `salidas/`.** Las corridas generadas desde la web se guardan allí, con la misma estructura, y no se suben al repositorio. `listar()` solo lee `salidas/`, así que la evaluación y el servicio `flujo` no las ven. En la API se identifican con el prefijo `demo-`.
 3. **La web puede reiniciar la demo**, pero solo dentro de `demo/`.
+4. **La demo tiene su propio enchufe con error** (cambio `errores-en-la-web`). El backend no puede reiniciar contenedores, así que Compose levanta un segundo enchufe con un error fijo (`DEMO_ERROR`, por defecto `E03`) en un bróker aparte, `broker-con-error`, para que sus pruebas no alteren al enchufe correcto. Desde la web solo se ejecutan contra él corridas de la demo, después de ejecutarlas contra el enchufe correcto; las de `salidas/` siguen evaluándose con `python -m req2model.evaluacion ejecutar`. Las ejecuciones contra un mismo simulador van de una en una.
 
 ## Consecuencias
 
