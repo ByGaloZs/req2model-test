@@ -72,4 +72,14 @@ Con el sistema levantado (`docker compose up --build`, ver arriba):
 curl http://localhost:8000/api/corridas/20261207-1748-enchufe-herramienta-1/informe
 ```
 
-El modelo y las pruebas de cada corrida están en [`salidas/`](salidas/README.md). Las corridas de la cerradura tienen sus propios simuladores y errores; se ejecutan con el perfil `evaluacion` de Docker Compose, como describe [Cómo se generan las corridas](https://bygalozs.github.io/req2model-test/generacion/).
+El modelo y las pruebas de cada corrida están en [`salidas/`](salidas/README.md).
+
+> **Las corridas de la cerradura necesitan su simulador.** `docker compose up --build` solo arranca el del enchufe. La web también lista las corridas de la cerradura con su botón **Ejecutar**, pero sin su simulador se quedan en «En curso» sin terminar. Para ejecutarlas, levántalo antes con el perfil `evaluacion`:
+>
+> ```bash
+> docker compose --profile evaluacion up -d --build --wait cerradura
+> ```
+>
+> Más detalles en [Cómo se generan las corridas](https://bygalozs.github.io/req2model-test/generacion/).
+>
+> **Ejecutar reescribe el informe y los resultados de la corrida** en `salidas/`. Si no quieres conservar el cambio, restáuralo con `git checkout -- salidas/<corrida>`.
