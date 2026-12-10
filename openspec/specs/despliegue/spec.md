@@ -49,3 +49,21 @@ Cada servicio DEBE (MUST) declarar una comprobación de salud, y los servicios q
 #### Scenario: Clon nuevo
 - **WHEN** se clona el repositorio y se ejecuta `docker compose up --build`
 - **THEN** al terminar el servicio `flujo`, la web muestra el informe de al menos una corrida del enchufe
+
+### Requirement: Token opcional para la demo
+El servicio `backend` DEBE (MUST) recibir `COPILOT_GITHUB_TOKEN` del entorno en el que se levanta el sistema, si existe, y montar `demo/` con permiso de escritura. Ningún otro servicio DEBE (MUST) recibir el token, y el arranque NO DEBE (MUST NOT) depender de él.
+
+#### Scenario: Arranque con token
+- **WHEN** se levanta el sistema con `COPILOT_GITHUB_TOKEN` en el entorno
+- **THEN** `GET /api/demo` indica que la generación está disponible
+
+#### Scenario: Arranque sin token
+- **WHEN** se levanta el sistema sin `COPILOT_GITHUB_TOKEN`
+- **THEN** todos los servicios arrancan y la generación de la demo aparece como no disponible
+
+### Requirement: Enchufe con error para la demo
+El sistema DEBE (MUST) levantar, además del enchufe correcto, un enchufe con el error de la demo (`DEMO_ERROR`, por defecto `E03`) en su propio bróker, para que las pruebas con error no alteren al enchufe correcto. El backend DEBE (MUST) recibir ese error y la dirección de ese bróker, y leer `simuladores/` en solo lectura.
+
+#### Scenario: Arranque por defecto
+- **WHEN** se levanta el sistema sin `DEMO_ERROR`
+- **THEN** el enchufe con error arranca con `E03` y `GET /api/demo` lo indica
