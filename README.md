@@ -14,6 +14,27 @@ Si el modelo SysML v2 y las pruebas se generan a partir de una descripción estr
 
 Desarrollar una herramienta web que, a partir de requisitos de dispositivos IoT sobre MQTT, genere con IA una descripción estructurada validada sin IA y derive de ella un modelo SysML v2 y pruebas ejecutables trazadas, para garantizar el enlace formal entre requisito, modelo y prueba que hoy se pierde al hacerlo a mano o con IA directa.
 
+## Resultado
+
+La hipótesis se evaluó con el enchufe inteligente (5 corridas de la herramienta y 5 de la IA directa, con el modelo `gpt-6-luna`, contra el simulador correcto y 10 errores inyectados). **Veredicto: hipótesis rechazada**, porque exige al menos 15 puntos porcentuales en las dos métricas principales y solo una los alcanza:
+
+| Métrica principal | Herramienta | IA directa | Diferencia |
+|---|---|---|---|
+| Errores inyectados detectados | 80,0 % | 46,0 % | +34,0 pp |
+| Requisitos verificados por una prueba correcta | 47,6 % | 47,6 % | +0,0 pp |
+
+Los requisitos verificados los revisaron por separado Gustavo Lucca y Javier Lopez, sobre una corrida de cada rama. Con la cerradura, que no se usó durante el desarrollo, la IA directa queda por encima de la herramienta en las dos métricas principales. El informe completo, con las demás métricas, los errores uno a uno y las corridas, está en [Resultados de la evaluación](https://bygalozs.github.io/req2model-test/resultados/).
+
+## Estado del proyecto
+
+Entrega del 10 de diciembre de 2026. Está terminado:
+
+- El flujo de cuatro etapas (generación con IA, validación, transformación a SysML v2 y pytest, ejecución e informe) y la web con sus tres pantallas.
+- El enchufe como caso principal y la cerradura como caso de evaluación, con sus simuladores, requisitos y errores inyectados.
+- Las corridas guardadas en [`salidas/`](salidas/README.md), la evaluación y los resultados publicados.
+
+El alcance es el de [Qué vamos a hacer](https://bygalozs.github.io/req2model-test/que-vamos-a-hacer/): dispositivos IoT por MQTT simulados, sin TLS, sin ReqIF y sin hardware real.
+
 ## Para el equipo
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): cómo clonar el repositorio, instalar los requisitos (incluido OpenSpec), qué es OpenSpec y cómo lo usamos, y el flujo de trabajo con Git.
@@ -31,7 +52,13 @@ docker compose up --build
 - API del backend (OpenAPI): http://localhost:8000/api/docs
 - Bróker MQTT: `localhost:1883` (con usuario y contraseña de prueba, ver `.env.example`)
 
-No hacen falta credenciales de Copilot. Las pruebas y el desarrollo de cada componente están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+No hacen falta credenciales de Copilot: el comando usa las salidas del LLM guardadas en `salidas/`. Con cuenta de Copilot se pueden regenerar, como explica [Cómo se generan las corridas](https://bygalozs.github.io/req2model-test/generacion/). Las pruebas y el desarrollo de cada componente están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Para recalcular el informe de resultados (sin llamadas al LLM), con el entorno del backend preparado como indica [`CONTRIBUTING.md`](CONTRIBUTING.md):
+
+```bash
+backend/.venv/bin/python -m req2model.evaluacion calcular
+```
 
 ## Documentación en local
 
