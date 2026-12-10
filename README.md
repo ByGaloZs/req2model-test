@@ -80,6 +80,12 @@ El modelo y las pruebas de cada corrida están en [`salidas/`](salidas/README.md
 > docker compose --profile evaluacion up -d --build --wait cerradura
 > ```
 >
+> Para levantar de una vez todo el sistema con los dos simuladores, el del enchufe y el de la cerradura:
+>
+> ```bash
+> docker compose --profile evaluacion up --build --wait
+> ```
+>
 > Más detalles en [Cómo se generan las corridas](https://bygalozs.github.io/req2model-test/generacion/).
 >
 > **Ejecutar reescribe el informe y los resultados de la corrida** en `salidas/`. Si no quieres conservar el cambio, restáuralo con `git checkout -- salidas/<corrida>`.
