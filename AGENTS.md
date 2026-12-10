@@ -32,7 +32,7 @@ Reglas que se derivan de esto:
 ## Stack
 
 - Python 3.12: backend con FastAPI, validador, transformación, simuladores y pruebas con pytest.
-- React con Vite para la web (tres pantallas: subir requisitos, resultado e informe).
+- React con Vite para la web (cuatro pantallas: subir requisitos, resultado, prompts e informe).
 - Docker Compose: web, backend, Mosquitto (usuario, contraseña y ACL, sin TLS) y dispositivos simulados.
 - MkDocs con Material para la documentación en GitHub Pages.
 - Fija las versiones de todas las dependencias e imágenes.

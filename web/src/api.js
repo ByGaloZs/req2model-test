@@ -39,8 +39,20 @@ export const api = {
   corridas: async () => lista(await pedir('/api/corridas')),
   corrida: (nombre) => pedir(deCorrida(nombre)),
   informe: (nombre) => pedir(deCorrida(nombre, '/informe')),
+  prompts: async (nombre) => lista(await pedir(deCorrida(nombre, '/prompts'))),
   estado: (nombre) => pedir(deCorrida(nombre, '/estado')),
   ejecutar: (nombre) => pedir(deCorrida(nombre, '/ejecutar'), { method: 'POST' }),
+  // Demo en vivo (cambio demo-en-vivo): corridas de demo/, generar con el LLM y reiniciar.
+  demo: () => pedir('/api/demo'),
+  generar: (dispositivo, rama) =>
+    pedir('/api/demo/generar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dispositivo, rama }),
+    }),
+  estadoGeneracion: (dispositivo, rama) =>
+    pedir(`/api/demo/generar/${encodeURIComponent(dispositivo)}/${encodeURIComponent(rama)}`),
+  reiniciarDemo: () => pedir('/api/demo/reiniciar', { method: 'POST' }),
 }
 
 // Carga datos al montar el componente y cada vez que cambia `clave`.

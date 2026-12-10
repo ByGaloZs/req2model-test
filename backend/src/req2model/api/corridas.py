@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,50 @@ class DetalleCorrida(BaseModel):
     pruebas: list[ArchivoDePruebas]
 
 
+class Respuesta(BaseModel):
+    archivo: str
+    contenido: str
+
+
+class Mensaje(BaseModel):
+    numero: int
+    tipo: str
+    """``sistema``, ``usuario`` o ``correccion``: el nombre del archivo, sin número."""
+    archivo: str
+    contenido: str
+    respuestas: list[Respuesta]
+    """Lo que respondió el LLM a este mensaje (``respuestas/`` con el mismo número)."""
+
+
+# prompts/01-sistema.md, 02-usuario.md, 03-correccion.md… (ver salidas/README.md).
+ARCHIVO_PROMPT = re.compile(r"(\d+)-([a-z_]+)\.md")
+
+
+def mensajes_de(carpeta: Path) -> list[Mensaje]:
+    """Mensajes enviados al LLM en una corrida, en orden, con sus respuestas no vacías."""
+    prompts, respuestas = carpeta / "prompts", carpeta / "respuestas"
+    mensajes = []
+    for archivo in sorted(prompts.iterdir()) if prompts.is_dir() else []:
+        nombre = ARCHIVO_PROMPT.fullmatch(archivo.name)
+        if not nombre or not archivo.is_file():
+            continue
+        suyas = sorted(respuestas.glob(f"{nombre[1]}-*")) if respuestas.is_dir() else []
+        mensajes.append(
+            Mensaje(
+                numero=int(nombre[1]),
+                tipo=nombre[2],
+                archivo=archivo.name,
+                contenido=archivo.read_text(encoding="utf-8"),
+                respuestas=[
+                    Respuesta(archivo=r.name, contenido=texto)
+                    for r in suyas
+                    if r.is_file() and (texto := r.read_text(encoding="utf-8")).strip()
+                ],
+            )
+        )
+    return sorted(mensajes, key=lambda m: m.numero)
+
+
 class EstadoFlujo(BaseModel):
     corrida: str
     estado: str
@@ -78,6 +123,16 @@ class Flujos:
                 return False
             self._estados[corrida] = EstadoFlujo(corrida=corrida, estado=EN_CURSO, paso=PASOS[0])
             return True
+
+    def alguna_en_curso(self, corridas: list[str]) -> bool:
+        with self._cerrojo:
+            return any(self._estados.get(c) is not None and self._estados[c].estado == EN_CURSO for c in corridas)
+
+    def olvidar(self, corridas: list[str]) -> None:
+        """Olvida el estado en memoria de esas corridas (al reiniciar la demo)."""
+        with self._cerrojo:
+            for c in corridas:
+                self._estados.pop(c, None)
 
     def _anotar(self, corrida: str, estado: str, paso: str | None = None, mensaje: str | None = None) -> None:
         with self._cerrojo:
@@ -144,6 +199,12 @@ def crear_router(raiz: Path) -> tuple[APIRouter, Flujos]:
                 for p in (sorted(pruebas.glob("*.py")) if pruebas.is_dir() else [])
             ],
         )
+
+    @router.get(
+        "/corridas/{corrida}/prompts", response_model=list[Mensaje], summary="Mensajes enviados al LLM y sus respuestas"
+    )
+    def prompts(corrida: str) -> list[Mensaje]:
+        return mensajes_de(carpeta(corrida))
 
     @router.get("/corridas/{corrida}/informe", summary="Informe de la corrida (informe.json)")
     def informe(corrida: str) -> dict[str, Any]:

@@ -29,7 +29,7 @@ Los requisitos verificados los revisaron por separado Gustavo Lucca y Javier Lop
 
 Entrega del 10 de diciembre de 2026. Está terminado:
 
-- El flujo de cuatro etapas (generación con IA, validación, transformación a SysML v2 y pytest, ejecución e informe) y la web con sus tres pantallas.
+- El flujo de cuatro etapas (generación con IA, validación, transformación a SysML v2 y pytest, ejecución e informe) y la web con sus cuatro pantallas (subir requisitos, resultado, prompts e informe).
 - El enchufe como caso principal y la cerradura como caso de evaluación, con sus simuladores, requisitos y errores inyectados.
 - Las corridas guardadas en [`salidas/`](salidas/README.md), la evaluación y los resultados publicados.
 

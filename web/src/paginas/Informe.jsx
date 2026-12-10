@@ -4,10 +4,10 @@ import { avisoDeCorridas, SelectorDeCorrida, useCorridaElegida } from '../corrid
 
 const VEREDICTOS = { cumple: 'Cumple', falla: 'Falla', sin_prueba: 'Sin prueba' }
 const METRICAS = [
-  ['con_prueba', 'Con prueba'],
   ['cumple', 'Cumplen'],
   ['falla', 'Fallan'],
   ['sin_prueba', 'Sin prueba'],
+  ['con_prueba', 'Con prueba'],
 ]
 
 const porcentaje = (p) => `${String(p).replace('.', ',').replace(/,0$/, '')} %`
@@ -24,10 +24,35 @@ async function cargar(corrida) {
   }
 }
 
+// Un segmento por requisito, del color de su veredicto; cada uno lleva a su fila de la tabla.
+// Es un resumen visual: la misma información está en las métricas y en la tabla.
+function Cinta({ requisitos }) {
+  return (
+    <>
+      <div className="cinta" aria-hidden="true">
+        {requisitos.map((r) => (
+          <a
+            key={r.id}
+            href={`#${r.id}`}
+            tabIndex={-1}
+            className={r.veredicto}
+            title={`${r.id}: ${VEREDICTOS[r.veredicto] ?? r.veredicto}`}
+          />
+        ))}
+      </div>
+      <div className="cinta-numeros" aria-hidden="true">
+        {requisitos.map((r) => (
+          <span key={r.id}>{r.id.replace(/^\D+0*/, '')}</span>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function Cobertura({ cobertura }) {
   return (
     <dl className="metricas" aria-label="Cobertura de la corrida">
-      <div>
+      <div className="total">
         <dt>Requisitos</dt>
         <dd>{cobertura.requisitos}</dd>
       </div>
@@ -48,7 +73,7 @@ function Tabla({ corrida, informe, requisitos }) {
   const enResultado = (clave, valor) =>
     `/resultado?corrida=${encodeURIComponent(corrida)}&${clave}=${encodeURIComponent(valor)}`
   return (
-    <table>
+    <table className="bloque tabla-informe">
       <caption>Veredicto de cada requisito contra el dispositivo simulado correcto</caption>
       <thead>
         <tr>
@@ -60,9 +85,9 @@ function Tabla({ corrida, informe, requisitos }) {
       </thead>
       <tbody>
         {informe.requisitos.map((r) => (
-          <tr key={r.id}>
+          <tr key={r.id} id={r.id} className={r.veredicto}>
             <th scope="row">
-              {r.id}
+              <span className="id-requisito">{r.id}</span>
               {texto[r.id] && <p className="texto-requisito">{texto[r.id]}</p>}
             </th>
             <td>
@@ -74,7 +99,7 @@ function Tabla({ corrida, informe, requisitos }) {
                   <code>{r.elemento_modelo}</code>
                 </Link>
               ) : (
-                'Sin elemento trazado'
+                <span className="sin-traza">Sin elemento trazado</span>
               )}
             </td>
             <td>
@@ -84,7 +109,7 @@ function Tabla({ corrida, informe, requisitos }) {
                       <code>{prueba}</code>
                     </Link>
                   ))
-                : 'Sin prueba'}
+                : <span className="sin-traza">Sin prueba</span>}
             </td>
           </tr>
         ))}
@@ -107,14 +132,15 @@ function InformeDeCorrida({ corrida }) {
     )
   return (
     <>
-      <p>
+      <p className="ficha">
         Dispositivo <strong>{detalle.meta.dispositivo}</strong>, rama <strong>{detalle.meta.rama}</strong>. El
         veredicto sale de ejecutar las pruebas, no de la IA.
       </p>
+      <Cinta requisitos={informe.requisitos} />
       <Cobertura cobertura={informe.cobertura} />
       <Tabla corrida={corrida} informe={informe} requisitos={detalle.requisitos} />
       {informe.pruebas_sin_requisito?.length > 0 && (
-        <p className="aviso">
+        <p className="aviso prueba-suelta">
           Pruebas que no dicen qué requisito verifican y no cuentan para ningún veredicto:{' '}
           {informe.pruebas_sin_requisito.map((prueba) => (
             <code key={prueba} className="prueba">

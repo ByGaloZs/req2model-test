@@ -8,3 +8,8 @@ build/
 node_modules/
 dist/
 broker/passwd
+
+# Demo en vivo (demo/): solo se versiona su README. Lo que se genera y se ejecuta desde la
+# web no se sube.
+demo/*
+!demo/README.md

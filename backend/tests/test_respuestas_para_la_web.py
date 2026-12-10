@@ -34,6 +34,9 @@ def respuestas(raiz: Path) -> dict:
         f"/api/corridas/{HERRAMIENTA}/estado",
         f"/api/corridas/{REFERENCIA}",
         f"/api/corridas/{REFERENCIA}/estado",
+        f"/api/corridas/{HERRAMIENTA}/prompts",
+        f"/api/corridas/{REFERENCIA}/prompts",
+        "/api/demo",
     ]
     return {
         "herramienta": HERRAMIENTA,
@@ -44,6 +47,9 @@ def respuestas(raiz: Path) -> dict:
 
 def test_las_respuestas_guardadas_para_la_web_estan_al_dia(tmp_path, monkeypatch):
     monkeypatch.setattr(modulo_flujo, "hay_transformacion", lambda: False)
+    # Sin token: la demo aparece sin generación disponible, sea cual sea el entorno de quien la ejecuta.
+    for variable in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(variable, raising=False)
     actuales = respuestas(copiar_datos(tmp_path))
     if os.environ.get("REQ2MODEL_ACTUALIZAR_RESPUESTAS"):
         ARCHIVO.parent.mkdir(parents=True, exist_ok=True)

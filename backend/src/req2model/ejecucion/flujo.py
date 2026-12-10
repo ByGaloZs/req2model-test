@@ -40,8 +40,10 @@ def transformar(carpeta: Path, raiz: Path) -> bool:
     carpeta = Path(carpeta)
     if leer_json(carpeta / "meta.json")["rama"] != "herramienta" or not hay_transformacion():
         return False
+    # Una corrida de salidas/ se pasa por su nombre; una de fuera (la demo), por su ruta.
+    en_salidas = carpeta.resolve().parent == (Path(raiz) / "salidas").resolve()
     proceso = subprocess.run(
-        [sys.executable, "-m", "req2model.transformacion", carpeta.name],
+        [sys.executable, "-m", "req2model.transformacion", carpeta.name if en_salidas else str(carpeta)],
         capture_output=True,
         text=True,
         check=False,  # el código de salida se comprueba abajo, con el mensaje de la orden

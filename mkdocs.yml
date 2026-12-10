@@ -28,3 +28,4 @@ nav:
   - Decisiones de arquitectura:
       - 'ADR 0001: estructura del repositorio': adr/0001-estructura-del-repositorio.md
       - 'ADR 0002: contrato de la descripción': adr/0002-contrato-descripcion.md
+      - 'ADR 0003: demo en vivo': adr/0003-demo-en-vivo.md

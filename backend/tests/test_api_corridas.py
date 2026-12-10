@@ -1,6 +1,7 @@
 """Escenarios añadidos a la spec ``api-backend`` por el cambio ``informe-web``."""
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -171,6 +172,32 @@ def test_se_puede_volver_a_lanzar_al_terminar(cliente):
         assert cliente.get(f"/api/corridas/{HERRAMIENTA}/estado").json()["estado"] == "terminado"
 
 
+# --- Prompts de una corrida (cambio prompts-en-la-web) ------------------------
+
+
+def test_prompts_en_orden_con_sus_respuestas(cliente):
+    mensajes = cliente.get(f"/api/corridas/{HERRAMIENTA}/prompts").json()
+    assert [(m["numero"], m["tipo"]) for m in mensajes] == [(1, "sistema"), (2, "usuario"), (3, "correccion")]
+    assert mensajes[0]["respuestas"] == []
+    assert [r["archivo"] for r in mensajes[2]["respuestas"]] == ["03-respuesta.md", "03-submit_model.json"]
+    assert "stat/enchufe/ESTADO" in mensajes[2]["contenido"]
+
+
+def test_las_respuestas_vacias_no_se_incluyen(cliente, raiz):
+    (raiz / "salidas" / HERRAMIENTA / "respuestas" / "02-respuesta.md").write_text("  \n", encoding="utf-8")
+    mensajes = cliente.get(f"/api/corridas/{HERRAMIENTA}/prompts").json()
+    assert [r["archivo"] for r in mensajes[1]["respuestas"]] == ["02-submit_model.json"]
+
+
+def test_corrida_sin_prompts(cliente, raiz):
+    shutil.rmtree(raiz / "salidas" / REFERENCIA / "prompts")
+    assert cliente.get(f"/api/corridas/{REFERENCIA}/prompts").json() == []
+
+
+def test_prompts_de_una_corrida_inexistente(cliente):
+    assert cliente.get("/api/corridas/no-existe/prompts").status_code == 404
+
+
 # --- Raíz de datos y contrato OpenAPI ----------------------------------------
 
 
@@ -196,6 +223,7 @@ def test_openapi_incluye_las_rutas_de_corridas(cliente):
         "/api/corridas/{corrida}/informe",
         "/api/corridas/{corrida}/ejecutar",
         "/api/corridas/{corrida}/estado",
+        "/api/corridas/{corrida}/prompts",
     } <= set(rutas)
 
 

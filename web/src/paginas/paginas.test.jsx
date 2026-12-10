@@ -38,6 +38,10 @@ describe('pantalla Subir requisitos', () => {
     expect(within(fila(HERRAMIENTA)).getByRole('status').textContent).toBe('Terminado')
     expect(within(fila(REFERENCIA)).getByRole('status').textContent).toBe('Sin ejecutar')
     expect(within(fila(REFERENCIA)).queryByRole('link', { name: 'Ver informe' })).toBeNull()
+    // Los prompts se pueden ver aunque la corrida no se haya ejecutado.
+    expect(within(fila(REFERENCIA)).getByRole('link', { name: 'Ver prompts' }).getAttribute('href')).toBe(
+      `/prompts?corrida=${encodeURIComponent(REFERENCIA)}`,
+    )
   })
 
   it('lanza una corrida guardada, muestra el progreso y al terminar enlaza a su resultado y su informe', async () => {
@@ -111,9 +115,166 @@ describe('pantalla Subir requisitos', () => {
     await waitFor(() => expect(corrida.getByRole('status').textContent).toBe('Terminado'))
   })
 
+  it('muestra el enchufe antes que los demás dispositivos', async () => {
+    montar('/', {
+      '/api/dispositivos': [
+        { dispositivo: 'cerradura', requisitos: 11 },
+        { dispositivo: 'enchufe', requisitos: 4 },
+      ],
+    })
+    await screen.findByRole('region', { name: 'Dispositivo enchufe' })
+    const nombres = screen
+      .getAllByRole('region')
+      .map((r) => r.getAttribute('aria-label'))
+      .filter((nombre) => nombre.startsWith('Dispositivo'))
+    expect(nombres).toEqual(['Dispositivo enchufe', 'Dispositivo cerradura'])
+  })
+
+  it('muestra primero las corridas de la herramienta y después las de la referencia', async () => {
+    const corrida = (nombre, rama) => ({
+      corrida: nombre,
+      dispositivo: 'enchufe',
+      rama,
+      fecha: '2026-12-06T10:30:00+01:00',
+      tiene_informe: false,
+    })
+    montar('/', {
+      '/api/corridas': [
+        corrida('20261206-1035-enchufe-referencia-1', 'referencia'),
+        corrida('20261206-1030-enchufe-herramienta-1', 'herramienta'),
+        corrida('20261206-1036-enchufe-referencia-2', 'referencia'),
+        corrida('20261206-1031-enchufe-herramienta-2', 'herramienta'),
+      ],
+    })
+    const enchufe = await screen.findByRole('region', { name: 'Dispositivo enchufe' })
+    const nombres = within(enchufe)
+      .getAllByRole('rowheader')
+      .map((celda) => celda.textContent)
+    expect(nombres).toEqual([
+      '20261206-1030-enchufe-herramienta-1',
+      '20261206-1031-enchufe-herramienta-2',
+      '20261206-1035-enchufe-referencia-1',
+      '20261206-1036-enchufe-referencia-2',
+    ])
+  })
+
   it('avisa cuando no hay dispositivos ni corridas', async () => {
     montar('/', { '/api/dispositivos': [], '/api/corridas': [] })
     expect(await screen.findByText(/No hay ningún dispositivo/)).toBeTruthy()
+  })
+})
+
+// Escenarios que el cambio demo-en-vivo añade a la spec interfaz-web.
+describe('demo en vivo', () => {
+  const DEMO_H = 'demo-20261210-1130-enchufe-herramienta-1'
+  const DEMO_R = 'demo-20261210-1135-enchufe-referencia-1'
+  const GENERADA = 'demo-20261210-1200-enchufe-herramienta-1'
+  const enDemo = (corrida, rama) => ({
+    corrida,
+    dispositivo: 'enchufe',
+    rama,
+    fecha: '2026-12-10T12:00:00+01:00',
+    tiene_informe: false,
+  })
+  const previas = [enDemo(DEMO_R, 'referencia'), enDemo(DEMO_H, 'herramienta')]
+  const demo = (corridas, disponible = true) => ({
+    generacion_disponible: disponible,
+    motivo: disponible ? null : 'Para generar en vivo, levanta el sistema con COPILOT_GITHUB_TOKEN en el entorno.',
+    corridas,
+  })
+  const bloqueDemo = () => screen.findByRole('region', { name: 'Demo en vivo' })
+  const generador = (bloque, nombre) => within(within(bloque).getByRole('button', { name: nombre }).parentElement)
+
+  it('sin token desactiva Generar, lo explica y deja ejecutar las corridas de la demo', async () => {
+    montar('/', {
+      '/api/demo': demo(previas, false),
+      [`POST /api/corridas/${DEMO_H}/ejecutar`]: { corrida: DEMO_H, estado: 'terminado', paso: null, mensaje: null },
+    })
+    const bloque = await bloqueDemo()
+    await within(bloque).findByText(DEMO_H)
+    expect(within(bloque).getByRole('button', { name: 'Generar con la herramienta' }).disabled).toBe(true)
+    expect(within(bloque).getByRole('button', { name: 'Generar con la IA directa' }).disabled).toBe(true)
+    expect(within(bloque).getByText(/COPILOT_GITHUB_TOKEN/)).toBeTruthy()
+    // Primero la herramienta y después la referencia.
+    expect(within(bloque).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([DEMO_H, DEMO_R])
+    const fila = within(within(bloque).getByText(DEMO_H).closest('tr'))
+    expect(fila.getByRole('status').textContent).toBe('Sin ejecutar')
+    fireEvent.click(fila.getByRole('button', { name: 'Ejecutar' }))
+    await waitFor(() => expect(fila.getByRole('status').textContent).toBe('Terminado'))
+    expect(fila.getByRole('link', { name: 'Ver informe' }).getAttribute('href')).toBe(
+      `/informe?corrida=${encodeURIComponent(DEMO_H)}`,
+    )
+    // Las corridas de la demo no se mezclan con las del dispositivo.
+    const enchufe = await screen.findByRole('region', { name: 'Dispositivo enchufe' })
+    expect(within(enchufe).queryByText(DEMO_H)).toBeNull()
+  })
+
+  it('genera con la herramienta, enseña que está generando y al terminar añade la corrida sin ejecutar', async () => {
+    let generada = false
+    const estados = [
+      { dispositivo: 'enchufe', rama: 'herramienta', estado: 'en_curso', inicio: '2026-12-10T12:00:00+01:00' },
+      { dispositivo: 'enchufe', rama: 'herramienta', estado: 'terminado', corrida: GENERADA },
+    ]
+    const llamadas = []
+    montar('/', {
+      '/api/demo': () => demo(generada ? [...previas, enDemo(GENERADA, 'herramienta')] : previas),
+      'POST /api/demo/generar': () => {
+        llamadas.push('generar')
+        return { dispositivo: 'enchufe', rama: 'herramienta', estado: 'en_curso', inicio: '2026-12-10T12:00:00+01:00' }
+      },
+      '/api/demo/generar/enchufe/herramienta': () => {
+        if (!llamadas.length) return { dispositivo: 'enchufe', rama: 'herramienta', estado: 'sin_generar' }
+        const estado = estados.shift() ?? { dispositivo: 'enchufe', rama: 'herramienta', estado: 'terminado', corrida: GENERADA }
+        if (estado.estado === 'terminado') generada = true
+        return estado
+      },
+    })
+    const bloque = await bloqueDemo()
+    const boton = await within(bloque).findByRole('button', { name: 'Generar con la herramienta' })
+    expect(boton.disabled).toBe(false)
+    fireEvent.click(boton)
+    expect(generador(bloque, 'Generar con la herramienta').getByRole('status').textContent).toMatch(/^Generando…/)
+    expect(boton.disabled).toBe(true)
+    const fila = await within(bloque).findByText(GENERADA).then((c) => within(c.closest('tr')))
+    expect(fila.getByRole('status').textContent).toBe('Sin ejecutar')
+    expect(generador(bloque, 'Generar con la herramienta').getByRole('status').textContent).toBe(
+      `Generada: ${GENERADA}`,
+    )
+    expect(llamadas).toEqual(['generar'])
+  })
+
+  it('muestra el error de una generación que falla', async () => {
+    montar('/', {
+      '/api/demo': demo(previas),
+      'POST /api/demo/generar': { error: 503, detalle: 'Sin credenciales de Copilot.' },
+    })
+    const bloque = await bloqueDemo()
+    fireEvent.click(await within(bloque).findByRole('button', { name: 'Generar con la IA directa' }))
+    await waitFor(() =>
+      expect(generador(bloque, 'Generar con la IA directa').getByRole('status').textContent).toBe(
+        'Error: Sin credenciales de Copilot.',
+      ),
+    )
+  })
+
+  it('reinicia la demo tras confirmarlo', async () => {
+    let reiniciada = false
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    montar('/', {
+      '/api/demo': () => demo(reiniciada ? [] : [...previas, enDemo(GENERADA, 'herramienta')]),
+      'POST /api/demo/reiniciar': () => {
+        reiniciada = true
+        return { borradas: [DEMO_H, DEMO_R, GENERADA] }
+      },
+    })
+    const bloque = await bloqueDemo()
+    await within(bloque).findByText(GENERADA)
+    fireEvent.click(within(bloque).getByRole('button', { name: 'Reiniciar demo' }))
+    await waitFor(() => expect(within(bloque).queryByText(GENERADA)).toBeNull())
+    expect(confirmar).toHaveBeenCalledOnce()
+    expect(within(bloque).queryByText(DEMO_H)).toBeNull()
+    expect(within(bloque).getByText(/Todavía no hay corridas en la demo/)).toBeTruthy()
+    confirmar.mockRestore()
   })
 })
 
@@ -234,7 +395,43 @@ describe('pantalla Informe', () => {
     montar(`/informe?corrida=${HERRAMIENTA}`)
     await screen.findByRole('table')
     expect(screen.getByRole('link', { name: 'Resultado' }).getAttribute('href')).toBe(`/resultado?corrida=${HERRAMIENTA}`)
+    expect(screen.getByRole('link', { name: 'Prompts' }).getAttribute('href')).toBe(`/prompts?corrida=${HERRAMIENTA}`)
     expect(screen.getByRole('link', { name: 'Subir requisitos' }).getAttribute('href')).toBe('/')
+  })
+})
+
+// Escenarios que el cambio prompts-en-la-web añade a la spec interfaz-web.
+describe('pantalla Prompts', () => {
+  it('va entre Resultado e Informe en la navegación', async () => {
+    montar('/')
+    await screen.findByRole('region', { name: 'Dispositivo enchufe' })
+    const enlaces = within(screen.getByRole('navigation')).getAllByRole('link').map((e) => e.textContent)
+    expect(enlaces).toEqual(['Subir requisitos', 'Resultado', 'Prompts', 'Informe'])
+  })
+
+  it('muestra los mensajes enviados a la IA en orden, con sus respuestas plegadas', async () => {
+    montar(`/prompts?corrida=${HERRAMIENTA}`)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Prompts' })).toBeTruthy()
+    const mensajes = await screen.findAllByRole('listitem', { name: /^Mensaje/ })
+    expect(mensajes.map((m) => m.getAttribute('aria-label'))).toEqual([
+      'Mensaje 1: Prompt de sistema',
+      'Mensaje 2: Requisitos y contexto',
+      'Mensaje 3: Corrección con los errores de validación',
+    ])
+    const correccion = within(mensajes[2])
+    expect(correccion.getByText(/stat\/enchufe\/ESTADO/)).toBeTruthy()
+    const respuestas = mensajes[2].querySelectorAll('details')
+    expect([...respuestas].map((d) => d.querySelector('summary code').textContent)).toEqual([
+      'respuestas/03-respuesta.md',
+      'respuestas/03-submit_model.json',
+    ])
+    expect([...respuestas].every((d) => !d.open)).toBe(true)
+    expect(mensajes[0].querySelectorAll('details')).toHaveLength(0)
+  })
+
+  it('avisa si la corrida no guarda prompts', async () => {
+    montar(`/prompts?corrida=${REFERENCIA}`, { [`/api/corridas/${REFERENCIA}/prompts`]: [] })
+    expect(await screen.findByText(/no guarda los prompts/)).toBeTruthy()
   })
 })
 

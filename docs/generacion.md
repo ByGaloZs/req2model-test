@@ -108,3 +108,19 @@ Una carpeta `salidas/AAAAMMDD-HHMM-<dispositivo>-<rama>-<n>/` con los prompts en
 - **Los prompts no se tocan** (`backend/src/req2model/generacion/prompts.py`). Si se cambian, hay que repetir todas las corridas, porque todas deben salir de los mismos prompts. Durante la evaluación con la cerradura no se cambian en ningún caso: mediría la generalización con prompts ajustados a ella.
 - **No se borran ni se editan corridas** después de ver sus resultados. Una corrida que no llega a ser válida también cuenta.
 - Las corridas se suben al repositorio con un PR, como cualquier cambio.
+
+## Demo en vivo desde la web
+
+Para la presentación, la web puede generar corridas del enchufe con el LLM y ejecutarlas, todo desde la pantalla "Subir requisitos" (bloque "Demo en vivo"). Estas corridas se guardan en `demo/`, no en `salidas/`: **no cuentan para la evaluación** y el servicio `flujo` no las ejecuta al arrancar ([ADR 0003](adr/0003-demo-en-vivo.md)).
+
+1. Levanta el sistema con el token en el entorno. Compose solo se lo pasa al backend:
+
+        source ~/.config/req2model/copilot.env && unset GH_TOKEN GITHUB_TOKEN
+        docker compose up -d --build
+
+    Sin el token, todo funciona igual, pero los botones "Generar" salen desactivados.
+
+2. En http://localhost:5173, pulsa "Generar con la herramienta" o "Generar con la IA directa". La herramienta tarda alrededor de un minuto por intento, y la IA directa algo menos. Al terminar, la corrida aparece en la tabla como "Sin ejecutar".
+3. Pulsa "Ejecutar" para ver la transformación, las pruebas contra el enchufe simulado y el informe. Ejecuta una corrida cada vez: las dos usan el mismo enchufe simulado y, a la vez, las pruebas de una alteran las de la otra. Después, "Ver resultado", "Prompts" y "Ver informe".
+
+"Reiniciar demo" borra todas las corridas de `demo/`, para ensayar las veces que haga falta.
