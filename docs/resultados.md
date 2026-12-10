@@ -147,3 +147,4 @@ xychart-beta
     - En **detección de errores inyectados**, la herramienta alcanza **80.0 % (± 12.2)** frente a **46.0 % (± 26.1)** de la IA directa: diferencia de **+34.0 pp** (cumple el umbral de +15 pp).
     - En **validez formal del modelo SysML v2 (`sysmlpy`)**, las plantillas deterministas logran un **100.0 %** frente al **20.0 %** de la referencia.
     - En **requisitos verificados por una prueba correcta**, la herramienta obtiene **47.6 % (± 0.0)** frente a **47.6 % (± 0.0)**: diferencia de **+0.0 pp** (queda por debajo del umbral de +15 pp).
+    - **Lectura conjunta:** en `enchufe` la herramienta sí mejora la detección de errores inyectados (+34.0 pp), pero no supera a la referencia en requisitos verificados (+0.0 pp). En `cerradura` la referencia queda por encima en ambas métricas principales: detección 96.7 % frente a 80.0 % y requisitos verificados 81.8 % frente a 50.0 %.

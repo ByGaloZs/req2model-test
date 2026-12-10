@@ -667,6 +667,20 @@ def renderizar_markdown(resultados: dict[str, Any]) -> str:
         lineas.append(
             f"    - En **requisitos verificados por una prueba correcta**, la herramienta obtiene **{rev_h_obj['media']:.1f} % (± {rev_h_obj['desviacion_tipica']:.1f})** frente a **{rev_r_obj['media']:.1f} % (± {rev_r_obj['desviacion_tipica']:.1f})**: diferencia de **{dif_rev}** ({estado_rev}){provisional}."
         )
+        explicacion = (
+            f"    - **Lectura conjunta:** en `{dispositivo}` la herramienta sí mejora la detección de errores inyectados "
+            f"({dif_det}), pero no supera a la referencia en requisitos verificados ({dif_rev})."
+        )
+        if "generalizacion" in resultados:
+            sec = resultados["generalizacion"]["resultados"]
+            sh, sr = sec["ramas"]["herramienta"], sec["ramas"]["referencia"]
+            explicacion += (
+                f" En `{sec['dispositivo']}` la referencia queda por encima en ambas métricas principales: "
+                f"detección {sr['deteccion_errores']['media']:.1f} % frente a {sh['deteccion_errores']['media']:.1f} % "
+                f"y requisitos verificados {sr['requisitos_verificados']['media']:.1f} % "
+                f"frente a {sh['requisitos_verificados']['media']:.1f} %."
+            )
+        lineas.append(explicacion)
     lineas.append("")
     return "\n".join(lineas)
 
