@@ -60,10 +60,16 @@ Para recalcular el informe de resultados (sin llamadas al LLM), con el entorno d
 backend/.venv/bin/python -m req2model.evaluacion calcular
 ```
 
-## Documentación en local
+## Demo
+
+Con el sistema levantado (`docker compose up --build`, ver arriba):
+
+1. Abre http://localhost:5173/informe?corrida=20261207-1748-enchufe-herramienta-1 (también puedes elegir otra corrida guardada con el selector de la pantalla).
+2. Consulta su informe: cada requisito aparece como *cumple*, *falla* o *sin prueba*, enlazado a su elemento del modelo SysML v2 (`VER_001`) y a su prueba (`test_VER_001`). Los requisitos que el vocabulario de pasos no puede expresar salen como *sin prueba*, no con una prueba inventada.
+3. El mismo informe se puede pedir a la API:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-docs.txt
-mkdocs serve -a 127.0.0.1:8001
+curl http://localhost:8000/api/corridas/20261207-1748-enchufe-herramienta-1/informe
 ```
+
+El modelo y las pruebas de cada corrida están en [`salidas/`](salidas/README.md). Las corridas de la cerradura tienen sus propios simuladores y errores; se ejecutan con el perfil `evaluacion` de Docker Compose, como describe [Cómo se generan las corridas](https://bygalozs.github.io/req2model-test/generacion/).
