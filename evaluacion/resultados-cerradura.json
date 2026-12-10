@@ -1,0 +1,413 @@
+{
+  "dispositivo": "cerradura",
+  "modelos_llm": [
+    "gpt-6-luna"
+  ],
+  "total_requisitos": 11,
+  "errores": [
+    {
+      "id": "E01",
+      "requisito": "REQ-001 (`LOCKED` en menos de 3 s)",
+      "comportamiento": "Tras `LOCK`, el cerrojo tarda 4 s en lugar de 1: `LOCKING` llega enseguida y `LOCKED` a los 4 s. `UNLOCK` no cambia."
+    },
+    {
+      "id": "E02",
+      "requisito": "REQ-008 (ignorar órdenes sin el código correcto)",
+      "comportamiento": "`UNLOCK` se acepta con cualquier código o sin código. `LOCK` sigue exigiendo el código correcto."
+    },
+    {
+      "id": "E03",
+      "requisito": "REQ-004 (estado retenido)",
+      "comportamiento": "`cerradura/state` se publica sin retener, también el estado de arranque. Al arrancar sin `E03`, el simulador vuelve a dejar retenido su estado y no queda rastro."
+    },
+    {
+      "id": "E04",
+      "requisito": "REQ-006 (`offline` al perder la conexión)",
+      "comportamiento": "El simulador se conecta sin última voluntad: si pierde la conexión (por ejemplo, con `desconectar` en `sim/cerradura/control`), el bróker no publica `offline`. Sigue publicando `online` al conectarse y `offline` al parar de forma ordenada."
+    },
+    {
+      "id": "E05",
+      "requisito": "REQ-003 (estado intermedio)",
+      "comportamiento": "No publica `LOCKING` ni `UNLOCKING`: solo el estado final, con el mismo retardo."
+    },
+    {
+      "id": "E06",
+      "requisito": "REQ-007 (ignorar acciones desconocidas)",
+      "comportamiento": "Una orden con el código correcto y una acción distinta de `LOCK` y `UNLOCK` (por ejemplo, `OPEN`) desbloquea la cerradura. Sin el código correcto se sigue ignorando."
+    }
+  ],
+  "ramas": {
+    "herramienta": {
+      "num_corridas": 5,
+      "deteccion_errores": {
+        "media": 80.0,
+        "desviacion_tipica": 7.45,
+        "valores": [
+          83.33,
+          83.33,
+          66.67,
+          83.33,
+          83.33
+        ]
+      },
+      "requisitos_verificados": {
+        "disponible": true,
+        "media": 50.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          50.0
+        ],
+        "por_revisor": {
+          "gustavo": 54.55,
+          "javier": 45.45
+        },
+        "acuerdo_medio": 90.91,
+        "por_corrida": {
+          "20261208-2155-cerradura-herramienta-1": {
+            "por_revisor": {
+              "gustavo": 54.55,
+              "javier": 45.45
+            },
+            "media": 50.0,
+            "acuerdo": 90.91
+          }
+        }
+      },
+      "cobertura_estructural": {
+        "media": 78.18,
+        "desviacion_tipica": 8.13,
+        "valores": [
+          72.73,
+          72.73,
+          90.91,
+          72.73,
+          81.82
+        ]
+      },
+      "cumplimiento_correcto": {
+        "media": 70.91,
+        "desviacion_tipica": 9.96,
+        "valores": [
+          54.55,
+          72.73,
+          72.73,
+          72.73,
+          81.82
+        ]
+      },
+      "validez_modelo_sysml": {
+        "media": 100.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "validez_primera": {
+        "media": 60.0,
+        "desviacion_tipica": 54.77,
+        "valores": [
+          0.0,
+          100.0,
+          100.0,
+          0.0,
+          100.0
+        ]
+      },
+      "validez_tras_correcciones": {
+        "media": 100.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "expresabilidad": {
+        "media": 78.18,
+        "desviacion_tipica": 8.13,
+        "valores": [
+          72.73,
+          72.73,
+          90.91,
+          72.73,
+          81.82
+        ]
+      },
+      "deteccion_por_error": {
+        "E01": 5,
+        "E02": 5,
+        "E03": 0,
+        "E04": 5,
+        "E05": 5,
+        "E06": 4
+      },
+      "corridas": [
+        {
+          "corrida": "20261208-2155-cerradura-herramienta-1",
+          "deteccion_errores": 83.33,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 72.73,
+          "cumplimiento_correcto": 54.55,
+          "modelo_sysml_valido": true,
+          "intentos": 3,
+          "valida": true,
+          "expresabilidad": 72.73
+        },
+        {
+          "corrida": "20261208-2155-cerradura-herramienta-2",
+          "deteccion_errores": 83.33,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 72.73,
+          "cumplimiento_correcto": 72.73,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 72.73
+        },
+        {
+          "corrida": "20261208-2155-cerradura-herramienta-3",
+          "deteccion_errores": 66.67,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 72.73,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 90.91
+        },
+        {
+          "corrida": "20261208-2155-cerradura-herramienta-4",
+          "deteccion_errores": 83.33,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 72.73,
+          "cumplimiento_correcto": 72.73,
+          "modelo_sysml_valido": true,
+          "intentos": 2,
+          "valida": true,
+          "expresabilidad": 72.73
+        },
+        {
+          "corrida": "20261208-2155-cerradura-herramienta-5",
+          "deteccion_errores": 83.33,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 81.82,
+          "cumplimiento_correcto": 81.82,
+          "modelo_sysml_valido": true,
+          "intentos": 1,
+          "valida": true,
+          "expresabilidad": 81.82
+        }
+      ]
+    },
+    "referencia": {
+      "num_corridas": 5,
+      "deteccion_errores": {
+        "media": 96.67,
+        "desviacion_tipica": 7.45,
+        "valores": [
+          100.0,
+          83.33,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "requisitos_verificados": {
+        "disponible": true,
+        "media": 81.82,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          81.82
+        ],
+        "por_revisor": {
+          "gustavo": 90.91,
+          "javier": 72.73
+        },
+        "acuerdo_medio": 81.82,
+        "por_corrida": {
+          "20261208-2158-cerradura-referencia-1": {
+            "por_revisor": {
+              "gustavo": 90.91,
+              "javier": 72.73
+            },
+            "media": 81.82,
+            "acuerdo": 81.82
+          }
+        }
+      },
+      "cobertura_estructural": {
+        "media": 90.91,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          90.91,
+          90.91,
+          90.91,
+          90.91,
+          90.91
+        ]
+      },
+      "cumplimiento_correcto": {
+        "media": 89.09,
+        "desviacion_tipica": 4.07,
+        "valores": [
+          90.91,
+          90.91,
+          90.91,
+          81.82,
+          90.91
+        ]
+      },
+      "validez_modelo_sysml": {
+        "media": 0.0,
+        "desviacion_tipica": 0.0,
+        "valores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "validez_primera": "no aplica",
+      "validez_tras_correcciones": "no aplica",
+      "expresabilidad": "no aplica",
+      "deteccion_por_error": {
+        "E01": 5,
+        "E02": 4,
+        "E03": 5,
+        "E04": 5,
+        "E05": 5,
+        "E06": 5
+      },
+      "corridas": [
+        {
+          "corrida": "20261208-2158-cerradura-referencia-1",
+          "deteccion_errores": 100.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 90.91,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261208-2158-cerradura-referencia-2",
+          "deteccion_errores": 83.33,
+          "errores_detectados": [
+            "E01",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 90.91,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261208-2158-cerradura-referencia-3",
+          "deteccion_errores": 100.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 90.91,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261208-2158-cerradura-referencia-4",
+          "deteccion_errores": 100.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 81.82,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        },
+        {
+          "corrida": "20261208-2158-cerradura-referencia-5",
+          "deteccion_errores": 100.0,
+          "errores_detectados": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "cobertura_estructural": 90.91,
+          "cumplimiento_correcto": 90.91,
+          "modelo_sysml_valido": false,
+          "valida": "no aplica",
+          "expresabilidad": "no aplica"
+        }
+      ]
+    }
+  },
+  "decision": {
+    "umbral_pp": 15.0,
+    "diferencia_deteccion_pp": -16.67,
+    "diferencia_requisitos_verificados_pp": -31.82,
+    "aceptada": false,
+    "veredicto": "hipótesis rechazada",
+    "criterio": "deteccion_errores y requisitos_verificados (>= 15.0 pp en ambas métricas principales)"
+  }
+}

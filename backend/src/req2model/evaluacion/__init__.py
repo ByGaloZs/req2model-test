@@ -13,6 +13,7 @@ from .metricas import (
     UMBRAL_PUNTOS,
     calcular_metricas,
     calcular_y_guardar,
+    construir_generalizacion,
     decidir_hipotesis,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "UMBRAL_PUNTOS",
     "calcular_metricas",
     "calcular_y_guardar",
+    "construir_generalizacion",
     "decidir_hipotesis",
 ]

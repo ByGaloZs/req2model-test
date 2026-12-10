@@ -14,7 +14,7 @@
 ## 3. Métricas de generalización (B, Gustavo Lucca, y D, Matteo Davidhi)
 
 - [x] 3.1 Parametrizar por dispositivo `python -m req2model.evaluacion ejecutar` (Matteo) y `calcular` (Gustavo) y variable de errores; verificar con pytest que el enchufe da los mismos resultados que antes y que la cerradura usa `CERRADURA_ERRORES` con el ejecutor de órdenes falso.
-- [ ] 3.2 Ejecutar la evaluación de la cerradura (Matteo), recoger las revisiones de Gustavo y Javier y añadir (Gustavo) la comparación con el enchufe a `docs/resultados.md`; verificar que la decisión de la hipótesis no cambia y que el informe incluye ambas columnas.
+- [x] 3.2 Ejecutar la evaluación de la cerradura (Matteo), recoger las revisiones de Gustavo y Javier y añadir (Gustavo) la comparación con el enchufe a `docs/resultados.md`; verificar que la decisión de la hipótesis no cambia y que el informe incluye ambas columnas.
 
 ## Seguimiento del flujo
 
